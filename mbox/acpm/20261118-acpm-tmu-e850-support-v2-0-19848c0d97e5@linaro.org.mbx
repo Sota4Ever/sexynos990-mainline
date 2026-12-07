@@ -1,0 +1,2849 @@
+From mboxrd@z Thu Jan  1 00:00:00 1970
+Authentication-Results: smtp.subspace.kernel.org; arc=none smtp.remote-ip=209.85.128.54
+ARC-Seal: i=1; d=subspace.kernel.org; s=arc20261015; a=rsa-sha256; cv=none;
+	t=1795009911;
+	b=vW+YXfSxqDjAIrszfF175mk0qYiDniTqfWzm2Q1kwsUENo2gxf8B//0TLr+9NdE2adno
+	 FRQfl3E2WaMo6ngeIr5hr3U7QX1Ij4lcc3/Cf6wgKM+61CpITZDBxP1GO3ZiMQSY1cBB4
+	 divvAVF/RAYuPvSMr12NGhHbr0Z4ESqom/LcpT48HYZDA8HPTccQoKIHU2Ygi0Bw9XqNl
+	 NVOOiNpWC8PiLk6C+IZYVZ8RPvEpZRjl8+h5P6xuzIolXE9PpM5viOagcmdX7bjD1MIqH
+	 byg6ncv9S3q9kHlpuKcCelt2xSU4IESSco5fMyPZ2VjrK4jg15rLf1rzPQux4jwJtEg==
+ARC-Message-Signature: i=1; d=subspace.kernel.org; s=arc20261015;
+	a=rsa-sha256; c=relaxed/relaxed; t=1795009911;
+	h=DMARC-Filter:Received:DKIM-Signature:X-Google-DKIM-Signature:
+	 X-Forwarded-Encrypted:X-Gm-Message-State:X-Gm-Gg:X-Received:Received:
+	 From:Subject:Date:Message-Id:MIME-Version:Content-Type:
+	 Content-Transfer-Encoding:X-B4-Tracking:X-Change-ID:To:Cc:X-Mailer;
+	bh=HUF/PiY/f+/s1GZtbGWRhctQRnBXulbhgqm2mv2gHGQ=;
+	b=fqM9d5scP09PxevsMmqTtmjXELCmLzPVvHr6PG3X8pK2x35ms3ub/F1bMKBuaIDB7wFP
+	 8NssxK4pTyP79yIbMrE7yd18BRLpfWdJqAZt4xtrfTBAxvzzz0RntSgt3mL/pwAIz3UwH
+	 OVnxlQqz3e4wQql0/QaMIpZgvO0eoT4fq9V8/TcBXF9u3Nfy7HASnCdHUj7Jr6dBqkQVa
+	 iZKtEPnT4ZWhWfK0arpi80tW78fLt8tZv/kIoddTCRLAvPR1ZEYOzqSTnzi5u7uOYOh1d
+	 NVxN4Jdj2dUFqg65j5At8z30AtspWfhYk7ebe9KyuYHB2DwaOoWiNXYjAyksy6O64ZQ==
+ARC-Authentication-Results: i=1; smtp.subspace.kernel.org; 
+	dmarc=pass header.from=linaro.org;
+	spf=pass smtp.mailfrom=linaro.org;
+	dkim=pass header.d=linaro.org header.i=@linaro.org header.a=rsa-sha256 header.s=google header.b=q6Hk7fXm;
+	arc=none smtp.remote-ip=209.85.128.54
+Received: from mail-wm1-f54.google.com (mail-wm1-f54.google.com [209.85.128.54])
+	(using TLSv1.3 with cipher TLS_AES_128_GCM_SHA256 (128/128 bits)
+	 key-exchange X25519 server-signature ECDSA (prime256v1) server-digest SHA256)
+	(No client certificate requested)
+	by smtp.subspace.kernel.org (Postfix) with ESMTPS id 152FF606A31C
+	for <devicetree@vger.kernel.org>; Wed, 18 Nov 2026 13:51:50 +0000 (UTC)
+DMARC-Filter: OpenDMARC Filter v1.4.2 smtp.subspace.kernel.org 152FF606A31C
+Authentication-Results: smtp.subspace.kernel.org; dmarc=pass (p=none dis=none) header.from=linaro.org
+Authentication-Results: smtp.subspace.kernel.org; spf=pass smtp.mailfrom=linaro.org
+Authentication-Results: smtp.subspace.kernel.org;
+	dkim=pass (2048-bit key) header.d=linaro.org header.i=@linaro.org header.a=rsa-sha256 header.s=google header.b=q6Hk7fXm
+Received: by mail-wm1-f54.google.com with SMTP id 5b1f17b1804b1-4a214c5c4c0so10480045e9.3
+        for <devicetree@vger.kernel.org>; Wed, 18 Nov 2026 05:51:50 -0800 (PST)
+DKIM-Signature: v=1; a=rsa-sha256; c=relaxed/relaxed;
+        d=linaro.org; s=google; t=1795009909; x=1795614709; darn=vger.kernel.org;
+        h=cc:to:content-transfer-encoding:content-type:mime-version
+         :message-id:date:subject:from:from:to:cc:subject:date:message-id
+         :reply-to:content-type;
+        bh=HUF/PiY/f+/s1GZtbGWRhctQRnBXulbhgqm2mv2gHGQ=;
+        b=q6Hk7fXmsBsuxdjkDkBlv44AT1bT0hm6ntzIs4Gw0Cae8Yhikcl8UhS+ywrJYx+AvQ
+         K5ol+N/H/5j8wdixMc4x9TyNrNHRmu/Wdfh1uS5O6eZ3b+hPsl9AGYXkxeaEJa3qfakk
+         TeknNRDyFdwkE3qpeNvSGXkRXqKINsVq8/t3CKi0G5GY8CTsJR3mgiBArlSylRFFhLoa
+         JlKU0WlosAiOkF+cc17Mqd0KTNOk+2uzGmbRRyyIgszoQD3GOAtn2EitFWGZTSeS7V+d
+         qpnI7LvKalvqxTx1y7DvC88do/03arE2+1fmeEu+aJJL6HaXD0qVH/0FaGXoxVJLoGBe
+         h2mg==
+X-Google-DKIM-Signature: v=1; a=rsa-sha256; c=relaxed/relaxed;
+        d=1e100.net; s=20260707; t=1795009909; x=1795614709;
+        h=cc:to:content-transfer-encoding:content-type:mime-version
+         :message-id:date:subject:from:x-gm-gg:x-gm-message-state:from:to:cc
+         :subject:date:message-id:reply-to:content-type;
+        bh=HUF/PiY/f+/s1GZtbGWRhctQRnBXulbhgqm2mv2gHGQ=;
+        b=EssCJOFka53+swSxa+Xb4IsYAL9lbY/9nNXNOrEFZKBPjVf9ptmRlSResZyET2STvm
+         et1+ua0g1VWXdpePTYGHOt6g5gHb6Z4jBqkKCthT6bQ+PSLZNP2Fwu5oO/LU2Ow5ZRfd
+         WTTL0MhOIOz1aUsaE7K9rn7uYSW5Oh5NsMBnmGFtgz952B1xS+ZO7usOVVI56tq9RJyB
+         j4NVjOHaj3Y+1VJeY37xcF1RjSb8o3Xn75iVsbANEhLTx6htfQ8kfQkVcT5jU2xIFb10
+         IN3Pdak2XOfNaG8lgJc9DxSLOVEc+w2A6jW4AB63T7ff72Rcd9RYr2x9XqKbdQvItRyF
+         +mbA==
+X-Forwarded-Encrypted: i=1; AL+hErHAZEC9Fokrb4tTOH4dNe/YbNadCKF2KrK7TTXLrfL1OiucVKazs2Bf3z7SS5G5gcZZJYRbFBmfTUd4@vger.kernel.org
+X-Gm-Message-State: APuU4Z9ZYCQPkcJeBHvbcX3ulVjcACGRuhii5nbsixFek/OcJAy1MznA
+	N13qajK7rRpsqnIU0Z3k9gPxpcaI7fbaybqra9AkJbA6yEot9iOHG9t2A6Mz6+NasyY=
+X-Gm-Gg: AYBFou34UGlek8mbZllUDpYkxnfJITRMHa71f7907ABgjdGdfJC61NM099HuAeSwhAR
+	ZKJtpYMCsDXU89sl0iYa+GRb3ZvJkSGOMg/SEOsawfvD2JPCVVFWy7Os7txwoqdzGBokPoAVD77
+	XQzfN5tTpT6X2ivYy9cpCbs3EE2yZoeAiLAZR3XeQU31YIXavl3TLFouwJXyEjQaCYGUwq4eyRN
+	t0aVYagepq0ARntLM+SaDERrWDFNWca6x4SGu3Z4Kr9A7Y5xf/2vppYHJuT9PfN/X3lIkVcD5zD
+	rzHJe95CO2j+IdOzTWrA5MosJbV+CPNlyjQRneIppCJ0AE7Ufw/zf4u6JaERepO8WkSv1V1UWpt
+	JUg8+C+WIBKv853f60LY/OpihsEh68Ft5HO9Cy7yiDkN7mHumegv5MhLNNMk+P6F8T96zLKpA8c
+	90fT38T9zW0k6BfyEOzLnF816DTX3ZHCP/fhxIuF05XrqAOkS0kzfKeR7gPrK7JmZg0ViQnJA0S
+	2YD1QdKkD65VENq5WyuHPMvhe9zmaQriiDeMVEO9Wgo7lVF8vktp5xFCFcSHxY862qWA1SqB1x+
+	XZee6q+sqRc6GtnghyO5W+5Ap1rx3I3WzzrnN18IEEBJNp3OHSUpi5ASyRQxXKGvuTL9hq9oj79
+	ZKvybYqxLlxwGDgVkirZND3Q=
+X-Received: by 2002:a05:600c:81c5:b0:4a1:f720:74cd with SMTP id 5b1f17b1804b1-4bb7da38bd0mr49500135e9.24.1795009909409;
+        Wed, 18 Nov 2026 05:51:49 -0800 (PST)
+Received: from [127.0.1.1] ([2a02:c7c:5e34:8000:80a3:e955:3785:90b3])
+        by smtp.gmail.com with ESMTPSA id 5b1f17b1804b1-4bb78422d2dsm208544775e9.10.2026.11.18.05.51.48
+        (version=TLS1_3 cipher=TLS_AES_256_GCM_SHA384 bits=256/256);
+        Wed, 18 Nov 2026 05:51:48 -0800 (PST)
+From: Alexey Klimov <alexey.klimov@linaro.org>
+Subject: [PATCH v2 0/3] thermal: samsung: acpm-tmu: Add Exynos850 support
+Date: Wed, 18 Nov 2026 13:51:44 +0000
+Message-Id: <20261118-acpm-tmu-e850-support-v2-0-19848c0d97e5@linaro.org>
+X-Mailing-List: devicetree@vger.kernel.org
+List-Id: <devicetree.vger.kernel.org>
+List-Post: <mailto:devicetree@vger.kernel.org>
+List-Help: <mailto:devicetree+help@vger.kernel.org>
+List-Subscribe: <mailto:devicetree+subscribe@vger.kernel.org>
+List-Unsubscribe: <mailto:devicetree+unsubscribe@vger.kernel.org>
+List-Owner: <mailto:devicetree+owner@vger.kernel.org>
+Precedence: list
+MIME-Version: 1.0
+Content-Type: text/plain; charset="utf-8"
+Content-Transfer-Encoding: 7bit
+X-B4-Tracking: v=1; b=H4sIAAAAAAAC/3WNQQ6CMBBFr0K6dswMCrSsvIdhUegATYQ2LRAN4
+ e5W9i7fS/77u4gcLEdRZ7sIvNlo3Zwgv2SiG/U8MFiTWOSYl0QkQXd+gmVagWWBEFfvXVjAELJ
+ CkhWpVqStD9zb99l9NolHGxcXPufNRj97FrFC9ae4ESCo3phCtuXtrvvHy846uKsLg2iO4/gCF
+ 61vA7sAAAA=
+X-Change-ID: 20261118-acpm-tmu-e850-support-d10e9018719b
+To: Daniel Lezcano <daniel.lezcano@kernel.org>, 
+ Tudor Ambarus <tudor.ambarus@linaro.org>, 
+ "Rafael J. Wysocki" <rafael@kernel.org>, Zhang Rui <rui.zhang@intel.com>, 
+ Lukasz Luba <lukasz.luba@arm.com>, Rob Herring <robh@kernel.org>, 
+ Krzysztof Kozlowski <krzk+dt@kernel.org>, 
+ Conor Dooley <conor+dt@kernel.org>, 
+ Bartlomiej Zolnierkiewicz <bzolnier@gmail.com>, 
+ Krzysztof Kozlowski <krzk@kernel.org>
+Cc: Mateusz Majewski <m.majewski2@samsung.com>, 
+ Thomas Turner <tturner@lineageos.org>, 
+ Peter Griffin <peter.griffin@linaro.org>, linux-pm@vger.kernel.org, 
+ linux-samsung-soc@vger.kernel.org, devicetree@vger.kernel.org, 
+ linux-kernel@vger.kernel.org
+X-Mailer: b4 0.14.3
+
+This series adds support for the Thermal Management Unit found on
+the Samsung Exynos850 SoC to the existing acpm-tmu driver.
+
+The acpm-tmu driver was recently introduced to support a hybrid thermal
+architecture where hardware management is shared between the kernel and
+the ACPM firmware. 
+
+However, the distribution of responsibilities between the Application
+Processor and the firmware varies depending on the SoC:
+
+1. GS101 (Existing):
+   The ACPM firmware handles sensor initialization, threshold configuration,
+   and temperature reading via ACPM IPC. The kernel only uses MMIO to read
+   the interrupt pending registers.
+
+2. Exynos850 (This series):
+   The firmware implements a much smaller subset of TMU IPC commands
+   (temperature readings, TMU suspend/resume, basic TMU init).
+   The driver should use direct MMIO register access to support the
+   remaining functionality.
+
+In this series the patch 2/3 prepares the acpm-tmu driver by moving the
+hardcoded GS101 IPC calls into SoC-specific callbacks: tz_control,
+tmu_init, tmu_update_thresholds, and tmu_check_and_clear_irqs.
+The patch 3/3 implements actual Exynos850 support.
+
+Tested with:
+
+tmu_top: thermal-sensor@100a0000 {
+	compatible = "samsung,exynos850-tmu-top";
+	reg = <0x10070000 0x800>;
+	interrupts = <GIC_SPI 226 IRQ_TYPE_LEVEL_HIGH>;
+	clocks = <&cmu_peri CLK_GOUT_BUSIF_TMU_PCLK>;
+	samsung,acpm-ipc = <&acpm_ipc>;
+	#thermal-sensor-cells = <1>;
+};
+and corresponding thermal zones.
+
+Signed-off-by: Alexey Klimov <alexey.klimov@linaro.org>
+---
+Changes in v2:
+- rebased;
+- reworked defines and hardcoded values a bit;
+- removed efuse_value from acpm_tmu_sensor struct;
+- regmap renamed to "exynos850_tmu_regs" from "e850_tmu_regs";
+- checked ret value from regmap_read/update_bits calls;
+- dev_err() -> dev_err_ratelimited() and return error if clearing
+  irq failed in exynos850_handle_irqs();
+- exynos850_tmu_update_thresholds() tries to restore sensor state
+  if failed;
+- Link to v1: https://lore.kernel.org/r/20260709-acpm-tmu-e850-support-v1-0-9fdd58b634af@linaro.org
+
+---
+Alexey Klimov (3):
+      dt-bindings: thermal: gs101-tmu: add Exynos850 compatible
+      thermal: samsung: acpm-tmu: refactor SoC-specific operations into driver data
+      thermal: samsung: acpm-tmu: add Exynos850 support
+
+ .../bindings/thermal/google,gs101-tmu-top.yaml     |  26 +-
+ drivers/thermal/samsung/acpm-tmu.c                 | 588 ++++++++++++++++++++-
+ 2 files changed, 577 insertions(+), 37 deletions(-)
+---
+base-commit: 7cfbf79c66c63e807ea452abf0546e6f6d6833a6
+change-id: 20261118-acpm-tmu-e850-support-d10e9018719b
+
+Best regards,
+-- 
+Alexey Klimov <alexey.klimov@linaro.org>
+
+
+From mboxrd@z Thu Jan  1 00:00:00 1970
+Authentication-Results: smtp.subspace.kernel.org; arc=none smtp.remote-ip=209.85.128.51
+ARC-Seal: i=1; d=subspace.kernel.org; s=arc20261015; a=rsa-sha256; cv=none;
+	t=1795009913;
+	b=MvSRaxA1PqyRC9LNJmjdXqSBN8+6SIDVwrAhnVgp2CgVqdlOw2Rq3WKmltoYJIEA99b6
+	 PKcChUEaD29pUD6uk8qQ2cok/Kat2UlqDxVxGbZqGXb4xbyMGEmySm6pr1f+PWUXcE3HC
+	 XHDxd81A9zd7BqqGbWFCIBoYlPCXNJjpdK+0S7Fdc3X2TK8kwC/Oq6KDzxgjhaE/NTdAj
+	 8x2ugZmlZhnW0ObpYO2NinNuqCOLnUYbqoOs+2TdUHxf5261XmibBKcxlMMiWT8v2gu87
+	 RNAATRNmCObNAXraDaU1smhC6D4V5L6clyWBG16FW8IAKNv1BcTbfI0Md4XPK+eOt+Q==
+ARC-Message-Signature: i=1; d=subspace.kernel.org; s=arc20261015;
+	a=rsa-sha256; c=relaxed/relaxed; t=1795009913;
+	h=DMARC-Filter:Received:DKIM-Signature:X-Google-DKIM-Signature:
+	 X-Forwarded-Encrypted:X-Gm-Message-State:X-Gm-Gg:X-Received:Received:
+	 From:Date:Subject:MIME-Version:Content-Type:Content-Transfer-Encoding:
+	 Message-Id:References:In-Reply-To:To:Cc:X-Mailer;
+	bh=GdYjun+ir64EdXqcZidFlUVCp8VDFd3V0EbMViH7Z2M=;
+	b=LfMgZWZeshbKI54ssXLEF4jrbiKozJMc9cO6lHXcL6TDGmLeFsWZ+Ekbo5BoPZnoPUzC
+	 ZPOSFK11mWTVgLCJw3R31EC45HCAGfm9pLvJgdpvrMt2lPiu4l0npxxg8bwv59iQublag
+	 iOES+ojRv4QCJsoLHfZM2hBgDmso0GuV4sMSJc5Nw0iy/jGRUsvocvnAG+G321bjlcTKJ
+	 abR3oj+OD0LlJScEnAdgpfgP5Lhi0hiF3PGqJ6h1fCeCW81WujEvzDOn3pI6EWCO1dpJw
+	 3DHOmRr528XV50nS4rJl8UkKFhM540eF7zNbQ6Kk6duGdrTfwqabdLcKPAqqd4KFBjA==
+ARC-Authentication-Results: i=1; smtp.subspace.kernel.org; 
+	dmarc=pass header.from=linaro.org;
+	spf=pass smtp.mailfrom=linaro.org;
+	dkim=pass header.d=linaro.org header.i=@linaro.org header.a=rsa-sha256 header.s=google header.b=FhSimmKQ;
+	arc=none smtp.remote-ip=209.85.128.51
+Received: from mail-wm1-f51.google.com (mail-wm1-f51.google.com [209.85.128.51])
+	(using TLSv1.3 with cipher TLS_AES_128_GCM_SHA256 (128/128 bits)
+	 key-exchange X25519 server-signature ECDSA (prime256v1) server-digest SHA256)
+	(No client certificate requested)
+	by smtp.subspace.kernel.org (Postfix) with ESMTPS id 49970606A337
+	for <devicetree@vger.kernel.org>; Wed, 18 Nov 2026 13:51:52 +0000 (UTC)
+DMARC-Filter: OpenDMARC Filter v1.4.2 smtp.subspace.kernel.org 49970606A337
+Authentication-Results: smtp.subspace.kernel.org; dmarc=pass (p=none dis=none) header.from=linaro.org
+Authentication-Results: smtp.subspace.kernel.org; spf=pass smtp.mailfrom=linaro.org
+Authentication-Results: smtp.subspace.kernel.org;
+	dkim=pass (2048-bit key) header.d=linaro.org header.i=@linaro.org header.a=rsa-sha256 header.s=google header.b=FhSimmKQ
+Received: by mail-wm1-f51.google.com with SMTP id 5b1f17b1804b1-4bb77a462c6so14377065e9.1
+        for <devicetree@vger.kernel.org>; Wed, 18 Nov 2026 05:51:52 -0800 (PST)
+DKIM-Signature: v=1; a=rsa-sha256; c=relaxed/relaxed;
+        d=linaro.org; s=google; t=1795009911; x=1795614711; darn=vger.kernel.org;
+        h=cc:to:in-reply-to:references:message-id:content-transfer-encoding
+         :content-type:mime-version:subject:date:from:from:to:cc:subject:date
+         :message-id:reply-to:content-type;
+        bh=GdYjun+ir64EdXqcZidFlUVCp8VDFd3V0EbMViH7Z2M=;
+        b=FhSimmKQk+9xaAJLsGe6wweNZgJKEn20mxhnNmEZ2n1WzVfq6fxpNehYKmyXCMIQP+
+         ISIXYUSMtttMUZhi16+tqYXiViPcMYK7L8UfPfbikWkPPiOvMC0BiMjCJPMmyxChAtQ4
+         Zb9qbyVHeAaPiD1PjpPTB0J1sSuOzjg027w+KsIC2QPh6duB/VEBUxegSTPJXV0YFpBM
+         jlK/RqpCt8h60BFHaaRtTmH3i54NNhPeBK39u4EJ9thKoAuRl//AYCm/JPGrD7F9b2/3
+         t5Ne66aeFMDetOwiHzJzK8CBQIc14bj9fs7TWdOXrVvw90n+KY+SDA368Bv6lrahVQ2F
+         /xDQ==
+X-Google-DKIM-Signature: v=1; a=rsa-sha256; c=relaxed/relaxed;
+        d=1e100.net; s=20260707; t=1795009911; x=1795614711;
+        h=cc:to:in-reply-to:references:message-id:content-transfer-encoding
+         :content-type:mime-version:subject:date:from:x-gm-gg
+         :x-gm-message-state:from:to:cc:subject:date:message-id:reply-to
+         :content-type;
+        bh=GdYjun+ir64EdXqcZidFlUVCp8VDFd3V0EbMViH7Z2M=;
+        b=IPLXxoskzAUqDxJ8SNwZ0cIli7/XrGr62aZ9v7bTpD5JI3Ut9j34fP9ztugP72MEGU
+         vvdiS051rEUiucScUl/bBs69hMhYUKC4lnkF9LMY/nBE6vQffETcnJzj2UAYQxwyZA8j
+         5FvOu+46bncErR+Z8QDdkS5syPQyN2lvGQx/0M58ZbXC+A1UQe9VgA+fC61whUFNXRFz
+         hD9sVzXGT3HnsjSfoEiqXoekJXUFVZphz9Py3jDhC2Lu3LknEvgPEse/TAAANQctj2Zz
+         /Fko/iX1OS6a2M15uMui6WenbpasSsf35M9xrvfVLnwOqvqcY7sIrAV+sWHrKMqWglu+
+         YHpg==
+X-Forwarded-Encrypted: i=1; AL+hErFUyefCsTqzCAwsR5KOXhbNv/D3N7vbAWHZy3wZgs2P9GhNA6bfHNGpFy0L+XoGomxx2Wzmjlvd1a/N@vger.kernel.org
+X-Gm-Message-State: APuU4Z/CwxZhMPO5/836BaWDUXbRpGwItPyzwN3qeD9LC5qd5me+IpyC
+	XRXaszBfD5BvxILOj/Quy+8LTKOC+9WCaIV9zuG3ufK+saLSQC/giogWveRmNnYfrmI=
+X-Gm-Gg: AYBFou3AAPNoBQYvDEExS0lHmERPtskxkJHxj2MkV1zXeHHCLjxY6E0aNyLCxiwU/Mm
+	Ugc02KJf2BWyYNE/1OvF5RLjiSuUAk942XvGF9rFkkl05snB9WxSka+0oL0Rt3Oi8BLVayCqKpF
+	yXob+WUBTYue4FK79a8oqs7yEzUh4X5rtqxRod2RKm8kLVxv0r8JeaNPxGgxLI+NFH9pKIh4Ie1
+	pW3qf2WU94zTEEi0BLRrG2m8fu+wEucNq0/62weuIlkohF5zhrrI3STrUW5LnxkPjj+D0c2wLwj
+	5K3WEZ5d5MLnroFD9PfRRnGpcZIuTsCIN/dhQYtNGSqhrgv2CD0rsqIOMT4PDONnMw3WpHSAeo8
+	MFd1awtBVdN7RqYbSVWTQpCfV3Dj5QJ0ftp3NerhU0bZtbt1TEwwhMocdOw+M3E4YyGrby/8IUW
+	4/oy2rgp95FuwhICZJ/FPSgDorWZBSG5CCrUbr2KoyR4x31rGxFpI7p6RbkQD+rH2qoPPsU0HYY
+	ekcX89iLY2ElcgUdmx1gj6DpMx52yuEw+LJh9/qyt1ODMEuKia3h+H0v+ppdrnznzjhbRsTaCPG
+	MxljK8zTWO93Dovx/wKNgKXIcR7C20C/o+HO/LYuNDqNzneC9Ja+FVsaZeRp1AjiJTI0pXpJnhP
+	3cWRgd6k1RkKHSV70WxYqwQQ=
+X-Received: by 2002:a05:600d:82e8:b0:4ba:4928:8aec with SMTP id 5b1f17b1804b1-4bb7da18d83mr47018785e9.9.1795009910482;
+        Wed, 18 Nov 2026 05:51:50 -0800 (PST)
+Received: from [127.0.1.1] ([2a02:c7c:5e34:8000:80a3:e955:3785:90b3])
+        by smtp.gmail.com with ESMTPSA id 5b1f17b1804b1-4bb78422d2dsm208544775e9.10.2026.11.18.05.51.49
+        (version=TLS1_3 cipher=TLS_AES_256_GCM_SHA384 bits=256/256);
+        Wed, 18 Nov 2026 05:51:50 -0800 (PST)
+From: Alexey Klimov <alexey.klimov@linaro.org>
+Date: Wed, 18 Nov 2026 13:51:45 +0000
+Subject: [PATCH v2 1/3] dt-bindings: thermal: gs101-tmu: add Exynos850
+ compatible
+X-Mailing-List: devicetree@vger.kernel.org
+List-Id: <devicetree.vger.kernel.org>
+List-Post: <mailto:devicetree@vger.kernel.org>
+List-Help: <mailto:devicetree+help@vger.kernel.org>
+List-Subscribe: <mailto:devicetree+subscribe@vger.kernel.org>
+List-Unsubscribe: <mailto:devicetree+unsubscribe@vger.kernel.org>
+List-Owner: <mailto:devicetree+owner@vger.kernel.org>
+Precedence: list
+MIME-Version: 1.0
+Content-Type: text/plain; charset="utf-8"
+Content-Transfer-Encoding: 7bit
+Message-Id: <20261118-acpm-tmu-e850-support-v2-1-19848c0d97e5@linaro.org>
+References: <20261118-acpm-tmu-e850-support-v2-0-19848c0d97e5@linaro.org>
+In-Reply-To: <20261118-acpm-tmu-e850-support-v2-0-19848c0d97e5@linaro.org>
+To: Daniel Lezcano <daniel.lezcano@kernel.org>, 
+ Tudor Ambarus <tudor.ambarus@linaro.org>, 
+ "Rafael J. Wysocki" <rafael@kernel.org>, Zhang Rui <rui.zhang@intel.com>, 
+ Lukasz Luba <lukasz.luba@arm.com>, Rob Herring <robh@kernel.org>, 
+ Krzysztof Kozlowski <krzk+dt@kernel.org>, 
+ Conor Dooley <conor+dt@kernel.org>, 
+ Bartlomiej Zolnierkiewicz <bzolnier@gmail.com>, 
+ Krzysztof Kozlowski <krzk@kernel.org>
+Cc: Mateusz Majewski <m.majewski2@samsung.com>, 
+ Thomas Turner <tturner@lineageos.org>, 
+ Peter Griffin <peter.griffin@linaro.org>, linux-pm@vger.kernel.org, 
+ linux-samsung-soc@vger.kernel.org, devicetree@vger.kernel.org, 
+ linux-kernel@vger.kernel.org
+X-Mailer: b4 0.14.3
+
+Document the `samsung,exynos850-tmu-top` compatible string for the
+Exynos850 SoC.
+
+Unlike the GS101, where the ACPM firmware handles most of the TMU
+initialization and threshold configuration, the Exynos850 firmware
+implements a significantly smaller subset of TMU IPC commands.
+Consequently, the Application Processor requires broader direct
+MMIO access to initialize the thermal unit, configure thresholds,
+clear interrupts and collect calibration data.
+
+Acked-by: Rob Herring (Arm) <robh@kernel.org>
+Signed-off-by: Alexey Klimov <alexey.klimov@linaro.org>
+---
+ .../bindings/thermal/google,gs101-tmu-top.yaml     | 26 +++++++++++++++-------
+ 1 file changed, 18 insertions(+), 8 deletions(-)
+
+diff --git a/Documentation/devicetree/bindings/thermal/google,gs101-tmu-top.yaml b/Documentation/devicetree/bindings/thermal/google,gs101-tmu-top.yaml
+index 75560ebca48d..bea208cd4619 100644
+--- a/Documentation/devicetree/bindings/thermal/google,gs101-tmu-top.yaml
++++ b/Documentation/devicetree/bindings/thermal/google,gs101-tmu-top.yaml
+@@ -15,17 +15,27 @@ description:
+   both direct register-level access and firmware-mediated management
+   via the ACPM (Alive Clock and Power Manager) firmware.
+ 
+-  On these platforms, the hardware is managed in a hybrid fashion. The
+-  Application Processor (AP) maintains direct memory-mapped access
+-  exclusively to the interrupt pending registers to identify thermal
+-  events. All other functional aspects - including sensor
+-  initialization, threshold configuration, and temperature acquisition
+-  - are handled by the ACPM firmware. The AP coordinates these
+-  operations through the ACPM IPC protocol.
++  On these platforms, the hardware is managed in a hybrid fashion, though
++  the distribution of responsibilities between the Application Processor
++  (AP) and the ACPM firmware varies by SoC.
++
++  On the GS101, the AP maintains direct memory-mapped access exclusively
++  to the interrupt pending registers to identify thermal events. All other
++  functional aspects - including sensor initialization, threshold
++  configuration, and temperature acquisition - are handled by the ACPM
++  firmware. The AP coordinates these operations through the ACPM IPC protocol.
++
++  On the Exynos850, the ACPM firmware implements a smaller subset of TMU IPC
++  commands (mainly temperature querying, basic TMU initialization, and power
++  state management). Consequently, the AP is responsible for register-level
++  access to initialize the thermal unit, configure thresholds and handle
++  interrupts via MMIO.
+ 
+ properties:
+   compatible:
+-    const: google,gs101-tmu-top
++    enum:
++      - google,gs101-tmu-top
++      - samsung,exynos850-tmu-top
+ 
+   reg:
+     maxItems: 1
+
+-- 
+2.53.0
+
+
+From mboxrd@z Thu Jan  1 00:00:00 1970
+Authentication-Results: smtp.subspace.kernel.org; arc=none smtp.remote-ip=209.85.128.52
+ARC-Seal: i=1; d=subspace.kernel.org; s=arc20261015; a=rsa-sha256; cv=none;
+	t=1795009914;
+	b=Jq1kpUl24miNf74WaL9IPxR8w9U9EXqTmvC4kFVY9nVGukZ0f7Z7aKEEXhzevfPeEe88
+	 jQu5anB+FI3eQR/eBjixOnTM/8lm14b7Xbhe9Q5Ml1K3gtXeXnpmzH0GgH7tU66OCHrJr
+	 9WBgxq7+cgShFNKCVfn95EiUm0v3uG8UYdpdnoW0091wxNffBRMFM2mw1EV2UMDaAVnxK
+	 Kco0K148TKr3ZZPwxn413Yqr3rXoflbBPuo5w2m77/aG4BzUwQGOcIDredJfbEBd/Py1I
+	 XFeLReGBR1ZIYAui4Ly0PbD9hHxBbxdVAvAyQXH206hShNISfdJDvwPQr5G5SjG+kHQ==
+ARC-Message-Signature: i=1; d=subspace.kernel.org; s=arc20261015;
+	a=rsa-sha256; c=relaxed/relaxed; t=1795009914;
+	h=DMARC-Filter:Received:DKIM-Signature:X-Google-DKIM-Signature:
+	 X-Forwarded-Encrypted:X-Gm-Message-State:X-Gm-Gg:X-Received:Received:
+	 From:Date:Subject:MIME-Version:Content-Type:Content-Transfer-Encoding:
+	 Message-Id:References:In-Reply-To:To:Cc:X-Mailer;
+	bh=STYsoKiQ4GtW6xSh6oMC3HJ7BXu0FDj645iWOpLD8G8=;
+	b=RbNR8EEyAwxU/px76UL4L3Ib6bMXcVKFr6wDu98uT4I52jpR/Je9YDaPJ0mDOW4UNhro
+	 f/d+rOLYwKNukaDiymd10TmKxjQu8WqnCsY6BeuBxj68Kh1hAFYpmOLUrBx3KmocZxLYC
+	 CYSDCIdsSEGcwD17Z1Dy3dA4iBKpJgP2u5cpvHq2ECI4RHuKdcbXZ4Jn/aOTysRQxTr6i
+	 ea2CMG2j+d2pqWBdN12c0j7s6v8M9Eh/fzQ3Q+AEBX0FvmkKYbLDJLf2BA3v3ah8Fp7IT
+	 CMxoCVgrAKcfY5CukQjkgzg65AauANzpR2Cr6lyshClQ+yql9U2nbZSaPSM7gl4pVhQ==
+ARC-Authentication-Results: i=1; smtp.subspace.kernel.org; 
+	dmarc=pass header.from=linaro.org;
+	spf=pass smtp.mailfrom=linaro.org;
+	dkim=pass header.d=linaro.org header.i=@linaro.org header.a=rsa-sha256 header.s=google header.b=ZdowkXOe;
+	arc=none smtp.remote-ip=209.85.128.52
+Received: from mail-wm1-f52.google.com (mail-wm1-f52.google.com [209.85.128.52])
+	(using TLSv1.3 with cipher TLS_AES_128_GCM_SHA256 (128/128 bits)
+	 key-exchange X25519 server-signature ECDSA (prime256v1) server-digest SHA256)
+	(No client certificate requested)
+	by smtp.subspace.kernel.org (Postfix) with ESMTPS id 530CE606A33B
+	for <devicetree@vger.kernel.org>; Wed, 18 Nov 2026 13:51:54 +0000 (UTC)
+DMARC-Filter: OpenDMARC Filter v1.4.2 smtp.subspace.kernel.org 530CE606A33B
+Authentication-Results: smtp.subspace.kernel.org; dmarc=pass (p=none dis=none) header.from=linaro.org
+Authentication-Results: smtp.subspace.kernel.org; spf=pass smtp.mailfrom=linaro.org
+Authentication-Results: smtp.subspace.kernel.org;
+	dkim=pass (2048-bit key) header.d=linaro.org header.i=@linaro.org header.a=rsa-sha256 header.s=google header.b=ZdowkXOe
+Received: by mail-wm1-f52.google.com with SMTP id 5b1f17b1804b1-4a3517554f7so11190895e9.2
+        for <devicetree@vger.kernel.org>; Wed, 18 Nov 2026 05:51:54 -0800 (PST)
+DKIM-Signature: v=1; a=rsa-sha256; c=relaxed/relaxed;
+        d=linaro.org; s=google; t=1795009913; x=1795614713; darn=vger.kernel.org;
+        h=cc:to:in-reply-to:references:message-id:content-transfer-encoding
+         :content-type:mime-version:subject:date:from:from:to:cc:subject:date
+         :message-id:reply-to:content-type;
+        bh=STYsoKiQ4GtW6xSh6oMC3HJ7BXu0FDj645iWOpLD8G8=;
+        b=ZdowkXOetp8ZMHp+N3L5O2YXMS73xKtAOJ1T+py6tMUicL6+MXmI2paR9g0AMfhTe4
+         efDDCkY9mKbZZ1TL8skFj++MSkhzQZFB1kRD9EYvw8UlW/JrHt5TZHeY2fh6GVYp4mYe
+         vg9DwoGTrQ2CSL/maF+fezXm15j64CUH9YtVDQftq1j8A2V007mHiv+zxuYHtzKXWWoi
+         PAGgZBaqKtnSXIE46N+z80nrsDrD3JDBZKAVYdb7l2M1Zw6D7caqH67Ly40PplA+MOVH
+         5RK8lbVC1cbLnKsUPiZhZnTpJlvJTMgi5IFIxDoviVuGooSaTsbQXTbgNHGY69EARCl3
+         ol6Q==
+X-Google-DKIM-Signature: v=1; a=rsa-sha256; c=relaxed/relaxed;
+        d=1e100.net; s=20260707; t=1795009913; x=1795614713;
+        h=cc:to:in-reply-to:references:message-id:content-transfer-encoding
+         :content-type:mime-version:subject:date:from:x-gm-gg
+         :x-gm-message-state:from:to:cc:subject:date:message-id:reply-to
+         :content-type;
+        bh=STYsoKiQ4GtW6xSh6oMC3HJ7BXu0FDj645iWOpLD8G8=;
+        b=Arviu7MvYwdi7e29l0lMAsNUh8CGIfrZ2kQ8wUFDgb+MC0tUpUFXANTLFWV+eC7qZf
+         LwMWeyqc+akzuuGKrl2srPEkIUaxoPVhy57Gaa4bcElTSkxG5lQKJGZIuiEuNtWqGl0x
+         pdemeIf2qO3rta7zIl15nFtMPKLOQ1lRUQBN8RQPR7AUtOEK4prHu7s3dS6ZvnicV/Rd
+         pgWwwv8VWnYizurPseDdYIzgSKav2M95GR6n4WgLcmm99CqSN69YTpfyqQUqrsPf73N5
+         hxQPLh4wvawDfPaN6WEyTkWkJEyPCwMnhsgDtschcXSVopODY4P0fAjCqyvXTOiYWTac
+         xYEg==
+X-Forwarded-Encrypted: i=1; AL+hErFpMOxK+obOPW+XzzhaReaIHw1tviJhDDWqlzDqevr3sThFym4oXwBX2QJnP4TUCZDCobR11ddm6dUi@vger.kernel.org
+X-Gm-Message-State: APuU4Z8uVswlGevT2YEtJge4f2r73MLmd2otFk6+p9VpkUrlNXRh+vOp
+	a4+vFE69KWXpU7j0hmS8o+y89RAH31TOzrST8ljwUnynJtiiLy/4wXr7GEeE0yeUMAw=
+X-Gm-Gg: AYBFou1hHaBzzk72ctY/NOWgGejcNP0iTd9K24MlUByVT0mvvdU5PfHZ6E271cb3oO7
+	Zb81PY3aJOQcp2N3taSn644a19XC7pmr/PP8z/79lDyj7uPtbkFVdItjv15xRucMGfVf5la7JqN
+	4XqAWay/EaZ4Qj6pc6TrJWyGCrUE1jukMpSxpfq0JnwU1Z2bFILy/Cj5ijZXxu9IaExKeuUn/jw
+	rEN+EW5BQA8chBlejQFhUgOkAeJKmTO3rh/aRoPZY/QfYX46yWJBICiVFOiLbeXjlL4zxzr2SeF
+	hO9vbJQNu4Ah2Ap8OW6jD3dota91J+BbDFJ/e5+Z68leemscGNR9vcBvjfilC+hWi4zaStoY6Nm
+	o4ybeeWVjWmaW7HtYF9HKk7sR4EeNf+n6aQARZww30S07Le4HDqOAIHog8O34TRl396jalXYiLr
+	H24wQwlQ8h5xiQXCYDkNV9RGLo5mwFJwjQKzd7GULz5gpjP5vLrkoJMIjSQR8U518HZfH9SmCM8
+	Uctt5y9iHb3XRj3AZX5uTBvSa9rMV9cxhF2elle8lrojacE0L4CKKDv+VmwH309XMQmrli47kJ8
+	lSrB7LOEIo8rL6T8/KJETFatjBfj/ah1/Xb7Pg8+KWzjq8xKMVjd1kpji6GKWLcITWJZ0LPMMJX
+	e9vTXXZ/BW5ocC7u3Qt+LmUg=
+X-Received: by 2002:a05:600c:3ac5:b0:4b8:4af2:88b3 with SMTP id 5b1f17b1804b1-4bb7da4af9bmr51955375e9.22.1795009912555;
+        Wed, 18 Nov 2026 05:51:52 -0800 (PST)
+Received: from [127.0.1.1] ([2a02:c7c:5e34:8000:80a3:e955:3785:90b3])
+        by smtp.gmail.com with ESMTPSA id 5b1f17b1804b1-4bb78422d2dsm208544775e9.10.2026.11.18.05.51.50
+        (version=TLS1_3 cipher=TLS_AES_256_GCM_SHA384 bits=256/256);
+        Wed, 18 Nov 2026 05:51:51 -0800 (PST)
+From: Alexey Klimov <alexey.klimov@linaro.org>
+Date: Wed, 18 Nov 2026 13:51:46 +0000
+Subject: [PATCH v2 2/3] thermal: samsung: acpm-tmu: refactor SoC-specific
+ operations into driver data
+X-Mailing-List: devicetree@vger.kernel.org
+List-Id: <devicetree.vger.kernel.org>
+List-Post: <mailto:devicetree@vger.kernel.org>
+List-Help: <mailto:devicetree+help@vger.kernel.org>
+List-Subscribe: <mailto:devicetree+subscribe@vger.kernel.org>
+List-Unsubscribe: <mailto:devicetree+unsubscribe@vger.kernel.org>
+List-Owner: <mailto:devicetree+owner@vger.kernel.org>
+Precedence: list
+MIME-Version: 1.0
+Content-Type: text/plain; charset="utf-8"
+Content-Transfer-Encoding: 7bit
+Message-Id: <20261118-acpm-tmu-e850-support-v2-2-19848c0d97e5@linaro.org>
+References: <20261118-acpm-tmu-e850-support-v2-0-19848c0d97e5@linaro.org>
+In-Reply-To: <20261118-acpm-tmu-e850-support-v2-0-19848c0d97e5@linaro.org>
+To: Daniel Lezcano <daniel.lezcano@kernel.org>, 
+ Tudor Ambarus <tudor.ambarus@linaro.org>, 
+ "Rafael J. Wysocki" <rafael@kernel.org>, Zhang Rui <rui.zhang@intel.com>, 
+ Lukasz Luba <lukasz.luba@arm.com>, Rob Herring <robh@kernel.org>, 
+ Krzysztof Kozlowski <krzk+dt@kernel.org>, 
+ Conor Dooley <conor+dt@kernel.org>, 
+ Bartlomiej Zolnierkiewicz <bzolnier@gmail.com>, 
+ Krzysztof Kozlowski <krzk@kernel.org>
+Cc: Mateusz Majewski <m.majewski2@samsung.com>, 
+ Thomas Turner <tturner@lineageos.org>, 
+ Peter Griffin <peter.griffin@linaro.org>, linux-pm@vger.kernel.org, 
+ linux-samsung-soc@vger.kernel.org, devicetree@vger.kernel.org, 
+ linux-kernel@vger.kernel.org
+X-Mailer: b4 0.14.3
+
+The current ACPM TMU driver assumes that all TMU operations (init,
+threshold updates, and interrupt clearing) are handled exclusively
+via ACPM IPC commands, which is true for the GS101.
+
+However, other Exynos platforms (like Exynos850) lack complete firmware
+support for these operations and require direct MMIO register access
+instead for missing ACPM TMU IPC calls.
+
+Prepare the driver for multi-SoC support by moving the hardcoded GS101
+IPC calls into SoC-specific callbacks: "tz_control", "tmu_init",
+"tmu_update_thresholds" and "tmu_check_and_clear_irqs" within the
+acpm_tmu_driver_data struct. Additionally, save the regmap pointer in
+the private structure so that these callbacks can utilize it for other
+SoCs.
+
+Signed-off-by: Alexey Klimov <alexey.klimov@linaro.org>
+---
+ drivers/thermal/samsung/acpm-tmu.c | 113 +++++++++++++++++++++++++++----------
+ 1 file changed, 82 insertions(+), 31 deletions(-)
+
+diff --git a/drivers/thermal/samsung/acpm-tmu.c b/drivers/thermal/samsung/acpm-tmu.c
+index 4799ef518a7a..0def0ec09084 100644
+--- a/drivers/thermal/samsung/acpm-tmu.c
++++ b/drivers/thermal/samsung/acpm-tmu.c
+@@ -74,6 +74,8 @@ struct acpm_tmu_sensor {
+ };
+ 
+ struct acpm_tmu_priv {
++	const struct acpm_tmu_driver_data *data;
++	struct regmap *regmap;
+ 	struct regmap_field *regmap_fields[REG_INTPEND_COUNT];
+ 	struct acpm_handle *handle;
+ 	struct device *dev;
+@@ -86,9 +88,18 @@ struct acpm_tmu_priv {
+ 
+ struct acpm_tmu_driver_data {
+ 	const struct reg_field *reg_fields;
++	const struct regmap_config *regmap_config;
+ 	const struct acpm_tmu_sensor_group *sensor_groups;
+ 	unsigned int num_sensor_groups;
+ 	unsigned int mbox_chan_id;
++
++	/* SoC-specific TMU routines and values */
++	int (*tz_control)(struct acpm_tmu_sensor *sensor, bool on);
++	int (*tmu_check_and_clear_irqs)(struct acpm_tmu_sensor *sensor,
++					bool *pending_irq);
++	int (*tmu_init)(struct acpm_tmu_priv *priv);
++	int (*tmu_update_thresholds)(struct acpm_tmu_sensor *sensor,
++				     u8 thresholds[2], u8 inten);
+ };
+ 
+ #define ACPM_TMU_SENSOR_GROUP(_mask, _id)		\
+@@ -131,24 +142,32 @@ static const struct regmap_config gs101_regmap_config = {
+ 	.max_register = GS101_REG_INTPEND(15),
+ };
+ 
+-static const struct acpm_tmu_driver_data acpm_tmu_gs101 = {
+-	.reg_fields = gs101_reg_fields,
+-	.sensor_groups = gs101_sensor_groups,
+-	.num_sensor_groups = ARRAY_SIZE(gs101_sensor_groups),
+-	.mbox_chan_id = 9,
+-};
++static int gs101_tz_control(struct acpm_tmu_sensor *sensor, bool on)
++{
++	struct acpm_tmu_priv *priv = sensor->priv;
++	struct acpm_handle *handle = priv->handle;
++
++	return handle->ops->tmu.tz_control(handle, priv->mbox_chan_id,
++					   sensor->group->id, on);
++}
++
++static int gs101_tmu_init(struct acpm_tmu_priv *priv)
++{
++	struct acpm_handle *handle = priv->handle;
++
++	return handle->ops->tmu.init(handle, priv->mbox_chan_id);
++}
+ 
+ static int acpm_tmu_op_tz_control(struct acpm_tmu_sensor *sensor, bool on)
+ {
+ 	struct acpm_tmu_priv *priv = sensor->priv;
+-	struct acpm_handle *handle = priv->handle;
+-	const struct acpm_tmu_ops *ops = &handle->ops->tmu;
+ 	int ret;
+ 
+-	ret = ops->tz_control(handle, priv->mbox_chan_id, sensor->group->id,
+-			      on);
+-	if (ret)
+-		return ret;
++	if (priv->data->tz_control) {
++		ret = priv->data->tz_control(sensor, on);
++		if (ret)
++			return ret;
++	}
+ 
+ 	WRITE_ONCE(sensor->enabled, on);
+ 
+@@ -227,8 +246,8 @@ static int acpm_tmu_get_temp(struct thermal_zone_device *tz, int *temp)
+ 	return 0;
+ }
+ 
+-static int acpm_tmu_update_thresholds(struct acpm_tmu_sensor *sensor,
+-				      u8 thresholds[2], u8 inten)
++static int gs101_tmu_update_thresholds(struct acpm_tmu_sensor *sensor,
++				       u8 thresholds[2], u8 inten)
+ {
+ 	struct acpm_tmu_priv *priv = sensor->priv;
+ 	struct acpm_handle *handle = priv->handle;
+@@ -292,7 +311,8 @@ static int acpm_tmu_set_trips(struct thermal_zone_device *tz, int low, int high)
+ 	if (ret)
+ 		return ret;
+ 
+-	ret = acpm_tmu_update_thresholds(sensor, thresholds, inten);
++	if (priv->data->tmu_update_thresholds)
++		ret = priv->data->tmu_update_thresholds(sensor, thresholds, inten);
+ 
+ 	pm_runtime_put_autosuspend(dev);
+ 
+@@ -331,12 +351,12 @@ static const struct thermal_zone_device_ops acpm_tmu_sensor_ops = {
+ 	.set_trips = acpm_tmu_set_trips,
+ };
+ 
+-static bool acpm_tmu_clear_pending_irq(struct acpm_tmu_sensor *sensor)
++static int gs101_handle_irqs(struct acpm_tmu_sensor *sensor, bool *pending_irq)
+ {
+ 	struct acpm_tmu_priv *priv = sensor->priv;
+ 	const struct acpm_tmu_ops *ops = &priv->handle->ops->tmu;
+ 	unsigned long mask = sensor->group->mask;
+-	bool pending_irq = false;
++	bool pending = false;
+ 	int i, ret;
+ 	u32 val;
+ 
+@@ -345,16 +365,16 @@ static bool acpm_tmu_clear_pending_irq(struct acpm_tmu_sensor *sensor)
+ 	for_each_set_bit(i, &mask, EXYNOS_TMU_SENSORS_MAX_COUNT) {
+ 		ret = regmap_field_read(priv->regmap_fields[i], &val);
+ 		if (ret)
+-			return false;
++			return ret;
+ 
+ 		if (val) {
+-			pending_irq = true;
++			pending = true;
+ 			break;
+ 		}
+ 	}
+ 
+-	if (!pending_irq)
+-		return false;
++	if (!pending)
++		return 0;
+ 
+ 	ret = ops->clear_tz_irq(priv->handle, priv->mbox_chan_id,
+ 				sensor->group->id);
+@@ -362,10 +382,12 @@ static bool acpm_tmu_clear_pending_irq(struct acpm_tmu_sensor *sensor)
+ 		dev_err_ratelimited(priv->dev,
+ 				    "Sensor %u: failed to clear IRQ (%d)\n",
+ 				    sensor->group->id, ret);
+-		return false;
++		return ret;
+ 	}
+ 
+-	return true;
++	*pending_irq = true;
++
++	return ret;
+ }
+ 
+ static irqreturn_t acpm_tmu_thread_fn(int irq, void *id)
+@@ -383,8 +405,13 @@ static irqreturn_t acpm_tmu_thread_fn(int irq, void *id)
+ 
+ 	for (i = 0; i < priv->num_sensors; i++) {
+ 		struct acpm_tmu_sensor *sensor = &priv->sensors[i];
++		bool pending_irq = false;
+ 
+-		if (!sensor->tzd || !acpm_tmu_clear_pending_irq(sensor))
++		if (!sensor->tzd)
++			continue;
++
++		ret = priv->data->tmu_check_and_clear_irqs(sensor, &pending_irq);
++		if (ret || !pending_irq)
+ 			continue;
+ 
+ 		handled = true;
+@@ -398,15 +425,30 @@ static irqreturn_t acpm_tmu_thread_fn(int irq, void *id)
+ 	return handled ? IRQ_HANDLED : IRQ_NONE;
+ }
+ 
++static const struct acpm_tmu_driver_data acpm_tmu_gs101 = {
++	.reg_fields = gs101_reg_fields,
++	.regmap_config = &gs101_regmap_config,
++	.sensor_groups = gs101_sensor_groups,
++	.num_sensor_groups = ARRAY_SIZE(gs101_sensor_groups),
++	.mbox_chan_id = 9,
++	.tz_control = gs101_tz_control,
++	.tmu_check_and_clear_irqs = gs101_handle_irqs,
++	.tmu_init = gs101_tmu_init,
++	.tmu_update_thresholds = gs101_tmu_update_thresholds,
++};
++
+ static const struct of_device_id acpm_tmu_match[] = {
+-	{ .compatible = "google,gs101-tmu-top" },
++	{
++		.compatible = "google,gs101-tmu-top",
++		.data = &acpm_tmu_gs101
++	},
+ 	{ /* sentinel */ },
+ };
+ MODULE_DEVICE_TABLE(of, acpm_tmu_match);
+ 
+ static int acpm_tmu_probe(struct platform_device *pdev)
+ {
+-	const struct acpm_tmu_driver_data *data = &acpm_tmu_gs101;
++	const struct acpm_tmu_driver_data *data;
+ 	struct acpm_handle *acpm_handle;
+ 	struct device *dev = &pdev->dev;
+ 	struct acpm_tmu_priv *priv;
+@@ -414,6 +456,10 @@ static int acpm_tmu_probe(struct platform_device *pdev)
+ 	void __iomem *base;
+ 	int i, ret;
+ 
++	data = of_device_get_match_data(dev);
++	if (!data)
++		return dev_err_probe(dev, -ENODEV, "No matching driver data found\n");
++
+ 	acpm_handle = devm_acpm_get_by_phandle(dev);
+ 	if (IS_ERR(acpm_handle))
+ 		return dev_err_probe(dev, PTR_ERR(acpm_handle),
+@@ -423,6 +469,7 @@ static int acpm_tmu_probe(struct platform_device *pdev)
+ 	if (!priv)
+ 		return -ENOMEM;
+ 
++	priv->data = data;
+ 	priv->dev = dev;
+ 	priv->handle = acpm_handle;
+ 	priv->mbox_chan_id = data->mbox_chan_id;
+@@ -434,10 +481,12 @@ static int acpm_tmu_probe(struct platform_device *pdev)
+ 	if (IS_ERR(base))
+ 		return dev_err_probe(dev, PTR_ERR(base), "Failed to ioremap resource\n");
+ 
+-	regmap = devm_regmap_init_mmio(dev, base, &gs101_regmap_config);
++	regmap = devm_regmap_init_mmio(dev, base, data->regmap_config);
+ 	if (IS_ERR(regmap))
+ 		return dev_err_probe(dev, PTR_ERR(regmap), "Failed to init regmap\n");
+ 
++	priv->regmap = regmap;
++
+ 	ret = devm_regmap_field_bulk_alloc(dev, regmap, priv->regmap_fields,
+ 					   data->reg_fields, REG_INTPEND_COUNT);
+ 	if (ret)
+@@ -464,10 +513,12 @@ static int acpm_tmu_probe(struct platform_device *pdev)
+ 	if (ret)
+ 		return dev_err_probe(dev, ret, "Failed to resume device\n");
+ 
+-	ret = acpm_handle->ops->tmu.init(acpm_handle, priv->mbox_chan_id);
+-	if (ret) {
+-		ret = dev_err_probe(dev, ret, "Failed to init TMU\n");
+-		goto out_pm_put;
++	if (priv->data->tmu_init) {
++		ret = priv->data->tmu_init(priv);
++		if (ret) {
++			ret = dev_err_probe(dev, ret, "Failed to init TMU\n");
++			goto out_pm_put;
++		}
+ 	}
+ 
+ 	for (i = 0; i < priv->num_sensors; i++) {
+
+-- 
+2.53.0
+
+
+From mboxrd@z Thu Jan  1 00:00:00 1970
+Authentication-Results: smtp.subspace.kernel.org; arc=none smtp.remote-ip=209.85.128.42
+ARC-Seal: i=1; d=subspace.kernel.org; s=arc20261015; a=rsa-sha256; cv=none;
+	t=1795009917;
+	b=nZYMtB6A3Md87zaAsa5nYRD1N7Ok6H96/cll2dwvYBBZoo6P+SDf3CMLVQPWc3pByPTc
+	 ojhLeR0paFM3L+MGSimdrxLH+0ceLs/HSQ0buUd7bAV048O+qzodebafLSNnki8P/En36
+	 EcrUiILpXU/j/6T75W4AzGpRid1T/gw65rVvXvHqLHZ7ix8XM14SMD5gOUYKmldTjZK6Y
+	 XAoGzVHUZxCNfKe6L1FizOePnVEQg6drqN3NT6Izu8v4hnJNIpqanbil5d5aIJw5/FLr0
+	 lEk6IsjZiomuqy1SVlXMC+QtYkRPjSpdpuaUkZ90SdHtGXdrAUSQVU1tu1CkyVZrMCw==
+ARC-Message-Signature: i=1; d=subspace.kernel.org; s=arc20261015;
+	a=rsa-sha256; c=relaxed/relaxed; t=1795009917;
+	h=DMARC-Filter:Received:DKIM-Signature:X-Google-DKIM-Signature:
+	 X-Forwarded-Encrypted:X-Gm-Message-State:X-Gm-Gg:X-Received:Received:
+	 From:Date:Subject:MIME-Version:Content-Type:Content-Transfer-Encoding:
+	 Message-Id:References:In-Reply-To:To:Cc:X-Mailer;
+	bh=B9Q9sAYRbahVlvjfV5GFNd+V6JblkA9c+4dDLZl3TFI=;
+	b=bdcD1NQR/zaDHvToqJx6hQjdcGs3gNzpmh/pGBXHwA1GfdBfJFgaHose5T5SWyTCSRBM
+	 XeOUPF0MtMco7eh+GY0wuObOTx9CGnmo72CQFLHi+71e5apxZH7XQZNCrvZBQB+/Tagsn
+	 BKOy+RPeMSZ25hjdCtCx4eE+HkP8aKmCljSSamc6dH2fTIL6ovEGPaGaP0PbuyETZXl7J
+	 dDIsfbDQ7RStHQljvYM8xRukxsdV+qaF8vM3hQdSy5MB5TR4e8RxG4uylGVSQobwiVNPr
+	 n2E4/AwKLqOhDA3E0Vfjhkwx/cLm0WZCs9m9pwWIBFAdswbea1H0YCENZl4DFHSPDPw==
+ARC-Authentication-Results: i=1; smtp.subspace.kernel.org; 
+	dmarc=pass header.from=linaro.org;
+	spf=pass smtp.mailfrom=linaro.org;
+	dkim=pass header.d=linaro.org header.i=@linaro.org header.a=rsa-sha256 header.s=google header.b=j3frSGlE;
+	arc=none smtp.remote-ip=209.85.128.42
+Received: from mail-wm1-f42.google.com (mail-wm1-f42.google.com [209.85.128.42])
+	(using TLSv1.3 with cipher TLS_AES_128_GCM_SHA256 (128/128 bits)
+	 key-exchange X25519 server-signature ECDSA (prime256v1) server-digest SHA256)
+	(No client certificate requested)
+	by smtp.subspace.kernel.org (Postfix) with ESMTPS id 313E560A261D
+	for <devicetree@vger.kernel.org>; Wed, 18 Nov 2026 13:51:56 +0000 (UTC)
+DMARC-Filter: OpenDMARC Filter v1.4.2 smtp.subspace.kernel.org 313E560A261D
+Authentication-Results: smtp.subspace.kernel.org; dmarc=pass (p=none dis=none) header.from=linaro.org
+Authentication-Results: smtp.subspace.kernel.org; spf=pass smtp.mailfrom=linaro.org
+Authentication-Results: smtp.subspace.kernel.org;
+	dkim=pass (2048-bit key) header.d=linaro.org header.i=@linaro.org header.a=rsa-sha256 header.s=google header.b=j3frSGlE
+Received: by mail-wm1-f42.google.com with SMTP id 5b1f17b1804b1-4a5b2be99a8so9587675e9.2
+        for <devicetree@vger.kernel.org>; Wed, 18 Nov 2026 05:51:55 -0800 (PST)
+DKIM-Signature: v=1; a=rsa-sha256; c=relaxed/relaxed;
+        d=linaro.org; s=google; t=1795009914; x=1795614714; darn=vger.kernel.org;
+        h=cc:to:in-reply-to:references:message-id:content-transfer-encoding
+         :content-type:mime-version:subject:date:from:from:to:cc:subject:date
+         :message-id:reply-to:content-type;
+        bh=B9Q9sAYRbahVlvjfV5GFNd+V6JblkA9c+4dDLZl3TFI=;
+        b=j3frSGlENZssxpezYKrVcoYqCJiZ9NmlUHkTmdTqXRmY6yWZzvF4u96Lv42yn/hbU5
+         mGqWTvq17o440S5GAySGsQj+e5YA6ly+733N8HTfdSNqbJDICH8SsSOoN2QegtnNmka+
+         usu31ZhxWy3pOT8m5NW1zHj7Qpem6RerGZOa5lxx90BZjKIQrPxjUQ24yRYXY5FqWKOR
+         j9lw2CsEbaFVGaP8wbpbuisJBValSEtsgcoGePuHdty/ISPBGi3C/21uixp8WqPaNqqE
+         s+IPVBCnqnj0r0oZCmEZRW/pO1DPDTKkVS9rz5IQhlhqRFVD4+pXbfdQQHFN1cfEvB7t
+         fyRg==
+X-Google-DKIM-Signature: v=1; a=rsa-sha256; c=relaxed/relaxed;
+        d=1e100.net; s=20260707; t=1795009914; x=1795614714;
+        h=cc:to:in-reply-to:references:message-id:content-transfer-encoding
+         :content-type:mime-version:subject:date:from:x-gm-gg
+         :x-gm-message-state:from:to:cc:subject:date:message-id:reply-to
+         :content-type;
+        bh=B9Q9sAYRbahVlvjfV5GFNd+V6JblkA9c+4dDLZl3TFI=;
+        b=anocodCR/ZGjCtxQwTBsBbDo7cyXVRY+6qfgzssyuhJRpqwiJWiAmpA6D1to61FdsO
+         QNI3YvOa4zJeey/l87o9t1HerPKeRItLMNkCmSnFZZs7I3Z7zX5JI/Xa+6OWGZOrvFEJ
+         GHAhX4dNt05AsqGHbRLF8FSXgPYUbITZFPfrvt/evXKguCeYd/Hw2tv0Oo7jxWa1ku5t
+         WE8q1Bf/K/MlB9XbFI7vZ8Dab/75kQ+XeJkIQ9pcWqh+VyHndBxkUK8rEiRTIRQ2Vw0+
+         m/68GcYkC3VYCeVZwT2VsUt7AjiksBDIkqkkgBlANrcxyoEsoYD8C0jaMn03EMIaTCC5
+         QNHg==
+X-Forwarded-Encrypted: i=1; AL+hErGLK/PabpqyRkvoMnDFVKUllaWub8aK+ehaMjdXE1869l9chwWEat4asdtL1MdANEtY1P3Dx3W3z3hm@vger.kernel.org
+X-Gm-Message-State: APuU4Z/u0PbWhIHyQHjuZItbHUuxAyK6Sb/g1JKspXHYaC/WloJC3OOI
+	AKRd3zoaD+mdqvXYfRL1jT9gUAu6P49DwAESG36AQU8iO+DID3/gU0iG/CpJvmvDZgk=
+X-Gm-Gg: AYBFou0RR+o/5U3hEn9HlCcy3cRaaKOP7IpdYhNcNP73Yc+cmKfGf/FktOIDyr4goM5
+	g8v5qd74SZ9MmFc6+PnVH2COD2PZgJT8IVFHYycsOe+jKVtvkMGZ2FANQ/3JglFazWmPdl2JuAH
+	pChoOek66jVipZl6t3o9mqXJ8Z8J1uflj7p/dJZDaAQ2ud0sdubbLh4DzaSYlXCXEAZHg3GSVpp
+	sAGfM5RcssOmSgFzfnJNlR7zmN6eFYM+mxKujCW6u8jaZNOT/EH4alquy716pqtZFneBZqHlha2
+	T4oK8uQkOw4NmoA9g1lvvhVYq+E6J9CND5+qFM3E25RwSoaDzKtkkfv/01xZR7ejFf8xFE7FZj9
+	af5GMjy9ia0KTqGU+LFwNF4HwUppZDZGOA1DDCCmT5hNI8srTKWs8o9QFdA8IX3JZe1tRlo2N3F
+	YiPymAh5i4a45lv42PqtHLGavYRfrcGme7XKuQJlWwOcqy/jEF4wfu5X4s9JtP0G1vXqlXO4fk3
+	fB/VlpmwRrVwIqed+aeubkmxQn/PAxirtJsIDYYtbVJ5WcBhFWreCDM9OwgedZFiEab0IKDpLgS
+	qjtaclfOoc0rIKN8d8pKZ6W5kyQnUaST3PHHnRx4YOptN28fjhoSJv7CLqYI5IZ1b1fx9fnYmVZ
+	apx0PrYu/AduqQbziH/1C+K8=
+X-Received: by 2002:a05:600c:3b17:b0:4a2:1364:252b with SMTP id 5b1f17b1804b1-4bb7da49f4emr46645265e9.35.1795009914440;
+        Wed, 18 Nov 2026 05:51:54 -0800 (PST)
+Received: from [127.0.1.1] ([2a02:c7c:5e34:8000:80a3:e955:3785:90b3])
+        by smtp.gmail.com with ESMTPSA id 5b1f17b1804b1-4bb78422d2dsm208544775e9.10.2026.11.18.05.51.52
+        (version=TLS1_3 cipher=TLS_AES_256_GCM_SHA384 bits=256/256);
+        Wed, 18 Nov 2026 05:51:53 -0800 (PST)
+From: Alexey Klimov <alexey.klimov@linaro.org>
+Date: Wed, 18 Nov 2026 13:51:47 +0000
+Subject: [PATCH v2 3/3] thermal: samsung: acpm-tmu: add Exynos850 support
+X-Mailing-List: devicetree@vger.kernel.org
+List-Id: <devicetree.vger.kernel.org>
+List-Post: <mailto:devicetree@vger.kernel.org>
+List-Help: <mailto:devicetree+help@vger.kernel.org>
+List-Subscribe: <mailto:devicetree+subscribe@vger.kernel.org>
+List-Unsubscribe: <mailto:devicetree+unsubscribe@vger.kernel.org>
+List-Owner: <mailto:devicetree+owner@vger.kernel.org>
+Precedence: list
+MIME-Version: 1.0
+Content-Type: text/plain; charset="utf-8"
+Content-Transfer-Encoding: 7bit
+Message-Id: <20261118-acpm-tmu-e850-support-v2-3-19848c0d97e5@linaro.org>
+References: <20261118-acpm-tmu-e850-support-v2-0-19848c0d97e5@linaro.org>
+In-Reply-To: <20261118-acpm-tmu-e850-support-v2-0-19848c0d97e5@linaro.org>
+To: Daniel Lezcano <daniel.lezcano@kernel.org>, 
+ Tudor Ambarus <tudor.ambarus@linaro.org>, 
+ "Rafael J. Wysocki" <rafael@kernel.org>, Zhang Rui <rui.zhang@intel.com>, 
+ Lukasz Luba <lukasz.luba@arm.com>, Rob Herring <robh@kernel.org>, 
+ Krzysztof Kozlowski <krzk+dt@kernel.org>, 
+ Conor Dooley <conor+dt@kernel.org>, 
+ Bartlomiej Zolnierkiewicz <bzolnier@gmail.com>, 
+ Krzysztof Kozlowski <krzk@kernel.org>
+Cc: Mateusz Majewski <m.majewski2@samsung.com>, 
+ Thomas Turner <tturner@lineageos.org>, 
+ Peter Griffin <peter.griffin@linaro.org>, linux-pm@vger.kernel.org, 
+ linux-samsung-soc@vger.kernel.org, devicetree@vger.kernel.org, 
+ linux-kernel@vger.kernel.org
+X-Mailer: b4 0.14.3
+
+Add support for the Thermal Management Unit block found on the
+Exynos850 SoC.
+
+Unlike the GS101, the Exynos850 ACPM firmware implements a smaller
+set of IPC commands (primarily basic TMU initialization, suspend/resume,
+and temperature reading). While the firmware supports basic TMU
+initialization, suspend/resume, and temperature polling, it lacks the
+ability to fully configure the hardware. The remaining functionality
+is implemented via direct MMIO access:
+- TMU initialization sequence,
+- setting falling and rising thresholds and associated IRQs,
+- helpers to convert temperature to hardware values,
+- handling of IRQs,
+- thermal zone control (TMU core enable/disable).
+
+Additionally, this also reorders the sensor group assignment in
+acpm_tmu_probe() to let it happen before TMU init SoC callback.
+
+Signed-off-by: Alexey Klimov <alexey.klimov@linaro.org>
+---
+ drivers/thermal/samsung/acpm-tmu.c | 481 ++++++++++++++++++++++++++++++++++++-
+ 1 file changed, 480 insertions(+), 1 deletion(-)
+
+diff --git a/drivers/thermal/samsung/acpm-tmu.c b/drivers/thermal/samsung/acpm-tmu.c
+index 0def0ec09084..054c99dc8250 100644
+--- a/drivers/thermal/samsung/acpm-tmu.c
++++ b/drivers/thermal/samsung/acpm-tmu.c
+@@ -5,6 +5,7 @@
+  * Copyright 2026 Linaro Ltd.
+  */
+ 
++#include <linux/bitfield.h>
+ #include <linux/cleanup.h>
+ #include <linux/clk.h>
+ #include <linux/compiler.h>
+@@ -27,6 +28,120 @@
+ #define EXYNOS_TMU_SENSOR(i)		BIT(i)
+ #define EXYNOS_TMU_SENSORS_MAX_COUNT	16
+ 
++/*
++ * Exynos850 TMU calibration type stored in the TRIMINFO CALIB_SEL field.
++ * Only two-point calibration needs special handling; anything else is
++ * treated as one-point calibration.
++ */
++#define EXYNOS850_TMU_CAL_TWO_POINT	1
++
++#define EXYNOS850_TMU_TRIM_TEMP_25C	25
++#define EXYNOS850_TMU_TRIM_TEMP_85C	85
++#define EXYNOS850_TMU_EFUSE_VALUE	55
++
++#define EXYNOS850_TMU_INTPEND_RISE_MASK	GENMASK(8, 0)
++#define EXYNOS850_TMU_INTPEND_FALL_MASK	GENMASK(23, 16)
++
++#define EXYNOS850_CPUCL0_SENSOR_MASK	EXYNOS_TMU_SENSOR(1)
++#define EXYNOS850_CPUCL1_SENSOR_MASK	EXYNOS_TMU_SENSOR(2)
++#define EXYNOS850_GPU_SENSOR_MASK	EXYNOS_TMU_SENSOR(3)
++
++/* Exynos850 TMU registers */
++#define EXYNOS850_TMU_REG_TRIMINFO	0x00
++#define EXYNOS850_TMU_TRIMINFO_STRIDE	0x04
++#define EXYNOS850_TMU_TRIMINFO_OFFSET(n)	\
++	(EXYNOS850_TMU_REG_TRIMINFO + (n) * EXYNOS850_TMU_TRIMINFO_STRIDE)
++
++#define EXYNOS850_TMU_REG_CONTROL	0x20
++#define EXYNOS850_TMU_REG_CONTROL1	0x24
++#define EXYNOS850_TMU_REG_COUNTER_VALUE0	0x30
++#define EXYNOS850_TMU_REG_COUNTER_VALUE1	0x34
++#define EXYNOS850_TMU_REG_AVG_CONTROL	0x38
++#define EXYNOS850_TMU_REG_TRIM0		0x3c
++
++#define EXYNOS850_TMU_REG_INTPEND0	0x118
++#define EXYNOS850_TMU_REG_INTPEND5	0x318
++#define EXYNOS850_TMU_REG_INTPEND8	0x658
++
++#define EXYNOS850_TMU_REG_INTEN0	0x110
++#define EXYNOS850_TMU_REG_INTEN5	0x310
++#define EXYNOS850_TMU_REG_INTEN8	0x650
++
++#define EXYNOS850_TMU_REG_THD0		0x50
++#define EXYNOS850_TMU_REG_THD1		0x170
++#define EXYNOS850_TMU_REG_THD8		0x450
++
++#define EXYNOS850_TMU_INT_REG_STRIDE	0x10
++#define EXYNOS850_TMU_THD_REG_STRIDE	0x20
++
++/* TRIMINFO fields */
++#define EXYNOS850_TMU_TRIMINFO_CALIB_SEL	BIT(23)
++#define EXYNOS850_TMU_TRIMINFO_25C_MASK		GENMASK(8, 0)
++#define EXYNOS850_TMU_TRIMINFO_85C_MASK		GENMASK(17, 9)
++#define EXYNOS850_TMU_TRIMINFO_BUF_VREF_SEL	GENMASK(22, 18)
++#define EXYNOS850_TMU_TRIMINFO_BUF_SLOPE_SEL	GENMASK(21, 18)
++#define EXYNOS850_TMU_TRIMINFO_AVG_MODE		GENMASK(20, 18)
++#define EXYNOS850_TMU_TRIMINFO_ANALOG_TRIM	GENMASK(21, 18)
++
++/* CONTROL fields */
++#define EXYNOS850_TMU_CONTROL_CORE_EN		BIT(0)
++#define EXYNOS850_TMU_CONTROL_BUF_SLOPE_SEL	GENMASK(11, 8)
++#define EXYNOS850_TMU_CONTROL_THERM_TRIP_EN	BIT(12)
++#define EXYNOS850_TMU_CONTROL_BUF_VREF_SEL	GENMASK(28, 24)
++
++/* CONTROL1 fields */
++#define EXYNOS850_TMU_CONTROL1_NUM_PROBE	GENMASK(19, 16)
++#define EXYNOS850_TMU_CONTROL1_LPI		BIT(10)
++
++/* AVG_CONTROL fields */
++#define EXYNOS850_TMU_AVG_CONTROL_EN		BIT(4)
++#define EXYNOS850_TMU_AVG_CONTROL_MODE		GENMASK(2, 0)
++
++/* COUNTER_VALUE0/1 fields */
++#define EXYNOS850_TMU_COUNTER_VALUE0_MASK	GENMASK(15, 0)
++#define EXYNOS850_TMU_COUNTER_VALUE1_MASK	GENMASK(31, 16)
++/* Measurement counter value recommended by the TRM */
++#define EXYNOS850_TMU_COUNTER_VALUE		0x028a
++
++/* TRIM0 fields */
++#define EXYNOS850_TMU_TRIM0_BGRI		GENMASK(23, 20)
++#define EXYNOS850_TMU_TRIM0_VREF		GENMASK(15, 12)
++#define EXYNOS850_TMU_TRIM0_VBEI		GENMASK(11, 8)
++
++/* THD and INTEN fields */
++#define EXYNOS850_TMU_THD_RISE1_OFFSET		0x0c
++#define EXYNOS850_TMU_THD_FALL1_OFFSET		\
++	(EXYNOS850_TMU_THD_RISE1_OFFSET + 0x10)
++#define EXYNOS850_TMU_THD_LEVEL1_MASK		GENMASK(24, 16)
++#define EXYNOS850_TMU_INTEN_RISE1		BIT(1)
++#define EXYNOS850_TMU_INTEN_FALL1		BIT(17)
++
++#define EXYNOS850_TMU_REG_THD(p)					\
++	((p) == 0 ? EXYNOS850_TMU_REG_THD0 :				\
++	 ((p) < 8 ?							\
++	  EXYNOS850_TMU_REG_THD1 +					\
++	  ((p) - 1) * EXYNOS850_TMU_THD_REG_STRIDE :			\
++	  EXYNOS850_TMU_REG_THD8 +					\
++	  ((p) - 8) * EXYNOS850_TMU_THD_REG_STRIDE))
++
++#define EXYNOS850_TMU_REG_INTEN(p)					\
++	((p) < 5 ?							\
++	 EXYNOS850_TMU_REG_INTEN0 + (p) * EXYNOS850_TMU_INT_REG_STRIDE : \
++	 ((p) < 8 ?							\
++	  EXYNOS850_TMU_REG_INTEN5 +					\
++	  ((p) - 5) * EXYNOS850_TMU_INT_REG_STRIDE :			\
++	  EXYNOS850_TMU_REG_INTEN8 +					\
++	  ((p) - 8) * EXYNOS850_TMU_INT_REG_STRIDE))
++
++#define EXYNOS850_TMU_REG_INTPEND(p)					\
++	((p) < 5 ?							\
++	 EXYNOS850_TMU_REG_INTPEND0 + (p) * EXYNOS850_TMU_INT_REG_STRIDE : \
++	 ((p) < 8 ?							\
++	  EXYNOS850_TMU_REG_INTPEND5 +					\
++	  ((p) - 5) * EXYNOS850_TMU_INT_REG_STRIDE :			\
++	  EXYNOS850_TMU_REG_INTPEND8 +					\
++	  ((p) - 8) * EXYNOS850_TMU_INT_REG_STRIDE))
++
+ #define GS101_CPUCL2_SENSOR_MASK (EXYNOS_TMU_SENSOR(0) |	\
+ 				  EXYNOS_TMU_SENSOR(6) |	\
+ 				  EXYNOS_TMU_SENSOR(7) |	\
+@@ -71,6 +186,8 @@ struct acpm_tmu_sensor {
+ 	struct mutex lock; /* protects sensor state */
+ 	enum thermal_device_mode mode;
+ 	bool enabled;
++
++	u16 temp_error1, temp_error2;
+ };
+ 
+ struct acpm_tmu_priv {
+@@ -83,6 +200,7 @@ struct acpm_tmu_priv {
+ 	unsigned int mbox_chan_id;
+ 	unsigned int num_sensors;
+ 	int irq;
++	u32 cal_type;
+ 	struct acpm_tmu_sensor sensors[] __counted_by(num_sensors);
+ };
+ 
+@@ -94,6 +212,7 @@ struct acpm_tmu_driver_data {
+ 	unsigned int mbox_chan_id;
+ 
+ 	/* SoC-specific TMU routines and values */
++	u32 efuse_value;
+ 	int (*tz_control)(struct acpm_tmu_sensor *sensor, bool on);
+ 	int (*tmu_check_and_clear_irqs)(struct acpm_tmu_sensor *sensor,
+ 					bool *pending_irq);
+@@ -142,6 +261,40 @@ static const struct regmap_config gs101_regmap_config = {
+ 	.max_register = GS101_REG_INTPEND(15),
+ };
+ 
++static const struct acpm_tmu_sensor_group exynos850_sensor_groups[] = {
++	ACPM_TMU_SENSOR_GROUP(EXYNOS850_CPUCL0_SENSOR_MASK, 0),
++	ACPM_TMU_SENSOR_GROUP(EXYNOS850_CPUCL1_SENSOR_MASK, 1),
++	ACPM_TMU_SENSOR_GROUP(EXYNOS850_GPU_SENSOR_MASK, 2),
++};
++
++static const struct reg_field exynos850_reg_fields[REG_INTPEND_COUNT] = {
++	[P0_INTPEND] =		REG_FIELD(EXYNOS850_TMU_REG_INTPEND(0), 0, 23),
++	[P1_INTPEND] =		REG_FIELD(EXYNOS850_TMU_REG_INTPEND(1), 0, 23),
++	[P2_INTPEND] =		REG_FIELD(EXYNOS850_TMU_REG_INTPEND(2), 0, 23),
++	[P3_INTPEND] =		REG_FIELD(EXYNOS850_TMU_REG_INTPEND(3), 0, 23),
++	[P4_INTPEND] =		REG_FIELD(EXYNOS850_TMU_REG_INTPEND(4), 0, 23),
++	[P5_INTPEND] =		REG_FIELD(EXYNOS850_TMU_REG_INTPEND(5), 0, 23),
++	[P6_INTPEND] =		REG_FIELD(EXYNOS850_TMU_REG_INTPEND(6), 0, 23),
++	[P7_INTPEND] =		REG_FIELD(EXYNOS850_TMU_REG_INTPEND(7), 0, 23),
++	[P8_INTPEND] =		REG_FIELD(EXYNOS850_TMU_REG_INTPEND(8), 0, 23),
++	[P9_INTPEND] =		REG_FIELD(EXYNOS850_TMU_REG_INTPEND(9), 0, 23),
++	[P10_INTPEND] =		REG_FIELD(EXYNOS850_TMU_REG_INTPEND(10), 0, 23),
++	[P11_INTPEND] =		REG_FIELD(EXYNOS850_TMU_REG_INTPEND(11), 0, 23),
++	[P12_INTPEND] =		REG_FIELD(EXYNOS850_TMU_REG_INTPEND(12), 0, 23),
++	[P13_INTPEND] =		REG_FIELD(EXYNOS850_TMU_REG_INTPEND(13), 0, 23),
++	[P14_INTPEND] =		REG_FIELD(EXYNOS850_TMU_REG_INTPEND(14), 0, 23),
++	[P15_INTPEND] =		REG_FIELD(EXYNOS850_TMU_REG_INTPEND(15), 0, 23),
++};
++
++static const struct regmap_config exynos850_regmap_config = {
++	.name = "exynos850_tmu_regs",
++	.reg_bits = 32,
++	.reg_stride = 4,
++	.val_bits = 32,
++	.use_relaxed_mmio = true,
++	.max_register = EXYNOS850_TMU_REG_INTPEND(15),
++};
++
+ static int gs101_tz_control(struct acpm_tmu_sensor *sensor, bool on)
+ {
+ 	struct acpm_tmu_priv *priv = sensor->priv;
+@@ -158,6 +311,190 @@ static int gs101_tmu_init(struct acpm_tmu_priv *priv)
+ 	return handle->ops->tmu.init(handle, priv->mbox_chan_id);
+ }
+ 
++static int exynos850_tz_control(struct acpm_tmu_sensor *sensor, bool on)
++{
++	struct acpm_tmu_priv *priv = sensor->priv;
++
++	return regmap_update_bits(priv->regmap, EXYNOS850_TMU_REG_CONTROL,
++				  EXYNOS850_TMU_CONTROL_CORE_EN,
++				  on ? EXYNOS850_TMU_CONTROL_CORE_EN : 0);
++}
++
++static int exynos850_tmu_read_trim_info(struct acpm_tmu_priv *priv)
++{
++	struct regmap *regmap = priv->regmap;
++	unsigned int trim_info;
++	int i, ret;
++
++	ret = regmap_read(regmap, EXYNOS850_TMU_TRIMINFO_OFFSET(0), &trim_info);
++	if (ret)
++		return ret;
++
++	priv->cal_type = FIELD_GET(EXYNOS850_TMU_TRIMINFO_CALIB_SEL, trim_info);
++
++	for (i = 0; i < priv->num_sensors; i++) {
++		struct acpm_tmu_sensor *sensor = &priv->sensors[i];
++		unsigned long mask = sensor->group->mask;
++		int t;
++
++		for_each_set_bit(t, &mask, EXYNOS_TMU_SENSORS_MAX_COUNT) {
++			u16 temp_error1, temp_error2;
++
++			ret = regmap_read(regmap, EXYNOS850_TMU_TRIMINFO_OFFSET(t),
++					  &trim_info);
++			if (ret)
++				return ret;
++
++			temp_error1 = FIELD_GET(EXYNOS850_TMU_TRIMINFO_25C_MASK,
++						trim_info);
++			temp_error2 = FIELD_GET(EXYNOS850_TMU_TRIMINFO_85C_MASK,
++						trim_info);
++
++			if (temp_error1)
++				sensor->temp_error1 = temp_error1;
++			else
++				sensor->temp_error1 =
++					FIELD_GET(EXYNOS850_TMU_TRIMINFO_25C_MASK,
++						  priv->data->efuse_value);
++
++			if (priv->cal_type != EXYNOS850_TMU_CAL_TWO_POINT)
++				continue;
++
++			if (temp_error2)
++				sensor->temp_error2 = temp_error2;
++			else
++				sensor->temp_error2 =
++					FIELD_GET(EXYNOS850_TMU_TRIMINFO_85C_MASK,
++						  priv->data->efuse_value);
++		}
++	}
++
++	return 0;
++}
++
++static int exynos850_tmu_init(struct acpm_tmu_priv *priv)
++{
++	struct acpm_handle *handle = priv->handle;
++	struct regmap *regmap = priv->regmap;
++	unsigned int trim, t_buf_vref_sel, t_buf_slope_sel, avg_mode;
++	unsigned int t_bgri_trim, t_vref_trim, t_vbei_trim;
++	unsigned int avg_mode_val = 0;
++	u32 trim0_mask, trim0_val;
++	int ret;
++
++	ret = handle->ops->tmu.init(handle, priv->mbox_chan_id);
++	if (ret)
++		return ret;
++
++	/*
++	 * The bootloader may have partially initialized the TMU or not
++	 * initialized it at all, so always perform the full initialization.
++	 */
++	ret = exynos850_tmu_read_trim_info(priv);
++	if (ret)
++		return ret;
++
++	/* Read TRIMINFO 0, 1, 2 settings */
++	ret = regmap_read(regmap, EXYNOS850_TMU_TRIMINFO_OFFSET(0), &trim);
++	if (ret)
++		return ret;
++	t_buf_vref_sel = FIELD_GET(EXYNOS850_TMU_TRIMINFO_BUF_VREF_SEL, trim);
++
++	ret = regmap_read(regmap, EXYNOS850_TMU_TRIMINFO_OFFSET(1), &trim);
++	if (ret)
++		return ret;
++	t_buf_slope_sel = FIELD_GET(EXYNOS850_TMU_TRIMINFO_BUF_SLOPE_SEL, trim);
++
++	ret = regmap_read(regmap, EXYNOS850_TMU_TRIMINFO_OFFSET(2), &trim);
++	if (ret)
++		return ret;
++	avg_mode = FIELD_GET(EXYNOS850_TMU_TRIMINFO_AVG_MODE, trim);
++
++	/*
++	 * Set BUF_VREF_SEL and BUF_SLOPE_SEL.
++	 * Clear THERM_TRIP_EN -- disable thermal tripping for now.
++	 * Clear CORE_EN -- TMU core off.
++	 */
++	ret = regmap_update_bits(regmap, EXYNOS850_TMU_REG_CONTROL,
++				 EXYNOS850_TMU_CONTROL_BUF_VREF_SEL |
++				 EXYNOS850_TMU_CONTROL_THERM_TRIP_EN |
++				 EXYNOS850_TMU_CONTROL_BUF_SLOPE_SEL |
++				 EXYNOS850_TMU_CONTROL_CORE_EN,
++				 FIELD_PREP(EXYNOS850_TMU_CONTROL_BUF_VREF_SEL,
++					    t_buf_vref_sel) |
++				 FIELD_PREP(EXYNOS850_TMU_CONTROL_BUF_SLOPE_SEL,
++					    t_buf_slope_sel));
++	if (ret)
++		return ret;
++
++	/*
++	 * Set NUM_PROBE equal to the number of sensors.
++	 * Disable LPI by clearing CONTROL1_LPI.
++	 */
++	ret = regmap_update_bits(regmap, EXYNOS850_TMU_REG_CONTROL1,
++				 EXYNOS850_TMU_CONTROL1_NUM_PROBE |
++				 EXYNOS850_TMU_CONTROL1_LPI,
++				 FIELD_PREP(EXYNOS850_TMU_CONTROL1_NUM_PROBE,
++					    priv->num_sensors));
++	if (ret)
++		return ret;
++
++	/* Set AVG_MODE: enable averaging if the AVG_MODE field is non-zero. */
++	if (avg_mode)
++		avg_mode_val = EXYNOS850_TMU_AVG_CONTROL_EN |
++			       FIELD_PREP(EXYNOS850_TMU_AVG_CONTROL_MODE,
++					  avg_mode);
++
++	ret = regmap_update_bits(regmap, EXYNOS850_TMU_REG_AVG_CONTROL,
++				 EXYNOS850_TMU_AVG_CONTROL_EN |
++				 EXYNOS850_TMU_AVG_CONTROL_MODE,
++				 avg_mode_val);
++	if (ret)
++		return ret;
++
++	/* Set COUNTER_VALUE 0 & 1 */
++	ret = regmap_update_bits(regmap, EXYNOS850_TMU_REG_COUNTER_VALUE0,
++				 EXYNOS850_TMU_COUNTER_VALUE0_MASK,
++				 FIELD_PREP(EXYNOS850_TMU_COUNTER_VALUE0_MASK,
++					    EXYNOS850_TMU_COUNTER_VALUE));
++	if (ret)
++		return ret;
++
++	ret = regmap_update_bits(regmap, EXYNOS850_TMU_REG_COUNTER_VALUE1,
++				 EXYNOS850_TMU_COUNTER_VALUE1_MASK,
++				 FIELD_PREP(EXYNOS850_TMU_COUNTER_VALUE1_MASK,
++					    EXYNOS850_TMU_COUNTER_VALUE));
++	if (ret)
++		return ret;
++
++	/* Read TRIMINFO 3, 4, 5 for BGR_I/VREF/VBE_I */
++	ret = regmap_read(regmap, EXYNOS850_TMU_TRIMINFO_OFFSET(3), &trim);
++	if (ret)
++		return ret;
++	t_bgri_trim = FIELD_GET(EXYNOS850_TMU_TRIMINFO_ANALOG_TRIM, trim);
++
++	ret = regmap_read(regmap, EXYNOS850_TMU_TRIMINFO_OFFSET(4), &trim);
++	if (ret)
++		return ret;
++	t_vref_trim = FIELD_GET(EXYNOS850_TMU_TRIMINFO_ANALOG_TRIM, trim);
++
++	ret = regmap_read(regmap, EXYNOS850_TMU_TRIMINFO_OFFSET(5), &trim);
++	if (ret)
++		return ret;
++	t_vbei_trim = FIELD_GET(EXYNOS850_TMU_TRIMINFO_ANALOG_TRIM, trim);
++
++	/* Set TRIM0 */
++	trim0_mask = EXYNOS850_TMU_TRIM0_BGRI |
++		     EXYNOS850_TMU_TRIM0_VREF |
++		     EXYNOS850_TMU_TRIM0_VBEI;
++	trim0_val = FIELD_PREP(EXYNOS850_TMU_TRIM0_BGRI, t_bgri_trim) |
++		    FIELD_PREP(EXYNOS850_TMU_TRIM0_VREF, t_vref_trim) |
++		    FIELD_PREP(EXYNOS850_TMU_TRIM0_VBEI, t_vbei_trim);
++
++	return regmap_update_bits(regmap, EXYNOS850_TMU_REG_TRIM0,
++				  trim0_mask, trim0_val);
++}
++
+ static int acpm_tmu_op_tz_control(struct acpm_tmu_sensor *sensor, bool on)
+ {
+ 	struct acpm_tmu_priv *priv = sensor->priv;
+@@ -246,6 +583,90 @@ static int acpm_tmu_get_temp(struct thermal_zone_device *tz, int *temp)
+ 	return 0;
+ }
+ 
++static int exynos850_temp_to_code(struct acpm_tmu_sensor *sensor, u8 temp)
++{
++	struct acpm_tmu_priv *priv = sensor->priv;
++
++	if (priv->cal_type == EXYNOS850_TMU_CAL_TWO_POINT)
++		return (temp - EXYNOS850_TMU_TRIM_TEMP_25C) *
++		       (sensor->temp_error2 - sensor->temp_error1) /
++		       (EXYNOS850_TMU_TRIM_TEMP_85C -
++			EXYNOS850_TMU_TRIM_TEMP_25C) +
++		       sensor->temp_error1;
++
++	return temp + sensor->temp_error1 - EXYNOS850_TMU_TRIM_TEMP_25C;
++}
++
++static int exynos850_tmu_update_thresholds(struct acpm_tmu_sensor *sensor,
++					   u8 thresholds[2], u8 inten)
++{
++	struct acpm_tmu_priv *priv = sensor->priv;
++	unsigned long mask = sensor->group->mask;
++	bool was_enabled;
++	int ret = 0, restore_ret, i, trip_code, trip_code_low;
++	u32 addr;
++
++	guard(mutex)(&sensor->lock);
++
++	was_enabled = sensor->enabled;
++
++	if (was_enabled) {
++		ret = acpm_tmu_op_tz_control(sensor, false);
++		if (ret)
++			return ret;
++	}
++
++	trip_code = exynos850_temp_to_code(sensor, thresholds[1]);
++	trip_code_low = exynos850_temp_to_code(sensor, thresholds[0]);
++
++	for_each_set_bit(i, &mask, EXYNOS_TMU_SENSORS_MAX_COUNT) {
++		u32 irq_en = 0;
++
++		if (inten & BIT(0)) {
++			addr = EXYNOS850_TMU_REG_THD(i) +
++			       EXYNOS850_TMU_THD_FALL1_OFFSET;
++			ret = regmap_update_bits(priv->regmap, addr,
++						 EXYNOS850_TMU_THD_LEVEL1_MASK,
++						 FIELD_PREP(EXYNOS850_TMU_THD_LEVEL1_MASK,
++							    trip_code_low));
++			if (ret)
++				goto out_restore;
++			irq_en = EXYNOS850_TMU_INTEN_FALL1;
++		}
++
++		if (inten & BIT(1)) {
++			addr = EXYNOS850_TMU_REG_THD(i) +
++			       EXYNOS850_TMU_THD_RISE1_OFFSET;
++			ret = regmap_update_bits(priv->regmap, addr,
++						 EXYNOS850_TMU_THD_LEVEL1_MASK,
++						 FIELD_PREP(EXYNOS850_TMU_THD_LEVEL1_MASK,
++							    trip_code));
++			if (ret)
++				goto out_restore;
++			irq_en |= EXYNOS850_TMU_INTEN_RISE1;
++		}
++
++		ret = regmap_update_bits(priv->regmap, EXYNOS850_TMU_REG_INTEN(i),
++					 EXYNOS850_TMU_INTEN_FALL1 |
++					 EXYNOS850_TMU_INTEN_RISE1, irq_en);
++		if (ret)
++			goto out_restore;
++	}
++
++out_restore:
++	if (was_enabled) {
++		restore_ret = acpm_tmu_op_tz_control(sensor, true);
++		if (restore_ret) {
++			dev_err(priv->dev, "Failed to restore sensor state: %d\n",
++				restore_ret);
++			if (!ret)
++				ret = restore_ret;
++		}
++	}
++
++	return ret;
++}
++
+ static int gs101_tmu_update_thresholds(struct acpm_tmu_sensor *sensor,
+ 				       u8 thresholds[2], u8 inten)
+ {
+@@ -390,6 +811,41 @@ static int gs101_handle_irqs(struct acpm_tmu_sensor *sensor, bool *pending_irq)
+ 	return ret;
+ }
+ 
++static int exynos850_handle_irqs(struct acpm_tmu_sensor *sensor,
++				 bool *pending_irq)
++{
++	struct acpm_tmu_priv *priv = sensor->priv;
++	unsigned long mask = sensor->group->mask;
++	int i, ret;
++	u32 val, clear_val;
++
++	guard(mutex)(&sensor->lock);
++
++	for_each_set_bit(i, &mask, EXYNOS_TMU_SENSORS_MAX_COUNT) {
++		ret = regmap_field_read(priv->regmap_fields[i], &val);
++		if (ret)
++			return ret;
++
++		if (val) {
++			clear_val = val &
++				(EXYNOS850_TMU_INTPEND_RISE_MASK |
++				 EXYNOS850_TMU_INTPEND_FALL_MASK);
++			ret = regmap_field_force_write(priv->regmap_fields[i],
++						       clear_val);
++			if (ret) {
++				dev_err_ratelimited(priv->dev,
++						    "sensor %d: failed to clear IRQ: %d\n",
++						    i, ret);
++				return ret;
++			}
++			*pending_irq = true;
++			break;
++		}
++	}
++
++	return 0;
++}
++
+ static irqreturn_t acpm_tmu_thread_fn(int irq, void *id)
+ {
+ 	struct acpm_tmu_priv *priv = id;
+@@ -437,11 +893,28 @@ static const struct acpm_tmu_driver_data acpm_tmu_gs101 = {
+ 	.tmu_update_thresholds = gs101_tmu_update_thresholds,
+ };
+ 
++static const struct acpm_tmu_driver_data acpm_tmu_exynos850 = {
++	.reg_fields = exynos850_reg_fields,
++	.regmap_config = &exynos850_regmap_config,
++	.sensor_groups = exynos850_sensor_groups,
++	.num_sensor_groups = ARRAY_SIZE(exynos850_sensor_groups),
++	.mbox_chan_id = 9,
++	.efuse_value = EXYNOS850_TMU_EFUSE_VALUE,
++	.tz_control = exynos850_tz_control,
++	.tmu_check_and_clear_irqs = exynos850_handle_irqs,
++	.tmu_init = exynos850_tmu_init,
++	.tmu_update_thresholds = exynos850_tmu_update_thresholds,
++};
++
+ static const struct of_device_id acpm_tmu_match[] = {
+ 	{
+ 		.compatible = "google,gs101-tmu-top",
+ 		.data = &acpm_tmu_gs101
+ 	},
++	{
++		.compatible = "samsung,exynos850-tmu-top",
++		.data = &acpm_tmu_exynos850,
++	},
+ 	{ /* sentinel */ },
+ };
+ MODULE_DEVICE_TABLE(of, acpm_tmu_match);
+@@ -513,6 +986,13 @@ static int acpm_tmu_probe(struct platform_device *pdev)
+ 	if (ret)
+ 		return dev_err_probe(dev, ret, "Failed to resume device\n");
+ 
++	/* Sensor groups should be assigned before ->tmu_init() for some SoCs */
++	for (i = 0; i < priv->num_sensors; i++) {
++		struct acpm_tmu_sensor *sensor = &priv->sensors[i];
++
++		sensor->group = &data->sensor_groups[i];
++	}
++
+ 	if (priv->data->tmu_init) {
+ 		ret = priv->data->tmu_init(priv);
+ 		if (ret) {
+@@ -526,7 +1006,6 @@ static int acpm_tmu_probe(struct platform_device *pdev)
+ 		struct thermal_zone_device *tzd;
+ 
+ 		mutex_init(&sensor->lock);
+-		sensor->group = &data->sensor_groups[i];
+ 		sensor->priv = priv;
+ 
+ 		tzd = devm_thermal_of_zone_register(dev, i, sensor,
+
+-- 
+2.53.0
+
+
+From mboxrd@z Thu Jan  1 00:00:00 1970
+Authentication-Results: smtp.subspace.kernel.org; arc=none smtp.remote-ip=100.103.45.18
+ARC-Seal: i=1; d=subspace.kernel.org; s=arc20261015; a=rsa-sha256; cv=none;
+	t=1795011365;
+	b=1i9pHSuEOQHmPI7Pd5ykEVYSHnXyRFB6wo5D4VoFIzVdIyZibMsLe8tNqBA2UyaAXbPw
+	 YZJrvWrZKWk/4Ef5iclYHpjySTeran+wb8yJ/6Nqj/bbohXWWZTSEcpwFx/lkrSHBYO49
+	 IpnIrQNA71gacT8I4gCDeJQiov69VUppP7+9c8Sgjax9/SHuCHVOT3I/Uplq5Td5DDimy
+	 nrZGFEv/T7GY4UVglKUGbL3phvNjzc51JI/BwPCGmixk5YV442FHx/Abyrz2/kZSPiBy7
+	 JNhdqs579IFQqhMFfqUM2Og1du5tuFofe/j/JwynNLAvrzFEOt+nRfpyJ7fyHHycj4g==
+ARC-Message-Signature: i=1; d=subspace.kernel.org; s=arc20261015;
+	a=rsa-sha256; c=relaxed/relaxed; t=1795011365;
+	h=Received:DKIM-Signature:Message-ID:From:Subject:Reply-To:To:Cc:
+	 In-Reply-To:References:Content-Type:Content-Transfer-Encoding:Date;
+	bh=bkf7PJBjbm1DRTPFHGTmhJ7h4suHTfNTgn4IGz4yvkQ=;
+	b=1/hbb6609d6ZGeUHefkaW5nHbxUCQso8nREyOoyOCVuFt43Ldj/yN+Fud7lNMyYj+P0X
+	 QphVELEyIIrxqlrgTt/PsbYj1n3+BJ3iIxKqszRFapTiE8mW6FsSrvfVByJSmigYDHxav
+	 GznW0/O2xbqgepCWPE+SnEHmcmzY0rTppCDxwtPlAZlDobnR2u/YYXaoCet7CVAdDq7Sh
+	 Eun94CxbhUvd5IUji4tEzU+4iGVzm7oXIj274PJI4Z9wWvNfdcvdP23l0lyMcgMwJ3oyW
+	 CYgjrdHlirAzRPgn0Jau5kYzePuKdbbwMhxJRQFlWg9F8wPMH9nE43VM91FsNrK3oVg==
+ARC-Authentication-Results: i=1; smtp.subspace.kernel.org; 
+	dkim=pass header.d=kernel.org header.i=@kernel.org header.a=rsa-sha256 header.s=k20260515 header.b=JrQgoat4;
+	arc=none smtp.remote-ip=100.103.45.18
+Received: from smtp.kernel.org (quasi.space.kernel.org [100.103.45.18])
+	(using TLSv1.3 with cipher TLS_AES_256_GCM_SHA384 (256/256 bits)
+	 key-exchange X25519 server-signature ECDSA (prime256v1))
+	(No client certificate requested)
+	by smtp.subspace.kernel.org (Postfix) with ESMTPS id 3E38A606A338
+	for <devicetree@vger.kernel.org>; Wed, 18 Nov 2026 14:16:05 +0000 (UTC)
+Authentication-Results: smtp.subspace.kernel.org;
+	dkim=pass (2048-bit key) header.d=kernel.org header.i=@kernel.org header.a=rsa-sha256 header.s=k20260515 header.b=JrQgoat4
+Received: by smtp.kernel.org (Postfix) with ESMTPSA id C90EB1F000C4;
+	Wed, 18 Nov 2026 14:16:04 +0000 (UTC)
+DKIM-Signature: v=1; a=rsa-sha256; c=relaxed/relaxed; d=kernel.org;
+	s=k20260515; t=1795011365;
+	bh=bkf7PJBjbm1DRTPFHGTmhJ7h4suHTfNTgn4IGz4yvkQ=;
+	h=From:Subject:Reply-To:To:Cc:In-Reply-To:References:Date;
+	b=JrQgoat4lEoOcNzxwsooox7QYmB4yrFIHdGCOKd1V1rLSchFdtFuysprQ1Zf99z3x
+	 DI60dePSIvn5AejjCq4tWpw3fJwqvSmjKPLTNp0hF/bza+zkROuhX+vEJPFYkb0VuX
+	 nd6HuOXrUQ20fUd89lkpZ1u+F0jDmmA7moUuSOHbcpDXX3ao2GOtBocBOoHzZkrnEP
+	 +IGi1orurZxhdB4/5mC4XzAO0MKu+V++mJuTM9qDQJs4nqANKE0KuZqhep6KkmBrNm
+	 U1lT1V3yRpFMavV4z8qOCrBqouLAB4LE+xIvaHlEaQhk5+G/RlTfv1FWyWg1+mS7BN
+	 ROhTOYbmn+2iw==
+Message-ID: <sashiko-outbox-221175@kernel.org>
+From: sashiko-bot@kernel.org
+Subject: Re: [PATCH v2 3/3] thermal: samsung: acpm-tmu: add Exynos850
+ support
+Reply-To: sashiko-reviews@lists.linux.dev
+To: "Alexey Klimov" <alexey.klimov@linaro.org>
+Cc: devicetree@vger.kernel.org, robh@kernel.org, conor+dt@kernel.org
+In-Reply-To: <20261118-acpm-tmu-e850-support-v2-3-19848c0d97e5@linaro.org>
+References: <20261118-acpm-tmu-e850-support-v2-0-19848c0d97e5@linaro.org>
+ <20261118-acpm-tmu-e850-support-v2-3-19848c0d97e5@linaro.org>
+Content-Type: text/plain; charset=utf-8
+Content-Transfer-Encoding: quoted-printable
+Date: Wed, 18 Nov 2026 14:16:04 +0000
+X-Mailing-List: devicetree@vger.kernel.org
+List-Id: <devicetree.vger.kernel.org>
+List-Post: <mailto:devicetree@vger.kernel.org>
+List-Help: <mailto:devicetree+help@vger.kernel.org>
+List-Subscribe: <mailto:devicetree+subscribe@vger.kernel.org>
+List-Unsubscribe: <mailto:devicetree+unsubscribe@vger.kernel.org>
+List-Owner: <mailto:devicetree+owner@vger.kernel.org>
+Precedence: list
+
+Thank you for your contribution! Sashiko AI review found 3 potential
+issues to consider:
+- [High] thermal: samsung: acpm-tmu: uncoordinated global CORE_EN in
+  exynos850_tz_control()
+- [Medium] thermal: samsung: acpm-tmu: zero temp_error2 fallback in
+  exynos850_tmu_read_trim_info()
+- [Low] thermal: samsung: acpm-tmu: guard() mixed with goto in
+  exynos850_tmu_update_thresholds()
+--
+
+commit 4f3f530f809e63acf5e867e3d286ccbbbdd52053
+Author: Alexey Klimov <alexey.klimov@linaro.org>
+
+thermal: samsung: acpm-tmu: add Exynos850 support
+
+This commit adds Exynos850 SoC support to the ACPM TMU driver using a mix of
+ACPM IPC commands and direct MMIO register access for initialization,
+threshold configuration, interrupt handling, and thermal zone control.
+
+> diff --git a/drivers/thermal/samsung/acpm-tmu.c b/drivers/thermal/samsung=
+/acpm-tmu.c
+> index 0def0ec090841..054c99dc8250c 100644
+> --- a/drivers/thermal/samsung/acpm-tmu.c
+> +++ b/drivers/thermal/samsung/acpm-tmu.c
+> @@ -27,6 +28,120 @@
+>  #define EXYNOS_TMU_SENSOR(i)		BIT(i)
+>  #define EXYNOS_TMU_SENSORS_MAX_COUNT	16
+> =20
+> +/*
+> + * Exynos850 TMU calibration type stored in the TRIMINFO CALIB_SEL field.
+> + * Only two-point calibration needs special handling; anything else is
+> + * treated as one-point calibration.
+> + */
+> +#define EXYNOS850_TMU_CAL_TWO_POINT	1
+> +
+> +#define EXYNOS850_TMU_TRIM_TEMP_25C	25
+> +#define EXYNOS850_TMU_TRIM_TEMP_85C	85
+> +#define EXYNOS850_TMU_EFUSE_VALUE	55
+
+[ ... ]
+
+> +/* TRIMINFO fields */
+> +#define EXYNOS850_TMU_TRIMINFO_CALIB_SEL	BIT(23)
+> +#define EXYNOS850_TMU_TRIMINFO_25C_MASK		GENMASK(8, 0)
+> +#define EXYNOS850_TMU_TRIMINFO_85C_MASK		GENMASK(17, 9)
+
+[ ... ]
+
+> @@ -158,6 +311,190 @@ static int gs101_tmu_init(struct acpm_tmu_priv *pri=
+v)
+>  	return handle->ops->tmu.init(handle, priv->mbox_chan_id);
+>  }
+> =20
+> +static int exynos850_tz_control(struct acpm_tmu_sensor *sensor, bool on)
+> +{
+> +	struct acpm_tmu_priv *priv =3D sensor->priv;
+> +
+> +	return regmap_update_bits(priv->regmap, EXYNOS850_TMU_REG_CONTROL,
+> +				  EXYNOS850_TMU_CONTROL_CORE_EN,
+> +				  on ? EXYNOS850_TMU_CONTROL_CORE_EN : 0);
+> +}
+
+[Severity: High]
+Does toggling EXYNOS850_TMU_CONTROL_CORE_EN per sensor without controller-w=
+ide
+coordination disable the shared TMU core across all three Exynos850 thermal
+zones?
+
+All three groups in exynos850_sensor_groups share the single global
+EXYNOS850_TMU_CONTROL_CORE_EN bit, while sensor->enabled and sensor->lock a=
+re
+per-sensor.  Disabling one thermal zone via acpm_tmu_change_mode() clears
+EXYNOS850_TMU_CONTROL_CORE_EN globally and stops temperature sensing and
+interrupts for the remaining active zones.
+
+In addition, exynos850_tmu_update_thresholds() only checks sensor->enabled =
+and
+holds sensor->lock before toggling EXYNOS850_TMU_CONTROL_CORE_EN.  During
+acpm_tmu_probe(), registering sensor 1 after sensor 0 is already enabled
+updates EXYNOS850_TMU_REG_THD and EXYNOS850_TMU_REG_INTEN while
+EXYNOS850_TMU_CONTROL_CORE_EN is active, and concurrent trip updates on two
+enabled zones race on CORE_EN:
+
+CPU0 (sensor 0)                   CPU1 (sensor 1)
+exynos850_tmu_update_thresholds()
+  lock(&sensor0->lock)
+  acpm_tmu_op_tz_control(false)
+    /* clears global CORE_EN */
+                                  exynos850_tmu_update_thresholds()
+                                    lock(&sensor1->lock)
+                                    acpm_tmu_op_tz_control(false)
+  ...
+  acpm_tmu_op_tz_control(true)
+    /* sets global CORE_EN */
+                                    regmap_update_bits(..., REG_THD, ...)
+                                      <-- programs thresholds with CORE_EN =
+set
+
+> +
+> +static int exynos850_tmu_read_trim_info(struct acpm_tmu_priv *priv)
+> +{
+> +	struct regmap *regmap =3D priv->regmap;
+> +	unsigned int trim_info;
+> +	int i, ret;
+> +
+> +	ret =3D regmap_read(regmap, EXYNOS850_TMU_TRIMINFO_OFFSET(0), &trim_inf=
+o);
+> +	if (ret)
+> +		return ret;
+> +
+> +	priv->cal_type =3D FIELD_GET(EXYNOS850_TMU_TRIMINFO_CALIB_SEL, trim_inf=
+o);
+> +
+> +	for (i =3D 0; i < priv->num_sensors; i++) {
+> +		struct acpm_tmu_sensor *sensor =3D &priv->sensors[i];
+> +		unsigned long mask =3D sensor->group->mask;
+> +		int t;
+> +
+> +		for_each_set_bit(t, &mask, EXYNOS_TMU_SENSORS_MAX_COUNT) {
+> +			u16 temp_error1, temp_error2;
+> +
+> +			ret =3D regmap_read(regmap, EXYNOS850_TMU_TRIMINFO_OFFSET(t),
+> +					  &trim_info);
+> +			if (ret)
+> +				return ret;
+> +
+> +			temp_error1 =3D FIELD_GET(EXYNOS850_TMU_TRIMINFO_25C_MASK,
+> +						trim_info);
+> +			temp_error2 =3D FIELD_GET(EXYNOS850_TMU_TRIMINFO_85C_MASK,
+> +						trim_info);
+> +
+> +			if (temp_error1)
+> +				sensor->temp_error1 =3D temp_error1;
+> +			else
+> +				sensor->temp_error1 =3D
+> +					FIELD_GET(EXYNOS850_TMU_TRIMINFO_25C_MASK,
+> +						  priv->data->efuse_value);
+> +
+> +			if (priv->cal_type !=3D EXYNOS850_TMU_CAL_TWO_POINT)
+> +				continue;
+> +
+> +			if (temp_error2)
+> +				sensor->temp_error2 =3D temp_error2;
+> +			else
+> +				sensor->temp_error2 =3D
+> +					FIELD_GET(EXYNOS850_TMU_TRIMINFO_85C_MASK,
+> +						  priv->data->efuse_value);
+> +		}
+> +	}
+> +
+> +	return 0;
+> +}
+
+[Severity: Medium]
+Does the fallback for sensor->temp_error2 always evaluate to 0?
+
+priv->data->efuse_value is EXYNOS850_TMU_EFUSE_VALUE (55, or 0x37), so
+extracting EXYNOS850_TMU_TRIMINFO_85C_MASK (GENMASK(17, 9)) yields 0.  When
+two-point calibration is selected and the 85C trim field in TRIMINFO is 0,
+sensor->temp_error2 becomes 0 and exynos850_temp_to_code() computes
+(sensor->temp_error2 - sensor->temp_error1) with a negative slope, producing
+bogus threshold codes in exynos850_tmu_update_thresholds().
+
+[ ... ]
+
+> @@ -246,6 +583,90 @@ static int acpm_tmu_get_temp(struct thermal_zone_dev=
+ice *tz, int *temp)
+>  	return 0;
+>  }
+
+[ ... ]
+
+> +static int exynos850_tmu_update_thresholds(struct acpm_tmu_sensor *senso=
+r,
+> +					   u8 thresholds[2], u8 inten)
+> +{
+> +	struct acpm_tmu_priv *priv =3D sensor->priv;
+> +	unsigned long mask =3D sensor->group->mask;
+> +	bool was_enabled;
+> +	int ret =3D 0, restore_ret, i, trip_code, trip_code_low;
+> +	u32 addr;
+> +
+> +	guard(mutex)(&sensor->lock);
+> +
+> +	was_enabled =3D sensor->enabled;
+> +
+> +	if (was_enabled) {
+> +		ret =3D acpm_tmu_op_tz_control(sensor, false);
+> +		if (ret)
+> +			return ret;
+> +	}
+> +
+> +	trip_code =3D exynos850_temp_to_code(sensor, thresholds[1]);
+> +	trip_code_low =3D exynos850_temp_to_code(sensor, thresholds[0]);
+> +
+> +	for_each_set_bit(i, &mask, EXYNOS_TMU_SENSORS_MAX_COUNT) {
+> +		u32 irq_en =3D 0;
+> +
+> +		if (inten & BIT(0)) {
+> +			addr =3D EXYNOS850_TMU_REG_THD(i) +
+> +			       EXYNOS850_TMU_THD_FALL1_OFFSET;
+> +			ret =3D regmap_update_bits(priv->regmap, addr,
+> +						 EXYNOS850_TMU_THD_LEVEL1_MASK,
+> +						 FIELD_PREP(EXYNOS850_TMU_THD_LEVEL1_MASK,
+> +							    trip_code_low));
+> +			if (ret)
+> +				goto out_restore;
+> +			irq_en =3D EXYNOS850_TMU_INTEN_FALL1;
+> +		}
+> +
+> +		if (inten & BIT(1)) {
+> +			addr =3D EXYNOS850_TMU_REG_THD(i) +
+> +			       EXYNOS850_TMU_THD_RISE1_OFFSET;
+> +			ret =3D regmap_update_bits(priv->regmap, addr,
+> +						 EXYNOS850_TMU_THD_LEVEL1_MASK,
+> +						 FIELD_PREP(EXYNOS850_TMU_THD_LEVEL1_MASK,
+> +							    trip_code));
+> +			if (ret)
+> +				goto out_restore;
+> +			irq_en |=3D EXYNOS850_TMU_INTEN_RISE1;
+> +		}
+> +
+> +		ret =3D regmap_update_bits(priv->regmap, EXYNOS850_TMU_REG_INTEN(i),
+> +					 EXYNOS850_TMU_INTEN_FALL1 |
+> +					 EXYNOS850_TMU_INTEN_RISE1, irq_en);
+> +		if (ret)
+> +			goto out_restore;
+> +	}
+> +
+> +out_restore:
+> +	if (was_enabled) {
+> +		restore_ret =3D acpm_tmu_op_tz_control(sensor, true);
+> +		if (restore_ret) {
+> +			dev_err(priv->dev, "Failed to restore sensor state: %d\n",
+> +				restore_ret);
+> +			if (!ret)
+> +				ret =3D restore_ret;
+> +		}
+> +	}
+> +
+> +	return ret;
+> +}
+
+[Severity: Low]
+This isn't a bug, but exynos850_tmu_update_thresholds() mixes
+guard(mutex)(&sensor->lock) with goto out_restore.  Using break inside the
+for_each_set_bit() loop would avoid mixing scope-based cleanup with goto
+error handling.
+
+--=20
+Sashiko AI review =C2=B7 https://sashiko.dev/#/patchset/20261118-acpm-tmu-e=
+850-support-v2-0-19848c0d97e5@linaro.org?part=3D3
+
+From mboxrd@z Thu Jan  1 00:00:00 1970
+Authentication-Results: smtp.subspace.kernel.org; arc=none smtp.remote-ip=209.85.128.53
+ARC-Seal: i=1; d=subspace.kernel.org; s=arc20261015; a=rsa-sha256; cv=none;
+	t=1795013135;
+	b=jDlyzM+4RHBvPNMMIfl+Nag3Jjsy/62w3ON9Ae8hjDoHatzB3eBNsS05BSyrGnUN8Y5M
+	 r5NyLWPSKJ8WAWE8dvl9IWpz+3Gc0ki8umbdYaNfO4VuVU55uuXEBthkv8byrwzTZd1AF
+	 yHTH/btSGMZIMY1UFp2IEPfkF28nHnuomXnMdwkM16SA7wqya3x/pYhdD+3pNp8kiwWHH
+	 naue3WcNc4j4hsedpjGNnyHk44k4jA3Mh+Sn4bfC29dXwGi8J/Gi/GCJJOg1MMY2AFl3u
+	 2T+WpfQZXXNroRAnjWn0ZfXvdNIJAoKYAHJEJnkx4wsD4ShW8Ch7T1akM2AwdIYa7zQ==
+ARC-Message-Signature: i=1; d=subspace.kernel.org; s=arc20261015;
+	a=rsa-sha256; c=relaxed/relaxed; t=1795013135;
+	h=DMARC-Filter:Received:DKIM-Signature:X-Google-DKIM-Signature:
+	 X-Forwarded-Encrypted:X-Gm-Message-State:X-Gm-Gg:X-Received:Received:
+	 Message-ID:Date:MIME-Version:User-Agent:Subject:To:Cc:References:
+	 Content-Language:From:In-Reply-To:Content-Type:
+	 Content-Transfer-Encoding;
+	bh=dW8jz8AGPYPy5zw3TfeSNEgxlfsTPgtxmP0tja/c/ok=;
+	b=o1iXMcV3/OBPuQKRstcmtkm4sEI6InIGTENA1sZ4+Xhy0z/Gm80uSZezH2dRFLzEebeC
+	 t1T3u64meNh5uUiYzeLSmOh9m/wX6QLdWPah2KTRs6nNVgqthsD1gF6HIPNpOySwb0v+s
+	 diRkFtDaEqt3MFCk7p8NuMXJCinoJSX7TqbyVaOW+tOjYUISsYDG3NCsTWYvIQOF2Y8KR
+	 UwLD0lfkX//6M72S5+4j3YCT3Gymn7Ibo7dWjgjKsWuGJYEZtrGKSvlwKzbAMjVjUsewe
+	 8r6A8FOqDfl437WVlI6jqsbeoFxw+/IToD36N0O5jFPBJXhSGnUw9wqS/XPXVYH/Bsg==
+ARC-Authentication-Results: i=1; smtp.subspace.kernel.org; 
+	dmarc=pass header.from=linaro.org;
+	spf=pass smtp.mailfrom=linaro.org;
+	dkim=pass header.d=linaro.org header.i=@linaro.org header.a=rsa-sha256 header.s=google header.b="h/V3GnQq";
+	arc=none smtp.remote-ip=209.85.128.53
+Received: from mail-wm1-f53.google.com (mail-wm1-f53.google.com [209.85.128.53])
+	(using TLSv1.3 with cipher TLS_AES_128_GCM_SHA256 (128/128 bits)
+	 key-exchange X25519 server-signature ECDSA (prime256v1) server-digest SHA256)
+	(No client certificate requested)
+	by smtp.subspace.kernel.org (Postfix) with ESMTPS id 42CB5606A32A
+	for <devicetree@vger.kernel.org>; Wed, 18 Nov 2026 14:45:34 +0000 (UTC)
+DMARC-Filter: OpenDMARC Filter v1.4.2 smtp.subspace.kernel.org 42CB5606A32A
+Authentication-Results: smtp.subspace.kernel.org; dmarc=pass (p=none dis=none) header.from=linaro.org
+Authentication-Results: smtp.subspace.kernel.org; spf=pass smtp.mailfrom=linaro.org
+Authentication-Results: smtp.subspace.kernel.org;
+	dkim=pass (2048-bit key) header.d=linaro.org header.i=@linaro.org header.a=rsa-sha256 header.s=google header.b=h/V3GnQq
+Received: by mail-wm1-f53.google.com with SMTP id 5b1f17b1804b1-4a207b02a2cso7549265e9.1
+        for <devicetree@vger.kernel.org>; Wed, 18 Nov 2026 06:45:34 -0800 (PST)
+DKIM-Signature: v=1; a=rsa-sha256; c=relaxed/relaxed;
+        d=linaro.org; s=google; t=1795013132; x=1795617932; darn=vger.kernel.org;
+        h=content-transfer-encoding:content-type:in-reply-to:from
+         :content-language:references:cc:to:subject:user-agent:mime-version
+         :date:message-id:from:to:cc:subject:date:message-id:reply-to
+         :content-type;
+        bh=dW8jz8AGPYPy5zw3TfeSNEgxlfsTPgtxmP0tja/c/ok=;
+        b=h/V3GnQqzDYq2+Ocl+djVXBVuyWbqmvHG+OGYyfMN89qcxr7EWLd11cyani+5hjlv1
+         WLNecqE7293/zllCuLdsKFoIFMM8fcNJhcpMs9c+7mypY5kOnCv1FIDJ+YaUg1Xmxldp
+         xTrQX5ZC55Zklzxax1U7EhQWJSm+Yroo0mTyRZqMN29tezP9MUxPsKYS4KpzSHzOm8yX
+         6pn/YAWEWzVXbVG2bLDqsqQxO8aZammeB8kymZOGTipwM1P7qrkPXfJBGBeXaJ7kSOL4
+         upQU6siI/bA+SESuz/5YB89xWVFNdnooK7OWh86cdfYljPk/Pxoe1NRaJDHI9bGm3I5u
+         JPuw==
+X-Google-DKIM-Signature: v=1; a=rsa-sha256; c=relaxed/relaxed;
+        d=1e100.net; s=20260707; t=1795013132; x=1795617932;
+        h=content-transfer-encoding:content-type:in-reply-to:from
+         :content-language:references:cc:to:subject:user-agent:mime-version
+         :date:message-id:x-gm-gg:x-gm-message-state:from:to:cc:subject:date
+         :message-id:reply-to:content-type;
+        bh=dW8jz8AGPYPy5zw3TfeSNEgxlfsTPgtxmP0tja/c/ok=;
+        b=O9Q3z08EFAewLqKX8TZ0uXrOmOxG6JVwevfbiP+uxi3z3HxiobVWMRPqVZ56Hgum8f
+         2lbGQnCG/CEteLu7NHi/xA/RefsCPINR615GXViKxw2kdvBDMnBT0WfNz3p1g8mPZJTt
+         4YEem/MJ6v2scLEbZMgRwGXqMawYIYgP2DtT3vh2sSzzxI0BQGx0z/zY7iaOQZxE+JH/
+         TTvx9GsQpUz7wePGs1v32wC4CQ7ey7xecoIufx2aTxwsNd7xbLkiWVDv1EzUc4BnkoFz
+         Vz5Jo114gqhg1S4ul8NwNBxA/IZzCkjVvTtfsivu4F2BPej6VR4pUMD5HyNk9vUPcR9X
+         sCmw==
+X-Forwarded-Encrypted: i=1; AL+hErH31gB2SivjO9WOWMATdOZ5XGqYQRoeSRD7Gs04kmAcBZzBorExW0jEbFJ3oN+I0tQdv8XiscwabKzN@vger.kernel.org
+X-Gm-Message-State: APuU4Z962OWdK979Zpd3ie/4aUG3T3g1Tk6+HCQwXwB1lmnSxw63IOq7
+	GNQgKyBGB8g/jIkDX2rS/MgGgeVdwJ84W0rf1BAzPV6bv6XoG7EBLhguuf+uQwGWpD4=
+X-Gm-Gg: AYBFou2ercgDCzdvAFqmUVh5afVMYNkUMNPvTgbiUjGKvdxZyLdUEXVWcAsKjJi9KUY
+	2vQPSikKSmaUe4TcN05uk2BJHniD4rebBUdx9zb7zaMt2ZMHczONKmqXKBM4y2fCd0wiETbBp7O
+	3oyKwNbr20GZmqmxojfHs1BMI/DbTyJIRnklOzHFHoDo6T7b/PGaupDGJhKuLyVa6362zsTQ65U
+	0xnYIHbcC+raS8NUyvd5Hp02RuPcqGBG6rPenheo9dPJ73UgTwJfc+4MC33c2F3EzqiNh9ip71F
+	Je/j7CNUG7/SaK1jDu9aoJpra28lrZMSVQNE1h9AzO3MyTZq14zSrWN0TOkcBW4NX3pU0PgTZs5
+	I/Ka+ncfFb4BC6X4KqkQLomTLGIxhzZZFOhGfZvVbjryoYWzNfkEhGMyJIh7ZA8yLIXDSksWmHq
+	3Ezi5qkZPVdnRP8dQ+U2UUh0cnV7/TfEvkOH5W8hxY8D2ShO4CTtj8JUTmGWyJAiPt/nMBR/Rs1
+	EsvX8Pkrb/wX27nIPqeYV3ukbFlS9pfiUGqw7w98kdx2jCL1Bl0LvmyFQnBsDYY8v5Iwl9+cmVN
+	mo0eJh36VNQVhdlDlkAAfVm/gVx/MhZLVw1coTc=
+X-Received: by 2002:a05:600c:8b51:b0:4a4:fc8c:cfd9 with SMTP id 5b1f17b1804b1-4bb7da3a65fmr52309385e9.25.1795013132472;
+        Wed, 18 Nov 2026 06:45:32 -0800 (PST)
+Received: from [192.168.0.252] ([82.76.204.26])
+        by smtp.gmail.com with ESMTPSA id ffacd0b85a97d-4a6560962adsm5382230f8f.41.2026.11.18.06.45.31
+        (version=TLS1_3 cipher=TLS_AES_128_GCM_SHA256 bits=128/128);
+        Wed, 18 Nov 2026 06:45:32 -0800 (PST)
+Message-ID: <ee73f5ce-906f-4411-9449-d17c3abfa11d@linaro.org>
+Date: Wed, 18 Nov 2026 16:45:30 +0200
+X-Mailing-List: devicetree@vger.kernel.org
+List-Id: <devicetree.vger.kernel.org>
+List-Post: <mailto:devicetree@vger.kernel.org>
+List-Help: <mailto:devicetree+help@vger.kernel.org>
+List-Subscribe: <mailto:devicetree+subscribe@vger.kernel.org>
+List-Unsubscribe: <mailto:devicetree+unsubscribe@vger.kernel.org>
+List-Owner: <mailto:devicetree+owner@vger.kernel.org>
+Precedence: list
+MIME-Version: 1.0
+User-Agent: Mozilla Thunderbird
+Subject: Re: [PATCH v2 1/3] dt-bindings: thermal: gs101-tmu: add Exynos850
+ compatible
+To: Alexey Klimov <alexey.klimov@linaro.org>,
+ Daniel Lezcano <daniel.lezcano@kernel.org>,
+ "Rafael J. Wysocki" <rafael@kernel.org>, Zhang Rui <rui.zhang@intel.com>,
+ Lukasz Luba <lukasz.luba@arm.com>, Rob Herring <robh@kernel.org>,
+ Krzysztof Kozlowski <krzk+dt@kernel.org>, Conor Dooley
+ <conor+dt@kernel.org>, Bartlomiej Zolnierkiewicz <bzolnier@gmail.com>,
+ Krzysztof Kozlowski <krzk@kernel.org>, Juan Yescas <jyescas@google.com>
+Cc: Mateusz Majewski <m.majewski2@samsung.com>,
+ Thomas Turner <tturner@lineageos.org>,
+ Peter Griffin <peter.griffin@linaro.org>, linux-pm@vger.kernel.org,
+ linux-samsung-soc@vger.kernel.org, devicetree@vger.kernel.org,
+ linux-kernel@vger.kernel.org
+References: <20261118-acpm-tmu-e850-support-v2-0-19848c0d97e5@linaro.org>
+ <20261118-acpm-tmu-e850-support-v2-1-19848c0d97e5@linaro.org>
+Content-Language: en-US
+From: Tudor Ambarus <tudor.ambarus@linaro.org>
+In-Reply-To: <20261118-acpm-tmu-e850-support-v2-1-19848c0d97e5@linaro.org>
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 7bit
+
+
+
+On 11/18/26 3:51 PM, Alexey Klimov wrote:
+> Document the `samsung,exynos850-tmu-top` compatible string for the
+> Exynos850 SoC.
+> 
+> Unlike the GS101, where the ACPM firmware handles most of the TMU
+> initialization and threshold configuration, the Exynos850 firmware
+> implements a significantly smaller subset of TMU IPC commands.
+> Consequently, the Application Processor requires broader direct
+> MMIO access to initialize the thermal unit, configure thresholds,
+> clear interrupts and collect calibration data.
+> 
+> Acked-by: Rob Herring (Arm) <robh@kernel.org>
+> Signed-off-by: Alexey Klimov <alexey.klimov@linaro.org>
+
+Reviewed-by: Tudor Ambarus <tudor.ambarus@linaro.org>
+
+> ---
+>  .../bindings/thermal/google,gs101-tmu-top.yaml     | 26 +++++++++++++++-------
+>  1 file changed, 18 insertions(+), 8 deletions(-)
+> 
+> diff --git a/Documentation/devicetree/bindings/thermal/google,gs101-tmu-top.yaml b/Documentation/devicetree/bindings/thermal/google,gs101-tmu-top.yaml
+> index 75560ebca48d..bea208cd4619 100644
+> --- a/Documentation/devicetree/bindings/thermal/google,gs101-tmu-top.yaml
+> +++ b/Documentation/devicetree/bindings/thermal/google,gs101-tmu-top.yaml
+> @@ -15,17 +15,27 @@ description:
+>    both direct register-level access and firmware-mediated management
+>    via the ACPM (Alive Clock and Power Manager) firmware.
+>  
+> -  On these platforms, the hardware is managed in a hybrid fashion. The
+> -  Application Processor (AP) maintains direct memory-mapped access
+> -  exclusively to the interrupt pending registers to identify thermal
+> -  events. All other functional aspects - including sensor
+> -  initialization, threshold configuration, and temperature acquisition
+> -  - are handled by the ACPM firmware. The AP coordinates these
+> -  operations through the ACPM IPC protocol.
+> +  On these platforms, the hardware is managed in a hybrid fashion, though
+> +  the distribution of responsibilities between the Application Processor
+> +  (AP) and the ACPM firmware varies by SoC.
+> +
+> +  On the GS101, the AP maintains direct memory-mapped access exclusively
+> +  to the interrupt pending registers to identify thermal events. All other
+> +  functional aspects - including sensor initialization, threshold
+> +  configuration, and temperature acquisition - are handled by the ACPM
+> +  firmware. The AP coordinates these operations through the ACPM IPC protocol.
+> +
+> +  On the Exynos850, the ACPM firmware implements a smaller subset of TMU IPC
+> +  commands (mainly temperature querying, basic TMU initialization, and power
+> +  state management). Consequently, the AP is responsible for register-level
+> +  access to initialize the thermal unit, configure thresholds and handle
+> +  interrupts via MMIO.
+>  
+>  properties:
+>    compatible:
+> -    const: google,gs101-tmu-top
+> +    enum:
+> +      - google,gs101-tmu-top
+> +      - samsung,exynos850-tmu-top
+>  
+>    reg:
+>      maxItems: 1
+> 
+
+
+From mboxrd@z Thu Jan  1 00:00:00 1970
+Authentication-Results: smtp.subspace.kernel.org; arc=none smtp.remote-ip=209.85.128.48
+ARC-Seal: i=1; d=subspace.kernel.org; s=arc20261015; a=rsa-sha256; cv=none;
+	t=1795088468;
+	b=HSN56UqVJEcx3lPJGTHWP22yMG1wVilqPRHXRoZJFQzAv//qHCtkyXa3JPac2HYuoANz
+	 h3fM9oysgKymMligpa6prvQKoysRML5bGaOU51XKaxHe8h2i+drl8dwGMCX8rh0ESecpv
+	 ipBf5umopy0xR/AexGDsUhaSZpBD6463FIjf8+ulQPsvfft0n2wN8SPZS6k0Jq4BI866z
+	 mSVMCZn9TsmLbOqkxwu5q2vrhzJ8VGHj2PM2anj+vCrvZf365XhECPpLU6vIvrIXYVkP9
+	 SEtRQYDy5d3yC7TukvVUIFBkR8ZAZC4P5BJPw7n6vSMf7u0WAdqVgn4odMfQLGXwsdg==
+ARC-Message-Signature: i=1; d=subspace.kernel.org; s=arc20261015;
+	a=rsa-sha256; c=relaxed/relaxed; t=1795088468;
+	h=DMARC-Filter:Received:DKIM-Signature:X-Google-DKIM-Signature:
+	 X-Forwarded-Encrypted:X-Gm-Message-State:X-Gm-Gg:X-Received:Received:
+	 Message-ID:Date:MIME-Version:User-Agent:Subject:To:Cc:References:
+	 Content-Language:From:In-Reply-To:Content-Type:
+	 Content-Transfer-Encoding;
+	bh=Zn05LQ3W1lpoYmiGEPENrsqSnlYIcvQviJvLZUlNcNs=;
+	b=WInxf9FlmcRxhYzvyiCXrXcEhdZs7BaTk3a1h/d7HEVWd+nHNahzIP0MmQx39/xSx5QR
+	 bzNhmGcYlWpABVVYU2tcsKt04oC6uSAzJcDMvpE5L+JO2bCil6jaIzDMWZfNFirOdnjqV
+	 ArALb5aUdRx2RVFD5M0bAGmijJLVJevNKZmvteM58XGqfxnPVEAEGT2/aWdCbcbrAxQ3p
+	 uR4gNEzWXlXwZQq2NAEW0KxCL/3nHSp5mmGOy1IPv77/yWVjTA4K3A9TnIRZT80ebrOpc
+	 BYD3LA8aUUkTj9ol07kEzaPkRGqpZ5RX6OtSObys0a7tgrIlgWkpne/N1cdMMcg6OvA==
+ARC-Authentication-Results: i=1; smtp.subspace.kernel.org; 
+	dmarc=pass header.from=linaro.org;
+	spf=pass smtp.mailfrom=linaro.org;
+	dkim=pass header.d=linaro.org header.i=@linaro.org header.a=rsa-sha256 header.s=google header.b="hLfVGe/6";
+	arc=none smtp.remote-ip=209.85.128.48
+Received: from mail-wm1-f48.google.com (mail-wm1-f48.google.com [209.85.128.48])
+	(using TLSv1.3 with cipher TLS_AES_128_GCM_SHA256 (128/128 bits)
+	 key-exchange X25519 server-signature ECDSA (prime256v1) server-digest SHA256)
+	(No client certificate requested)
+	by smtp.subspace.kernel.org (Postfix) with ESMTPS id 835D3606A326
+	for <devicetree@vger.kernel.org>; Thu, 19 Nov 2026 11:41:08 +0000 (UTC)
+DMARC-Filter: OpenDMARC Filter v1.4.2 smtp.subspace.kernel.org 835D3606A326
+Authentication-Results: smtp.subspace.kernel.org; dmarc=pass (p=none dis=none) header.from=linaro.org
+Authentication-Results: smtp.subspace.kernel.org; spf=pass smtp.mailfrom=linaro.org
+Authentication-Results: smtp.subspace.kernel.org;
+	dkim=pass (2048-bit key) header.d=linaro.org header.i=@linaro.org header.a=rsa-sha256 header.s=google header.b=hLfVGe/6
+Received: by mail-wm1-f48.google.com with SMTP id 5b1f17b1804b1-4bb666304fdso7072855e9.0
+        for <devicetree@vger.kernel.org>; Thu, 19 Nov 2026 03:41:08 -0800 (PST)
+DKIM-Signature: v=1; a=rsa-sha256; c=relaxed/relaxed;
+        d=linaro.org; s=google; t=1795088467; x=1795693267; darn=vger.kernel.org;
+        h=content-transfer-encoding:content-type:in-reply-to:from
+         :content-language:references:cc:to:subject:user-agent:mime-version
+         :date:message-id:from:to:cc:subject:date:message-id:reply-to
+         :content-type;
+        bh=Zn05LQ3W1lpoYmiGEPENrsqSnlYIcvQviJvLZUlNcNs=;
+        b=hLfVGe/6VVOPTA8v7FKdWRuQuRmWxsjr6S6y5jTg5if7Lzf0tQNN4TaXAQody43hTg
+         wJQ4s9BffXGconioSgn0+0huHsdHw8oEFKYEr/6f+Ca5F6S8ix1HbHWCvhH8T/P0iLq8
+         vxFIxLEdW2ZUIMsIfdbOSJhTy9GLmCs6UIxIOJliplJ7PWpk7Da2VbChe+7+h6OOEFQ9
+         L7xKm89Mr4c6+lEJ5x6wmHxyKbxBM7vI0oiNqm9oqIZ8dBdUg30TDvoDDxhq3ekk1H4A
+         mPDKNMP5bo9+Jz3OHygXjk1wRO43yxyCiu6xP0dUdeN6SmfkpGoAdTYd8f77OLQl3mYb
+         CgxQ==
+X-Google-DKIM-Signature: v=1; a=rsa-sha256; c=relaxed/relaxed;
+        d=1e100.net; s=20260707; t=1795088467; x=1795693267;
+        h=content-transfer-encoding:content-type:in-reply-to:from
+         :content-language:references:cc:to:subject:user-agent:mime-version
+         :date:message-id:x-gm-gg:x-gm-message-state:from:to:cc:subject:date
+         :message-id:reply-to:content-type;
+        bh=Zn05LQ3W1lpoYmiGEPENrsqSnlYIcvQviJvLZUlNcNs=;
+        b=Eaw8DQlpFVFvptuu0WQXYc41ZF4Ri8D4pYp+SbhiBjP9pHTEm8STQm8bEfAC0B0ISS
+         sn0Vqmsv4hpZGyoeMnBa352JI6MUn1zb+okeeY/f1SIbeV93ta4VWRm7VlFVYE+KnzEn
+         LH7DYvjo2605j/5xvnR1yjTLpoCnZRz/sIT7QR/aRg0VgiuOZbQNiH1ugVwJgQFlgVhd
+         KreMSI5XTOSdH0rh9zXiUkMsWXsp1m4Qcv3uUcOMMzG/JErTPaX/UI+CMCd1YISWNhC8
+         /IvOYI5RKLapmQypXBNlDVio6c6l6DF6CH8tVUfpA4kcUMx7oLhcTjhX9jLLINdve4fz
+         uFxg==
+X-Forwarded-Encrypted: i=1; AL+hErG4uI7yEBtfSnd+U5m28C9211eRkeCYyIgzTD3jq1+UTPdsR8sBmBKagbr7h9vlqvElr/+JRZ2AiXG6@vger.kernel.org
+X-Gm-Message-State: APuU4Z/PnKQORcyR19oTjggVTpT6DhsHHi9EB8XLGBO7sWjOxz6Zt66K
+	SolPEWkHY3K2Eh54+mQ0DGaEXb1eaIAGIWXEBWGekMAY6ZyOD6uPwJq97wqyqHdvyn8=
+X-Gm-Gg: AYBFou0XE/xpvBfipwj6Kydh8RQSKwlmjn0KU/StoOtNErrfLU/5lyrpnGtkb65zwTf
+	6GEN81lnbBE4GxpW1KWB+7RCMO35YLfLdplmyxFh+dlVP5KkRpE4rrA9D43ZuI5IuN2lq40//DM
+	lpF+xI2POVy/VBauaMMgYoc0gmmg1Qgmiat6oVlh64tb5N/WVhzwQSBLnWYa2xuhilzCl+KruPj
+	6ditt0CnNBgzDImaNQg/u4x353R5/6ZtPik6kUWEhJwpYo+6XI5FY/1ZardRGPhnXZChTCnMmPS
+	Ikfw4AR3cnhJ++1dKHNHOwjOjEcG2FCDs4LHMv7X80UCPJD2aUnP/PgMbr1hI7njSQETLUIRwYx
+	GNbNvVUzwgn2E5i+EwnqrtBec35K8SHJcXUJ6CUzFjbKXxGz1wDAc2zYbvDJIWkp/0jA6cJn0fC
+	Ev5qFXDPbzeFoADFdYFbajkGtsLawrs9Wn9z4Zzj9+/p6sZpCA4LEKooYABSKlhK1RW+HVOQyCX
+	Os4ayoya1IpFAdBcxOCYY67aubfGpL17XpGR6VkXnZ8wLhzDPA9orxjOjF9VYgKE7o6F7UNI/XA
+	be0/CJxsbQA4S+hTFFdp6S1AB+F7YmrwCGu7m0Vx
+X-Received: by 2002:a05:600c:12cb:b0:4a2:1104:7ca7 with SMTP id 5b1f17b1804b1-4bb861576bemr14665855e9.11.1795088466528;
+        Thu, 19 Nov 2026 03:41:06 -0800 (PST)
+Received: from [192.168.0.252] ([79.115.63.210])
+        by smtp.gmail.com with ESMTPSA id ffacd0b85a97d-4a654a8c406sm9943663f8f.14.2026.11.19.03.41.05
+        (version=TLS1_3 cipher=TLS_AES_128_GCM_SHA256 bits=128/128);
+        Thu, 19 Nov 2026 03:41:06 -0800 (PST)
+Message-ID: <fa1f0750-ac4e-4bf9-b549-2bb9a17cbb0a@linaro.org>
+Date: Thu, 19 Nov 2026 13:41:04 +0200
+X-Mailing-List: devicetree@vger.kernel.org
+List-Id: <devicetree.vger.kernel.org>
+List-Post: <mailto:devicetree@vger.kernel.org>
+List-Help: <mailto:devicetree+help@vger.kernel.org>
+List-Subscribe: <mailto:devicetree+subscribe@vger.kernel.org>
+List-Unsubscribe: <mailto:devicetree+unsubscribe@vger.kernel.org>
+List-Owner: <mailto:devicetree+owner@vger.kernel.org>
+Precedence: list
+MIME-Version: 1.0
+User-Agent: Mozilla Thunderbird
+Subject: Re: [PATCH v2 0/3] thermal: samsung: acpm-tmu: Add Exynos850 support
+To: Alexey Klimov <alexey.klimov@linaro.org>,
+ Daniel Lezcano <daniel.lezcano@kernel.org>,
+ "Rafael J. Wysocki" <rafael@kernel.org>, Zhang Rui <rui.zhang@intel.com>,
+ Lukasz Luba <lukasz.luba@arm.com>, Rob Herring <robh@kernel.org>,
+ Krzysztof Kozlowski <krzk+dt@kernel.org>, Conor Dooley
+ <conor+dt@kernel.org>, Bartlomiej Zolnierkiewicz <bzolnier@gmail.com>,
+ Krzysztof Kozlowski <krzk@kernel.org>
+Cc: Mateusz Majewski <m.majewski2@samsung.com>,
+ Thomas Turner <tturner@lineageos.org>,
+ Peter Griffin <peter.griffin@linaro.org>, linux-pm@vger.kernel.org,
+ linux-samsung-soc@vger.kernel.org, devicetree@vger.kernel.org,
+ linux-kernel@vger.kernel.org
+References: <20261118-acpm-tmu-e850-support-v2-0-19848c0d97e5@linaro.org>
+Content-Language: en-US
+From: Tudor Ambarus <tudor.ambarus@linaro.org>
+In-Reply-To: <20261118-acpm-tmu-e850-support-v2-0-19848c0d97e5@linaro.org>
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 7bit
+
+Hi, Alexey!
+
+Thanks for the series!
+
+On 11/18/26 3:51 PM, Alexey Klimov wrote:
+> This series adds support for the Thermal Management Unit found on
+> the Samsung Exynos850 SoC to the existing acpm-tmu driver.
+
+Exynos850 almost doubles acpm-tmu.c, and most of the new code is
+register-level handling that has nothing in common with GS101.
+I'd like to split the driver now, while we add the second SoC,
+rather than later. The layout could be:
+
+  drivers/thermal/samsung/
+    acpm-tmu.h            internal header: acpm_tmu_priv, acpm_tmu_sensor,
+                          SoC driver data / callbacks
+    acpm-tmu.c            probe, PM, thermal zone ops, threaded IRQ, OF match
+                          table, locking and sensor disable/enable around
+                          threshold updates
+    acpm-tmu-gs101.c      ACPM IPC callbacks, sensor groups, regmap config
+    acpm-tmu-exynos850.c  MMIO init and trimming, threshold and interrupt
+                          registers
+
+  obj-$(CONFIG_EXYNOS_ACPM_THERMAL)  += exynos-acpm-tmu.o
+  exynos-acpm-tmu-y                  += acpm-tmu.o acpm-tmu-gs101.o \
+                                        acpm-tmu-exynos850.o
+
+See drivers/thermal/qcom/tsens* for a similar layout.
+
+Also, please note Christian's fix for GS101 threshold 7 [1], you'll likely
+need to rebase your set on his v2 as it's a fix and shall come first.
+
+[1] https://lore.kernel.org/all/20261117083442.830549-1-christian.loehle@arm.com/
+
+Cheers,
+ta
+
+From mboxrd@z Thu Jan  1 00:00:00 1970
+Authentication-Results: smtp.subspace.kernel.org; arc=none smtp.remote-ip=209.85.128.48
+ARC-Seal: i=1; d=subspace.kernel.org; s=arc20261015; a=rsa-sha256; cv=none;
+	t=1795090647;
+	b=hv8P0IRHDFc0dyRzybEz6joeHGAcLe77Xxsxz1XKW5pwTYpaIjoUkfWuhOTAeFAK3AZP
+	 uCvhYKQ5XnMZoM5Mkel/Cwg42PUE965X1b0+ZaUzmjxLVx6VGG9bVdlnln6aKF6OwQ3oY
+	 ZccXL32lXTS6pf/sZ8qdF9UB1NNs2esyJrg02Mw2aN4H5p6N3V4fEPRggaK8HDTgNyvNK
+	 wmPxkaP28dvWKa+bpH+BJwXTY57BOI7GmlbU6j6IhALAbdcZ45qoMUzj960OqSQmOvqO+
+	 qgKGKKsLRahgFoQrfH3YeY6FBOeZjPcS06GG0DS4gsfoYN4T8tmEOzTx/vtvFGnZ1rQ==
+ARC-Message-Signature: i=1; d=subspace.kernel.org; s=arc20261015;
+	a=rsa-sha256; c=relaxed/relaxed; t=1795090647;
+	h=DMARC-Filter:Received:DKIM-Signature:X-Google-DKIM-Signature:
+	 X-Forwarded-Encrypted:X-Gm-Message-State:X-Gm-Gg:X-Received:Received:
+	 Message-ID:Date:MIME-Version:User-Agent:Subject:To:Cc:References:
+	 Content-Language:From:In-Reply-To:Content-Type:
+	 Content-Transfer-Encoding;
+	bh=UAJvdvXND8MFc/VoiTbz1OJtExB4AirxeFsvHI+V5hE=;
+	b=CqhNQefflGCVzWuypROAvGeZLIDuTJovjC8apdUyaHzO0onnfB9Loqp2V8urhKN9Ymwt
+	 1d4OYl1dj9sPy7vPvLsilDd9tVxbwDHDG4TAgNyXcwIMI8Ir/4LkBzRe0i/2UkoFcR6Zx
+	 W7QQwzg3X5ReJ0grtTXwpmiun9IiKPa3yldpcfMKXw1EHW/Q+M42YZGNEwiK3WZ3K3vDO
+	 h9jZ/VKabroJSWqZfCHSa116MwXp4kK6A94QFfb28AOwurmcRX2qy+F9V4EJV89+1dFok
+	 RomBRg+kSUCrze0Trhie3d4RjaLwyjsLgxXgd/783PHn7DKI9TJiOks2Ly5BDwKsM0w==
+ARC-Authentication-Results: i=1; smtp.subspace.kernel.org; 
+	dmarc=pass header.from=linaro.org;
+	spf=pass smtp.mailfrom=linaro.org;
+	dkim=pass header.d=linaro.org header.i=@linaro.org header.a=rsa-sha256 header.s=google header.b=AwDuq+ea;
+	arc=none smtp.remote-ip=209.85.128.48
+Received: from mail-wm1-f48.google.com (mail-wm1-f48.google.com [209.85.128.48])
+	(using TLSv1.3 with cipher TLS_AES_128_GCM_SHA256 (128/128 bits)
+	 key-exchange X25519 server-signature ECDSA (prime256v1) server-digest SHA256)
+	(No client certificate requested)
+	by smtp.subspace.kernel.org (Postfix) with ESMTPS id CD515606A33A
+	for <devicetree@vger.kernel.org>; Thu, 19 Nov 2026 12:17:26 +0000 (UTC)
+DMARC-Filter: OpenDMARC Filter v1.4.2 smtp.subspace.kernel.org CD515606A33A
+Authentication-Results: smtp.subspace.kernel.org; dmarc=pass (p=none dis=none) header.from=linaro.org
+Authentication-Results: smtp.subspace.kernel.org; spf=pass smtp.mailfrom=linaro.org
+Authentication-Results: smtp.subspace.kernel.org;
+	dkim=pass (2048-bit key, unprotected) header.d=linaro.org header.i=@linaro.org header.a=rsa-sha256 header.s=google header.b=AwDuq+ea
+Received: by mail-wm1-f48.google.com with SMTP id 5b1f17b1804b1-4bb64ef5a14so22161905e9.1
+        for <devicetree@vger.kernel.org>; Thu, 19 Nov 2026 04:17:26 -0800 (PST)
+DKIM-Signature: v=1; a=rsa-sha256; c=relaxed/relaxed;
+        d=linaro.org; s=google; t=1795090645; x=1795695445; darn=vger.kernel.org;
+        h=content-transfer-encoding:content-type:in-reply-to:from
+         :content-language:references:cc:to:subject:user-agent:mime-version
+         :date:message-id:from:to:cc:subject:date:message-id:reply-to
+         :content-type;
+        bh=UAJvdvXND8MFc/VoiTbz1OJtExB4AirxeFsvHI+V5hE=;
+        b=AwDuq+eatSrAnL+zS/UWVIpORebaGiFOmF3Zop+PBpDwoqJ6Kw3hoA3EBsdk2qdqga
+         Zfgmtfwgufs1LbJZxWIOo/QWFyIMI4APCo0FIMViYjOFfCGJ/IDW6q/Tz76fg4Vt1bFO
+         dpZKj4il2SG53Nd0xEABt68MRqHCwRVHco9TfA9GFMc2DIpQ9kzuJt7OwwHoB0x2HHs5
+         H3OoSYqZZm+vt78i3RChOTOqwDIvQ0fGLe8K5CMIQbKkqMsD0oof5PlTw/taEKbcYzMP
+         FOtFFQ2noKsPwexDxy4DgIb/fMbY5SQE8Zh0T6U0sUVN0iWU3kuQJb7mVTQugjMZouSD
+         bo+Q==
+X-Google-DKIM-Signature: v=1; a=rsa-sha256; c=relaxed/relaxed;
+        d=1e100.net; s=20260707; t=1795090645; x=1795695445;
+        h=content-transfer-encoding:content-type:in-reply-to:from
+         :content-language:references:cc:to:subject:user-agent:mime-version
+         :date:message-id:x-gm-gg:x-gm-message-state:from:to:cc:subject:date
+         :message-id:reply-to:content-type;
+        bh=UAJvdvXND8MFc/VoiTbz1OJtExB4AirxeFsvHI+V5hE=;
+        b=Ecd069cY8BT0C7BRnLdFqdOKQXUTw1m2xART4UnI7YjW7Lww9W3VdIbqN8LkI/pHcQ
+         zrgMCpYbeplp/6+pa+O4DRIP3P7psonP2DzjHhVjmao5D9xbcalkvg44VAxDD2XmQmob
+         23cCMEo90frepvtifJDUwl/LZUUrYMsWjLimdaICsG+tzm1oykXnTs+pX0Xd8uLSyaBR
+         obgSOtE3WcmRSMFi40N5+z+5IojfBQAIOzGhW+9f6H3o5jtkbJrmoXlYlCb+eJMZOj0F
+         IeBHYNJaCCq0qzZtXNwoJlP20YSNb8STF7CnIisanSvX+4qHY0FnE66/CpYaZhQJnCXC
+         EU+g==
+X-Forwarded-Encrypted: i=1; AL+hErETdVmpYYXFJ9dVCraJ9MsuNb0ki9RA7PQX8jZLH7n0/aSlITIZZnQvQ1x8oljoDaRu2L/T20wlQ9IK@vger.kernel.org
+X-Gm-Message-State: APuU4Z9rqbnLCi96NW6uVyjcYGyvDMx3aVnnqBMgQsAy475jHLP1eIq2
+	5C6avG+qGMvi8t8KVDP7cn7vM5BgXK2RcBlqa7Nbxu5F6b1GRX8uhKUn2yTWJIXrZNw=
+X-Gm-Gg: AYBFou2Ag+Ak7rgIM5Ec/JBzb1mec17WdHOjbvIdIprKfgnPEUnZ6n1hdiQ6fOAuFbZ
+	M5xDZYB7D0J6uGuMyUfK1Ln2MB/Y2EIdTOlRl/dpEcde/2Qyn31VWLLoZhtjxYCMRAGLtODP7eX
+	/4qX5FiwFuTMuEw1YyH1ktil9/YZoQ7CHnxRF2ViWd9bazDeAqurjyh0+oquzALR+Lc2nnvOlv+
+	AjNPYWUAMRD8qTlWVOkp4bqnkbWOp111cd+tBBcUqbXW8LUXLkchEOUycEPFl1BvLp5H4bH4f8E
+	x1PAdH6axxFV98I0vrWPWQvThh5ivKofy6l92DK01wiEiZL4MYXr/I3j2Leq2lqHiuHI48Rg/tE
+	xJZLfV/3VDED+uTHuo/C/tiuTlD4cVLSVJ6dG92SmYS/Aqok9qXCzgj7IshoRCzOMKpT47nsUQs
+	sXxanMjIl4aUxFZ2YpIBVYWakBjulBDuG9yqbEo2KSuTTdD89ialtiRqlfcfR36Xmf/iPxKzejb
+	jkM8PiL66s46V4CaAcERO7JdBuhv+6HbPo8L6SPBGAdLze6X5aqWE2ixUUCmyJicWgObXyfaR1H
+	BuiA8BLS78SWnSHpJwAXvl/EPge+nkQvwp4Ym5mcxDgUqjcw/mPtEPivkLyDgg==
+X-Received: by 2002:a05:600d:6011:b0:4a2:1050:aff with SMTP id 5b1f17b1804b1-4bb7da12dd2mr112140475e9.6.1795090644975;
+        Thu, 19 Nov 2026 04:17:24 -0800 (PST)
+Received: from [192.168.0.252] ([79.115.63.210])
+        by smtp.gmail.com with ESMTPSA id ffacd0b85a97d-4a65560882asm10866932f8f.27.2026.11.19.04.17.23
+        (version=TLS1_3 cipher=TLS_AES_128_GCM_SHA256 bits=128/128);
+        Thu, 19 Nov 2026 04:17:24 -0800 (PST)
+Message-ID: <29209163-a01a-4862-9824-90616da73f49@linaro.org>
+Date: Thu, 19 Nov 2026 14:17:23 +0200
+X-Mailing-List: devicetree@vger.kernel.org
+List-Id: <devicetree.vger.kernel.org>
+List-Post: <mailto:devicetree@vger.kernel.org>
+List-Help: <mailto:devicetree+help@vger.kernel.org>
+List-Subscribe: <mailto:devicetree+subscribe@vger.kernel.org>
+List-Unsubscribe: <mailto:devicetree+unsubscribe@vger.kernel.org>
+List-Owner: <mailto:devicetree+owner@vger.kernel.org>
+Precedence: list
+MIME-Version: 1.0
+User-Agent: Mozilla Thunderbird
+Subject: Re: [PATCH v2 2/3] thermal: samsung: acpm-tmu: refactor SoC-specific
+ operations into driver data
+To: Alexey Klimov <alexey.klimov@linaro.org>,
+ Daniel Lezcano <daniel.lezcano@kernel.org>,
+ "Rafael J. Wysocki" <rafael@kernel.org>, Zhang Rui <rui.zhang@intel.com>,
+ Lukasz Luba <lukasz.luba@arm.com>, Rob Herring <robh@kernel.org>,
+ Krzysztof Kozlowski <krzk+dt@kernel.org>, Conor Dooley
+ <conor+dt@kernel.org>, Bartlomiej Zolnierkiewicz <bzolnier@gmail.com>,
+ Krzysztof Kozlowski <krzk@kernel.org>
+Cc: Mateusz Majewski <m.majewski2@samsung.com>,
+ Thomas Turner <tturner@lineageos.org>,
+ Peter Griffin <peter.griffin@linaro.org>, linux-pm@vger.kernel.org,
+ linux-samsung-soc@vger.kernel.org, devicetree@vger.kernel.org,
+ linux-kernel@vger.kernel.org
+References: <20261118-acpm-tmu-e850-support-v2-0-19848c0d97e5@linaro.org>
+ <20261118-acpm-tmu-e850-support-v2-2-19848c0d97e5@linaro.org>
+Content-Language: en-US
+From: Tudor Ambarus <tudor.ambarus@linaro.org>
+In-Reply-To: <20261118-acpm-tmu-e850-support-v2-2-19848c0d97e5@linaro.org>
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 7bit
+
+
+
+On 11/18/26 3:51 PM, Alexey Klimov wrote:
+> The current ACPM TMU driver assumes that all TMU operations (init,
+> threshold updates, and interrupt clearing) are handled exclusively
+> via ACPM IPC commands, which is true for the GS101.
+> 
+> However, other Exynos platforms (like Exynos850) lack complete firmware
+> support for these operations and require direct MMIO register access
+> instead for missing ACPM TMU IPC calls.
+> 
+> Prepare the driver for multi-SoC support by moving the hardcoded GS101
+> IPC calls into SoC-specific callbacks: "tz_control", "tmu_init",
+> "tmu_update_thresholds" and "tmu_check_and_clear_irqs" within the
+> acpm_tmu_driver_data struct. Additionally, save the regmap pointer in
+> the private structure so that these callbacks can utilize it for other
+> SoCs.
+> 
+> Signed-off-by: Alexey Klimov <alexey.klimov@linaro.org>
+> ---
+>  drivers/thermal/samsung/acpm-tmu.c | 113 +++++++++++++++++++++++++++----------
+>  1 file changed, 82 insertions(+), 31 deletions(-)
+> 
+> diff --git a/drivers/thermal/samsung/acpm-tmu.c b/drivers/thermal/samsung/acpm-tmu.c
+> index 4799ef518a7a..0def0ec09084 100644
+> --- a/drivers/thermal/samsung/acpm-tmu.c
+> +++ b/drivers/thermal/samsung/acpm-tmu.c
+> @@ -74,6 +74,8 @@ struct acpm_tmu_sensor {
+>  };
+>  
+>  struct acpm_tmu_priv {
+> +	const struct acpm_tmu_driver_data *data;
+> +	struct regmap *regmap;
+>  	struct regmap_field *regmap_fields[REG_INTPEND_COUNT];
+>  	struct acpm_handle *handle;
+>  	struct device *dev;
+> @@ -86,9 +88,18 @@ struct acpm_tmu_priv {
+>  
+>  struct acpm_tmu_driver_data {
+>  	const struct reg_field *reg_fields;
+> +	const struct regmap_config *regmap_config;
+>  	const struct acpm_tmu_sensor_group *sensor_groups;
+>  	unsigned int num_sensor_groups;
+>  	unsigned int mbox_chan_id;
+> +
+> +	/* SoC-specific TMU routines and values */
+> +	int (*tz_control)(struct acpm_tmu_sensor *sensor, bool on);
+
+on e850 this sets CORE_EN, what this callback do is to enable or
+disable a sensor group
+
+what do you think about:
+
+int (*enable_sensor)(struct acpm_tmu_sensor *sensor, bool on);
+
+> +	int (*tmu_check_and_clear_irqs)(struct acpm_tmu_sensor *sensor,
+> +					bool *pending_irq);
+
+drop tmu prefixes, the struct is already acpm_tmu
+
+> +	int (*tmu_init)(struct acpm_tmu_priv *priv);
+> +	int (*tmu_update_thresholds)(struct acpm_tmu_sensor *sensor,
+> +				     u8 thresholds[2], u8 inten);
+>  };
+
+How about doing the following:
+
+struct acpm_tmu_soc_ops {
+	int (*init)(...);
+	int (*enable_sensor)(...);
+	int (*set_thresholds)(...);
+        bool (*clear_pending_irq)(...);
+};
+
+struct acpm_tmu_driver_data {
+	...
+	const struct acpm_tmu_soc_ops *ops;
+};
+
+static const struct acpm_tmu_soc_ops gs101_tmu_ops = {
+	.init			= gs101_init,
+	.enable_sensor		= gs101_enable_sensor,
+	.set_thresholds		= gs101_set_thresholds,
+	.clear_pending_irq	= gs101_clear_pending_irq,
+};
+
+>  
+>  #define ACPM_TMU_SENSOR_GROUP(_mask, _id)		\
+> @@ -131,24 +142,32 @@ static const struct regmap_config gs101_regmap_config = {
+>  	.max_register = GS101_REG_INTPEND(15),
+>  };
+>  
+> -static const struct acpm_tmu_driver_data acpm_tmu_gs101 = {
+> -	.reg_fields = gs101_reg_fields,
+> -	.sensor_groups = gs101_sensor_groups,
+> -	.num_sensor_groups = ARRAY_SIZE(gs101_sensor_groups),
+> -	.mbox_chan_id = 9,
+> -};
+> +static int gs101_tz_control(struct acpm_tmu_sensor *sensor, bool on)
+> +{
+> +	struct acpm_tmu_priv *priv = sensor->priv;
+> +	struct acpm_handle *handle = priv->handle;
+> +
+> +	return handle->ops->tmu.tz_control(handle, priv->mbox_chan_id,
+> +					   sensor->group->id, on);
+> +}
+> +
+> +static int gs101_tmu_init(struct acpm_tmu_priv *priv)
+> +{
+> +	struct acpm_handle *handle = priv->handle;
+> +
+> +	return handle->ops->tmu.init(handle, priv->mbox_chan_id);
+> +}
+>  
+>  static int acpm_tmu_op_tz_control(struct acpm_tmu_sensor *sensor, bool on)
+>  {
+>  	struct acpm_tmu_priv *priv = sensor->priv;
+> -	struct acpm_handle *handle = priv->handle;
+> -	const struct acpm_tmu_ops *ops = &handle->ops->tmu;
+>  	int ret;
+>  
+> -	ret = ops->tz_control(handle, priv->mbox_chan_id, sensor->group->id,
+> -			      on);
+> -	if (ret)
+> -		return ret;
+> +	if (priv->data->tz_control) {
+> +		ret = priv->data->tz_control(sensor, on);
+> +		if (ret)
+> +			return ret;
+> +	}
+>  
+
+Both SoCs implement all the callbacks, and tmu_check_and_clear_irqs()
+is already called unconditionally. Please make all of them mandatory
+and drop the NULL checks. As it is, a missing tz_control() would still
+flip sensor->enabled.
+
+>  	WRITE_ONCE(sensor->enabled, on);
+>  
+> @@ -227,8 +246,8 @@ static int acpm_tmu_get_temp(struct thermal_zone_device *tz, int *temp)
+>  	return 0;
+>  }
+>  
+> -static int acpm_tmu_update_thresholds(struct acpm_tmu_sensor *sensor,
+> -				      u8 thresholds[2], u8 inten)
+> +static int gs101_tmu_update_thresholds(struct acpm_tmu_sensor *sensor,
+> +				       u8 thresholds[2], u8 inten)
+
+This moves the SoC-independent part (sensor->lock, disabling the sensor
+and restoring its state) into the GS101 callback, and patch 3 then
+duplicates it for Exynos850. Please keep that part in the core and have
+the SoC callback only program the thresholds.
+
+>  {
+>  	struct acpm_tmu_priv *priv = sensor->priv;
+>  	struct acpm_handle *handle = priv->handle;
+> @@ -292,7 +311,8 @@ static int acpm_tmu_set_trips(struct thermal_zone_device *tz, int low, int high)
+>  	if (ret)
+>  		return ret;
+>  
+> -	ret = acpm_tmu_update_thresholds(sensor, thresholds, inten);
+> +	if (priv->data->tmu_update_thresholds)
+> +		ret = priv->data->tmu_update_thresholds(sensor, thresholds, inten);
+>  
+>  	pm_runtime_put_autosuspend(dev);
+>  
+> @@ -331,12 +351,12 @@ static const struct thermal_zone_device_ops acpm_tmu_sensor_ops = {
+>  	.set_trips = acpm_tmu_set_trips,
+>  };
+>  
+> -static bool acpm_tmu_clear_pending_irq(struct acpm_tmu_sensor *sensor)
+> +static int gs101_handle_irqs(struct acpm_tmu_sensor *sensor, bool *pending_irq)
+
+why not keeping the bool, the ret code is not used anyway.
+
+>  {
+>  	struct acpm_tmu_priv *priv = sensor->priv;
+>  	const struct acpm_tmu_ops *ops = &priv->handle->ops->tmu;
+>  	unsigned long mask = sensor->group->mask;
+> -	bool pending_irq = false;
+> +	bool pending = false;
+>  	int i, ret;
+>  	u32 val;
+>  
+> @@ -345,16 +365,16 @@ static bool acpm_tmu_clear_pending_irq(struct acpm_tmu_sensor *sensor)
+>  	for_each_set_bit(i, &mask, EXYNOS_TMU_SENSORS_MAX_COUNT) {
+>  		ret = regmap_field_read(priv->regmap_fields[i], &val);
+>  		if (ret)
+> -			return false;
+> +			return ret;
+>  
+>  		if (val) {
+> -			pending_irq = true;
+> +			pending = true;
+>  			break;
+>  		}
+>  	}
+>  
+> -	if (!pending_irq)
+> -		return false;
+> +	if (!pending)
+> +		return 0;
+>  
+>  	ret = ops->clear_tz_irq(priv->handle, priv->mbox_chan_id,
+>  				sensor->group->id);
+> @@ -362,10 +382,12 @@ static bool acpm_tmu_clear_pending_irq(struct acpm_tmu_sensor *sensor)
+>  		dev_err_ratelimited(priv->dev,
+>  				    "Sensor %u: failed to clear IRQ (%d)\n",
+>  				    sensor->group->id, ret);
+> -		return false;
+> +		return ret;
+>  	}
+>  
+> -	return true;
+> +	*pending_irq = true;
+> +
+> +	return ret;
+>  }
+>  
+>  static irqreturn_t acpm_tmu_thread_fn(int irq, void *id)
+> @@ -383,8 +405,13 @@ static irqreturn_t acpm_tmu_thread_fn(int irq, void *id)
+>  
+>  	for (i = 0; i < priv->num_sensors; i++) {
+>  		struct acpm_tmu_sensor *sensor = &priv->sensors[i];
+> +		bool pending_irq = false;
+>  
+> -		if (!sensor->tzd || !acpm_tmu_clear_pending_irq(sensor))
+> +		if (!sensor->tzd)
+> +			continue;
+> +
+> +		ret = priv->data->tmu_check_and_clear_irqs(sensor, &pending_irq);
+> +		if (ret || !pending_irq)
+>  			continue;
+>  
+>  		handled = true;
+> @@ -398,15 +425,30 @@ static irqreturn_t acpm_tmu_thread_fn(int irq, void *id)
+>  	return handled ? IRQ_HANDLED : IRQ_NONE;
+>  }
+>  
+> +static const struct acpm_tmu_driver_data acpm_tmu_gs101 = {
+> +	.reg_fields = gs101_reg_fields,
+> +	.regmap_config = &gs101_regmap_config,
+> +	.sensor_groups = gs101_sensor_groups,
+> +	.num_sensor_groups = ARRAY_SIZE(gs101_sensor_groups),
+> +	.mbox_chan_id = 9,
+> +	.tz_control = gs101_tz_control,
+> +	.tmu_check_and_clear_irqs = gs101_handle_irqs,
+> +	.tmu_init = gs101_tmu_init,
+> +	.tmu_update_thresholds = gs101_tmu_update_thresholds,
+> +};
+> +
+>  static const struct of_device_id acpm_tmu_match[] = {
+> -	{ .compatible = "google,gs101-tmu-top" },
+> +	{
+> +		.compatible = "google,gs101-tmu-top",
+> +		.data = &acpm_tmu_gs101
+> +	},
+>  	{ /* sentinel */ },
+>  };
+>  MODULE_DEVICE_TABLE(of, acpm_tmu_match);
+>  
+>  static int acpm_tmu_probe(struct platform_device *pdev)
+>  {
+> -	const struct acpm_tmu_driver_data *data = &acpm_tmu_gs101;
+> +	const struct acpm_tmu_driver_data *data;
+>  	struct acpm_handle *acpm_handle;
+>  	struct device *dev = &pdev->dev;
+>  	struct acpm_tmu_priv *priv;
+> @@ -414,6 +456,10 @@ static int acpm_tmu_probe(struct platform_device *pdev)
+>  	void __iomem *base;
+>  	int i, ret;
+>  
+> +	data = of_device_get_match_data(dev);
+> +	if (!data)
+> +		return dev_err_probe(dev, -ENODEV, "No matching driver data found\n");
+
+plain return -ENODEV would do too, dev_err_probe brings nothing here.
+
+Cheers,
+ta
+
+
+From mboxrd@z Thu Jan  1 00:00:00 1970
+Authentication-Results: smtp.subspace.kernel.org; arc=none smtp.remote-ip=209.85.128.48
+ARC-Seal: i=1; d=subspace.kernel.org; s=arc20261015; a=rsa-sha256; cv=none;
+	t=1795090872;
+	b=DsJIndkQjut7W45YFCe6VQS3hhJ/ZVJQ42DnW33ZjlVEx1lK1P3LEHOyNmM3WSMeKlKI
+	 h8R0maLSFVMmFO/NVaiyi3YQcxe4zH3mo3ilK8z+Ln+qd+gI6Va1KcMsYtonFquk4seJG
+	 8uPyCMi9/i1Fp9SnCCKbd++bCNi0TXJIwz3P5WiRaoG7p9OH8UvwHOoP/74kyUk7SHE1t
+	 9lYXrwjzJM60qf0FmFT8o90qXBUHO3eCBnmIP/DKmpb64A8VDaBqCdQ1gPwGMxyhJ6lh+
+	 36al5jPDUn+BdaE1t/0boxAsbKiDE9Ijo3K8jYH9y9i+LLYyWZVHJR5SJn4VkZg2QiQ==
+ARC-Message-Signature: i=1; d=subspace.kernel.org; s=arc20261015;
+	a=rsa-sha256; c=relaxed/relaxed; t=1795090872;
+	h=DMARC-Filter:Received:DKIM-Signature:X-Google-DKIM-Signature:
+	 X-Forwarded-Encrypted:X-Gm-Message-State:X-Gm-Gg:X-Received:Received:
+	 Message-ID:Date:MIME-Version:User-Agent:Subject:To:Cc:References:
+	 Content-Language:From:In-Reply-To:Content-Type:
+	 Content-Transfer-Encoding;
+	bh=2f21doTHFGdxnjZqkn9v66hcP4nTVSER8CO0mMlnHRo=;
+	b=Iv0vptglKFvgUDc1IOL+7GxjWs0HtbibwJVZXXcGvKJb/ZrePMo3fq+a0/BjnrtOXX1j
+	 9fL7g2hNpfPyUkHCIrvMb53xy62jJCO2TvKNjFDjmrpnrW36xQIHtpmMyw5+AIzRs6EOM
+	 faj8paKRQJWOtqCa+C8pDfi4dwln7i9OS+sjWIJi5nRoS5wsHswfvv/ZJuagqQj0Omflm
+	 OO8fIyyzsq6nqBjBLCyyc2Jc22SVbsBSZ3oWYBUPl/6WjqU6tsof/hU0FNvIoe/c1liHJ
+	 ilpkwmO6i54HndWOlFVtxGnoK1wqXPqdBeMtK1PBCO0CVqhuKA1knN2zjjKLHN3S22g==
+ARC-Authentication-Results: i=1; smtp.subspace.kernel.org; 
+	dmarc=pass header.from=linaro.org;
+	spf=pass smtp.mailfrom=linaro.org;
+	dkim=pass header.d=linaro.org header.i=@linaro.org header.a=rsa-sha256 header.s=google header.b=GIV4PbqH;
+	arc=none smtp.remote-ip=209.85.128.48
+Received: from mail-wm1-f48.google.com (mail-wm1-f48.google.com [209.85.128.48])
+	(using TLSv1.3 with cipher TLS_AES_128_GCM_SHA256 (128/128 bits)
+	 key-exchange X25519 server-signature ECDSA (prime256v1) server-digest SHA256)
+	(No client certificate requested)
+	by smtp.subspace.kernel.org (Postfix) with ESMTPS id C498D606A320
+	for <devicetree@vger.kernel.org>; Thu, 19 Nov 2026 12:21:11 +0000 (UTC)
+DMARC-Filter: OpenDMARC Filter v1.4.2 smtp.subspace.kernel.org C498D606A320
+Authentication-Results: smtp.subspace.kernel.org; dmarc=pass (p=none dis=none) header.from=linaro.org
+Authentication-Results: smtp.subspace.kernel.org; spf=pass smtp.mailfrom=linaro.org
+Authentication-Results: smtp.subspace.kernel.org;
+	dkim=pass (2048-bit key, unprotected) header.d=linaro.org header.i=@linaro.org header.a=rsa-sha256 header.s=google header.b=GIV4PbqH
+Received: by mail-wm1-f48.google.com with SMTP id 5b1f17b1804b1-4a5b2be99a8so20860065e9.2
+        for <devicetree@vger.kernel.org>; Thu, 19 Nov 2026 04:21:11 -0800 (PST)
+DKIM-Signature: v=1; a=rsa-sha256; c=relaxed/relaxed;
+        d=linaro.org; s=google; t=1795090870; x=1795695670; darn=vger.kernel.org;
+        h=content-transfer-encoding:content-type:in-reply-to:from
+         :content-language:references:cc:to:subject:user-agent:mime-version
+         :date:message-id:from:to:cc:subject:date:message-id:reply-to
+         :content-type;
+        bh=2f21doTHFGdxnjZqkn9v66hcP4nTVSER8CO0mMlnHRo=;
+        b=GIV4PbqHeGq4Gk/jo/EQNtTLPSTM4Fp7k84fqaHnbhCmEIzbs7mOqsfNB37GnNmQ62
+         wn0+WlNIGQX5dUs/FapjFwGJ4grnw+WpaT9y8IBQQRuKT4LV+g1Y9xGisErJlNKtkftc
+         tOJT9skopUObYECZQwswNuvQMSwgh3OQ1+SYEr98CS8/j+ST2RtOOKSm7WIgFZG1Bb/a
+         W7LnplNGH3Cm+sW+u5uw5RSzvER+pbE9UDAEquN/wCe9s6AOz5YKGOEsDfHM1owkTiZE
+         mB2n/VmUYqGbkuaKKkHAIpyvz1m5WRNti0LYA60sTZxRMg2cRjFuAgxgP+K6rBnLy8EI
+         ObzQ==
+X-Google-DKIM-Signature: v=1; a=rsa-sha256; c=relaxed/relaxed;
+        d=1e100.net; s=20260707; t=1795090870; x=1795695670;
+        h=content-transfer-encoding:content-type:in-reply-to:from
+         :content-language:references:cc:to:subject:user-agent:mime-version
+         :date:message-id:x-gm-gg:x-gm-message-state:from:to:cc:subject:date
+         :message-id:reply-to:content-type;
+        bh=2f21doTHFGdxnjZqkn9v66hcP4nTVSER8CO0mMlnHRo=;
+        b=CyY8qG5xYFxbr06D30ozA3iHcPkY2xP84Mv1tSWhkEz8tnYYp6T0aytW5AThQaHPGe
+         p18ehxv05tEwB2OZgumRoh2J3N03LyFhq99hGfa7Y9pQe8gFTywYbgkPR375bJYHWvhh
+         QReWwQR5QpheOwH9EGwBhIjyJjTP0wBmodgGEciEw1B3Bkt1wqtwgmNaCk/bWy+kYZmF
+         xOgJieGxMqRuQwpdIwcOwOpog1A6oXfwTn1EpieHfmlllVWiFYAsXkcQCvNaazsAvr/B
+         bhjunNZFPkZpp0vkrzHIHC34lhKjP9VNf4VG6DnCf38udS9bMdbldpXlCMfVY9Xr+ZnW
+         aLlw==
+X-Forwarded-Encrypted: i=1; AL+hErHXRKOalV5wkmpG9cu78RbiojUr2toAbwK8RA7NuZZe18Ejc89Hp0qvukhH4y/pdkyaQWHI3d08EoaK@vger.kernel.org
+X-Gm-Message-State: APuU4Z/zbXm9PmJZqocdgH2zXccob2AKPtKvDwpJTbIgQ5jL+06NYbmK
+	Nt4fCwXpuHlx1tc2TxmJZzzngUFGTKwafAVr/Scgi8WqLVKfhYoubIVCFGUT3JRabyg=
+X-Gm-Gg: AYBFou1BOyXrZZ3fjiG9f0/ojaD/Tq2jFZCoITnIgNMlf5DDne1ouF3asZih2ZYpOXK
+	IjRxG2lWS2dw8BPKHZzefjtlIUYvbxZOJAAKrV8TCTS4Ls6uiU5rgFD8ALRp5sKMMI6YYQuw45g
+	jQQU4OQXXEuDPcJweVctnpvkyDjWkvlb+ads7B8Vg6A5EcQSG20F3lXynbdbJJb13q9IucMozMK
+	oW0k2WvMgdaGzA2Do1eBZC0RjXPUxeZnpvGUQ4wWYRmtsciZ0+1X4K2Xcathk2JEJfx6ExLOI38
+	VyDHxDN77qXoGt/lWvIKbYSrt5+BQc31jY2N+H21wYGQM/qP0bpx+hUCUidc3At3x82DnXtP5bM
+	cjlT58z8Ml2zibDsIpWpHLEg2/4S/IbdQRdR5P9k7X67XuJjk5Vq95cJbIFAZgxgYJ6XaWCBd8X
+	V4CCij9+lwBCLr7zO/cBmoq0oPBc8yj0LiR2P9aSEllK8jD1SAva8RNBnYZraEpOg15i2J+eKJ2
+	JQl25iMebQDkahcyWesld6I3cLO8cm9HaCVjpmOO7DF57GZYQSSdn5ehxxn6+7zwX8Ptk3lSAwZ
+	mqPm5eGy1Qw4qCh4+28KNHoZO1LSjmtvfAv7exeW
+X-Received: by 2002:a05:600c:4e45:b0:4bb:6814:738c with SMTP id 5b1f17b1804b1-4bb7da267bamr102371215e9.22.1795090870232;
+        Thu, 19 Nov 2026 04:21:10 -0800 (PST)
+Received: from [192.168.0.252] ([79.115.63.210])
+        by smtp.gmail.com with ESMTPSA id 5b1f17b1804b1-4bb84e4df2bsm31124375e9.3.2026.11.19.04.21.08
+        (version=TLS1_3 cipher=TLS_AES_128_GCM_SHA256 bits=128/128);
+        Thu, 19 Nov 2026 04:21:09 -0800 (PST)
+Message-ID: <274849ed-4090-407b-bc3c-57caa029ef0b@linaro.org>
+Date: Thu, 19 Nov 2026 14:21:08 +0200
+X-Mailing-List: devicetree@vger.kernel.org
+List-Id: <devicetree.vger.kernel.org>
+List-Post: <mailto:devicetree@vger.kernel.org>
+List-Help: <mailto:devicetree+help@vger.kernel.org>
+List-Subscribe: <mailto:devicetree+subscribe@vger.kernel.org>
+List-Unsubscribe: <mailto:devicetree+unsubscribe@vger.kernel.org>
+List-Owner: <mailto:devicetree+owner@vger.kernel.org>
+Precedence: list
+MIME-Version: 1.0
+User-Agent: Mozilla Thunderbird
+Subject: Re: [PATCH v2 3/3] thermal: samsung: acpm-tmu: add Exynos850 support
+To: Alexey Klimov <alexey.klimov@linaro.org>,
+ Daniel Lezcano <daniel.lezcano@kernel.org>,
+ "Rafael J. Wysocki" <rafael@kernel.org>, Zhang Rui <rui.zhang@intel.com>,
+ Lukasz Luba <lukasz.luba@arm.com>, Rob Herring <robh@kernel.org>,
+ Krzysztof Kozlowski <krzk+dt@kernel.org>, Conor Dooley
+ <conor+dt@kernel.org>, Bartlomiej Zolnierkiewicz <bzolnier@gmail.com>,
+ Krzysztof Kozlowski <krzk@kernel.org>
+Cc: Mateusz Majewski <m.majewski2@samsung.com>,
+ Thomas Turner <tturner@lineageos.org>,
+ Peter Griffin <peter.griffin@linaro.org>, linux-pm@vger.kernel.org,
+ linux-samsung-soc@vger.kernel.org, devicetree@vger.kernel.org,
+ linux-kernel@vger.kernel.org
+References: <20261118-acpm-tmu-e850-support-v2-0-19848c0d97e5@linaro.org>
+ <20261118-acpm-tmu-e850-support-v2-3-19848c0d97e5@linaro.org>
+Content-Language: en-US
+From: Tudor Ambarus <tudor.ambarus@linaro.org>
+In-Reply-To: <20261118-acpm-tmu-e850-support-v2-3-19848c0d97e5@linaro.org>
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 7bit
+
+
+
+On 11/18/26 3:51 PM, Alexey Klimov wrote:
+
+I'll review this after you address sashiko's feedback,
+don't wait for me.
+
+Cheers,
+ta
+
+From mboxrd@z Thu Jan  1 00:00:00 1970
+Authentication-Results: smtp.subspace.kernel.org; arc=none smtp.remote-ip=209.85.218.53
+ARC-Seal: i=1; d=subspace.kernel.org; s=arc20261015; a=rsa-sha256; cv=none;
+	t=1795335081;
+	b=jd8kl+APBRVyzqiQ/uxoHWrRs2A/mGBi03x+obouFuo8mXNSpsWKatiXngcX9fdw2bej
+	 RKIPHTAerFOgNc+qON8FAos+r0ptaofz0uFEiIQr4BtroX9agSQ5cTD3KoY2o1nharqY6
+	 WZ7TjgqGqxmsXZ4DZ7w1O5HKB3mor0ceU5gycKtTwpJCTUQHsTDJMdhRghC5iR4sJOlvd
+	 y7CYWYBQeFiYRN7OMDoMScawja4cbpHP8LYgspZ01Ty7KoL20nttsb893DkAhzxz1+dno
+	 XMxyHDV2uJYgpyNnJbb11SzNuZL7Mt2bynnIjou6Dvy0y68Ynyq6651yV2qeEZA/k6w==
+ARC-Message-Signature: i=1; d=subspace.kernel.org; s=arc20261015;
+	a=rsa-sha256; c=relaxed/relaxed; t=1795335081;
+	h=DMARC-Filter:Received:DKIM-Signature:X-Google-DKIM-Signature:
+	 X-Forwarded-Encrypted:X-Gm-Message-State:X-Gm-Gg:X-Received:Received:
+	 From:To:Cc:Subject:Date:Message-ID:X-Mailer:In-Reply-To:References:
+	 MIME-Version:Content-Type:Content-Transfer-Encoding;
+	bh=7LQKFHuvOFPNMCnvLDkMXQ86A6lGIMolZPD7spZrCmg=;
+	b=JFyB1nEz7K2unpDIwwqIxYaAESS5tPKnAVr8/rjg4LMKcXWc0anmQKTpD8lU6/OC+kwc
+	 JSSS+b5FKtNirzaHLLZCGfKSOEuK3G61YvRrpJnNK4xomA++TS7z6IyH7s12ApqHhltdd
+	 +ZFnszyde0wdEuPpGyi4lRrqDIAFdfYzYGkXqwsF0H+pb0WC0WqNdPNOFsgLzn8Dx2Hte
+	 acp/mDGOVznQcBNIvbITz559Tm1ye63bobFHAC9B2s68Vlf39CWMqo3sYmTmN42dbMNlh
+	 ZCcxzrBvP+vmRjAVfKexviEbx3bWQQOyYqONkGdd4uJeqzWfW7oLQOVkPzXRj3+xwyA==
+ARC-Authentication-Results: i=1; smtp.subspace.kernel.org; 
+	dmarc=pass header.from=gmail.com;
+	spf=pass smtp.mailfrom=gmail.com;
+	dkim=pass header.d=gmail.com header.i=@gmail.com header.a=rsa-sha256 header.s=20260707 header.b="oZwX/836";
+	arc=none smtp.remote-ip=209.85.218.53
+Received: from mail-ej1-f53.google.com (mail-ej1-f53.google.com [209.85.218.53])
+	(using TLSv1.3 with cipher TLS_AES_128_GCM_SHA256 (128/128 bits)
+	 key-exchange X25519 server-signature ECDSA (prime256v1) server-digest SHA256)
+	(No client certificate requested)
+	by smtp.subspace.kernel.org (Postfix) with ESMTPS id 0AEB9606A331
+	for <devicetree@vger.kernel.org>; Sun, 22 Nov 2026 08:11:20 +0000 (UTC)
+DMARC-Filter: OpenDMARC Filter v1.4.2 smtp.subspace.kernel.org 0AEB9606A331
+Authentication-Results: smtp.subspace.kernel.org; dmarc=pass (p=none dis=none) header.from=gmail.com
+Authentication-Results: smtp.subspace.kernel.org; spf=pass smtp.mailfrom=gmail.com
+Authentication-Results: smtp.subspace.kernel.org;
+	dkim=pass (2048-bit key) header.d=gmail.com header.i=@gmail.com header.a=rsa-sha256 header.s=20260707 header.b=oZwX/836
+Received: by mail-ej1-f53.google.com with SMTP id a640c23a62f3a-c515319dd89so231065366b.1
+        for <devicetree@vger.kernel.org>; Sun, 22 Nov 2026 00:11:20 -0800 (PST)
+DKIM-Signature: v=1; a=rsa-sha256; c=relaxed/relaxed;
+        d=gmail.com; s=20260707; t=1795335079; x=1795939879; darn=vger.kernel.org;
+        h=content-transfer-encoding:content-type:mime-version:references
+         :in-reply-to:message-id:date:subject:cc:to:from:from:to:cc:subject
+         :date:message-id:reply-to:content-type;
+        bh=7LQKFHuvOFPNMCnvLDkMXQ86A6lGIMolZPD7spZrCmg=;
+        b=oZwX/836jpKkwmXyKQm2gtxEgzcHo1dgYkrA7jXR4jQMF1yPkum9RA6/9zUBSIAHF2
+         qjaqvs5IcEc2p6grA9XhGOZgy6dHftV8EtcD/Ai8huCe1qJ/sacbhgBedTw0l/jvxOJu
+         FB8r8Yzj64R96CvD+pKxfp8l1+luLjUp8SIw/WVIekUhOZLY+SjJxR6XSWue/+4Qdlcd
+         gDNxqp8qTmuPWeyqD8+bkms9gaqO8/94Tzl8/t0XU7s8fZtLhtty7SIYCRBllnRzQWBv
+         KpfoopyukdLmMj4rs8+ZAHCCvjyPXpsHh4AfRXQdeBpHU7sBRq6P/vzU44mCr8B4ye5v
+         wMlg==
+X-Google-DKIM-Signature: v=1; a=rsa-sha256; c=relaxed/relaxed;
+        d=1e100.net; s=20260707; t=1795335079; x=1795939879;
+        h=content-transfer-encoding:content-type:mime-version:references
+         :in-reply-to:message-id:date:subject:cc:to:from:x-gm-gg
+         :x-gm-message-state:from:to:cc:subject:date:message-id:reply-to
+         :content-type;
+        bh=7LQKFHuvOFPNMCnvLDkMXQ86A6lGIMolZPD7spZrCmg=;
+        b=viFye5G4j0Dr45ujf/fj8Exn4MNjxe+FkW+DGwP9ddacrs/45WKBCvmRip6auUGm/O
+         yPxWIxH/S8/Lg25V2uHVry340G/36xrEPKClsL5g1L1uWIbVT4V18yZkmBoM9GR4QGlk
+         xdF17LPZo3GudZ21PxFfPHbAA6MfMbJt11ztrBiQnhVlWh8Ik1I8oLA2VG+npd5++zWx
+         vqs7tPXQOS1Rp1dpxsKopAclecYxX3lH/hM8Vdn9BhR/gEunzskCv40uqPfPrLvQsI3f
+         DiDFb8VpfYLt7vV2c9GedALAoA1zjkodYgdmY1PIIhUgjL9pkLF+8qfcL8/87Z8dFVI4
+         JJIQ==
+X-Forwarded-Encrypted: i=1; AL+hErEQshk9Cr3GkTwVecaziC22vTrcBG72RB5CleIYRhneeDslSpmnLEcPPyMgqbWjS3OWuVU/xsJFKlPs@vger.kernel.org
+X-Gm-Message-State: APuU4Z9csqhwbLmQPK2qH7bI/sDtRAWuq6LxRAPD3606MsLV8Cd+8TSa
+	9UjQXOna8NGAMjmZfLbkvyx3M3yQW25nwAE2R2MDaMrAzICref0Gq4Ms
+X-Gm-Gg: AZFdTZcmFEUS1AxgKFeSvR3YU0LjALmVJ4VDtN7D7qFf9otE6pcpgzh8rqzKFUck8FV
+	V828ls6TCK1lC8n6fdIKdSijFtdYyGX6IeZMee/80eKLewlPSJgastekllFHYJMmm9epc6wJn33
+	kWzScvxSB2aWEArzmN4y0p0TRmIuwhZb6zc7TYOe9i7x9Cii2zZN2NxmsYzxLGQXiVJjN3HD8TZ
+	Ow3FmZktqSnMnTJU5vgo3U82y+UOTMRCWqwGgQBz6ydsEQURES8pVQyIRRANnQYpFWfBDB15L5A
+	VxFpFn4AFpDK4Bds7mwbSFNGz0X9n22AQZmAwjEpp0RT5mw9njZvB3ErZe3BovlNCN7tFq09wm8
+	7zJrz+Xue6yjbCwqp6+mPiaOzFEK7wUG0b2yIQwwePQ+A1Ldch+4EBfHVV07RVNbxvFiZRe1tT1
+	TSUi4+Knn7Z3lgZpNjZmugPhlyJzOGva8U1gKR6DgsW+0HkgPD+RHqp1A3IhtHS8+qqPF2lNAFc
+	QQVqO0fK0ihOFg21L9xO2Xr3oOLJtSF4EKGlzjqhdji3jz8umB4VYZ2V0Z9DqaeuOSN9D+l3PUA
+	2v9G4Ei5+Y3rtnWcAIMk9w0PVw==
+X-Received: by 2002:a17:906:4fc7:b0:c40:9839:c892 with SMTP id a640c23a62f3a-c513a88a001mr676115566b.19.1795335079208;
+        Sun, 22 Nov 2026 00:11:19 -0800 (PST)
+Received: from dl360p ([195.155.168.55])
+        by smtp.gmail.com with ESMTPSA id a640c23a62f3a-c513ae679e3sm286835966b.22.2026.11.22.00.11.15
+        (version=TLS1_3 cipher=TLS_AES_256_GCM_SHA384 bits=256/256);
+        Sun, 22 Nov 2026 00:11:17 -0800 (PST)
+From: =?UTF-8?q?Adil=20H=C3=BCsrev=20Tepe?= <tadilhusrev@gmail.com>
+To: Alexey Klimov <alexey.klimov@linaro.org>
+Cc: Tudor Ambarus <tudor.ambarus@linaro.org>,
+	Daniel Lezcano <daniel.lezcano@kernel.org>,
+	"Rafael J. Wysocki" <rafael@kernel.org>,
+	Zhang Rui <rui.zhang@intel.com>,
+	Lukasz Luba <lukasz.luba@arm.com>,
+	Rob Herring <robh@kernel.org>,
+	Krzysztof Kozlowski <krzk+dt@kernel.org>,
+	Conor Dooley <conor+dt@kernel.org>,
+	Bartlomiej Zolnierkiewicz <bzolnier@gmail.com>,
+	Krzysztof Kozlowski <krzk@kernel.org>,
+	Mateusz Majewski <m.majewski2@samsung.com>,
+	Thomas Turner <tturner@lineageos.org>,
+	Peter Griffin <peter.griffin@linaro.org>,
+	linux-pm@vger.kernel.org,
+	linux-samsung-soc@vger.kernel.org,
+	devicetree@vger.kernel.org,
+	linux-kernel@vger.kernel.org
+Subject: Re: [PATCH v2 0/3] thermal: samsung: acpm-tmu: Add Exynos850 support
+Date: Sun, 22 Nov 2026 11:11:14 +0300
+Message-ID: <20261122081114.2979414-1-tadilhusrev@gmail.com>
+X-Mailer: git-send-email 2.53.0
+In-Reply-To: <20261118-acpm-tmu-e850-support-v2-0-19848c0d97e5@linaro.org>
+References: <20261118-acpm-tmu-e850-support-v2-0-19848c0d97e5@linaro.org>
+X-Mailing-List: devicetree@vger.kernel.org
+List-Id: <devicetree.vger.kernel.org>
+List-Post: <mailto:devicetree@vger.kernel.org>
+List-Help: <mailto:devicetree+help@vger.kernel.org>
+List-Subscribe: <mailto:devicetree+subscribe@vger.kernel.org>
+List-Unsubscribe: <mailto:devicetree+unsubscribe@vger.kernel.org>
+List-Owner: <mailto:devicetree+owner@vger.kernel.org>
+Precedence: list
+MIME-Version: 1.0
+Content-Type: text/plain; charset=utf-8
+Content-Transfer-Encoding: 8bit
+
+Hi Alexey,
+
+On Wed, Nov 18, 2026 at 01:51:44PM +0000, Alexey Klimov wrote:
+> Tested with:
+>
+> tmu_top: thermal-sensor@100a0000 {
+> 	compatible = "samsung,exynos850-tmu-top";
+> 	reg = <0x10070000 0x800>;
+
+Nit: the unit address doesn't match reg, it should be
+thermal-sensor@10070000.
+
+I ran v2 on a retail Samsung Galaxy XCover5 (SM-G525F, Exynos850, stock
+Samsung bootloader and ACPM firmware), as a data point next to the
+E850-96. Base: v7.4-rc3 plus out-of-tree board support, Tudor's acpm-tmu
+fixes as queued in thermal/linux-next, then this series. Christian's
+threshold-7 fix doesn't apply on top of those fixes yet, so it isn't
+included; it only touches the GS101 path anyway. DT node as above, with
+the unit address fixed, and three interrupt-only zones (polling-delay = 0,
+an active trip at 50C with 2C hysteresis, critical at 110C).
+
+What works:
+
+- The TMU is accessible from the AP on this production device, so the
+  direct MMIO approach isn't blocked by the secure world there. The
+  bootloader leaves the block configured: two-point calibration
+  (CALIB_SEL=1; 25C/85C codes 288/346, 288/346, 287/346, 287/345 for
+  probes 0-3), CONTROL=0x9503, CONTROL1=0x00030000, AVG_CONTROL=0x00010016,
+  COUNTER_VALUE0/1=0x28a, TRIM0=0. exynos850_tmu_init() computes the same
+  values.
+
+- ACPM read_temp for groups 0/1/2 tracks the raw CURRENT_TEMP codes of
+  probes 1/2/3 within 1-2C.
+
+- Threshold interrupts work. The GPU zone got a rising update at 50C and
+  a falling one at 45C. After the CPU zones crossed 50C, their registers
+  were re-armed correctly (rise ~110C, fall ~47C, INTEN = RISE1|FALL1).
+  An 8-core load up to 83C caused no spurious updates.
+
+Two issues:
+
+1) THERM_TRIP_EN is cleared in exynos850_tmu_init() and never set again.
+   CONTROL went from 0x9503 to 0x8503 after probe. The bootloader leaves
+   level 7 programmed at code 0x177 (about 115C) with the hardware trip
+   enabled, so after probe the hardware thermal trip is off. Samsung's
+   downstream driver for this SoC (exynos3830 in exynos_tmu_v2.c) sets
+   TRIP_EN together with CORE_EN when it enables the core. Should the
+   driver keep it, or set it again in tz_control()?
+
+2) Runtime PM gates the TMU pclk (gout_busif_tmu_pclk) 100ms after each
+   access, but the ACPM firmware on E850 reads the TMU through that clock
+   too. An ACPM TMU read_temp sent while the pclk is gated hangs the SoC
+   until it resets, with nothing in the log. I hit this through an
+   out-of-tree ACPM consumer that calls read_temp without going through
+   acpm-tmu's runtime PM, so this series on its own does not trigger it:
+   acpm_tmu_get_temp() resumes the device before the IPC. It reproduced
+   both times with the clock gated, and the same read always works with
+   the device held active (power/control = on).
+
+   It does mean the clock is shared with the firmware, and gating it is
+   only safe if ACPM never touches the TMU on its own while the AP has it
+   gated. I can't rule that out from here: the bootloader leaves RISE7
+   enabled on probe 0. The downstream driver never gates this clock.
+   Would it be safer to keep it enabled while the device is bound on E850?
+
+Minor:
+
+- NUM_PROBE is set from priv->num_sensors (3 thermal zones). That happens
+  to match what the bootloader programs (3, covering probes 0-3; probe 3
+  keeps updating), but they are different quantities. Downstream reads
+  NUM_PROBE back from CONTROL1 instead.
+
+- About sashiko's temp_error2 point: all four probes on this unit have
+  non-zero 85C trims, so that fallback isn't exercised here.
+
+I'm happy to retest the next version on this phone.
+
+Thanks,
+Adil
+
+

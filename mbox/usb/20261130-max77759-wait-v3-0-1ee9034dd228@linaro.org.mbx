@@ -1,0 +1,1194 @@
+From mboxrd@z Thu Jan  1 00:00:00 1970
+Authentication-Results: smtp.subspace.kernel.org; arc=none smtp.remote-ip=209.85.218.42
+ARC-Seal: i=1; d=subspace.kernel.org; s=arc20261015; a=rsa-sha256; cv=none;
+	t=1796054662;
+	b=Ku/JZHGcZLDPFtMurNceccDCFjMrXYtDYQmivAjNBTUlD4oOISfZMLfgiYrz0Q1UaJIr
+	 UDmZUAP4vOjbt+78fwOKhBC55wDFkHyLl4BCeH6IJxvMCs/Zd7yy+2UtxJSPdC/zs70sB
+	 E3VOLGnIQgftsElEGrHyGMVJMDYVK6pK959bXmC5wsiDr/TNADZj4MjSYcvsznp/aFoPU
+	 4tIpIzjUoDZgz5OSm+bfgTLmMVJBSdb0YQPsGKOVIAcRTiJuYn08mnQwiXAibU1dp8iX4
+	 NX5R9Uxj3nucmR+9aJSYLPHEMYCF8nbEpTBaSU7BH7mIIAnH7dLthJe0TXsb+GJyHpQ==
+ARC-Message-Signature: i=1; d=subspace.kernel.org; s=arc20261015;
+	a=rsa-sha256; c=relaxed/relaxed; t=1796054662;
+	h=DMARC-Filter:Received:DKIM-Signature:X-Google-DKIM-Signature:
+	 X-Forwarded-Encrypted:X-Gm-Message-State:X-Gm-Gg:X-Received:Received:
+	 From:Subject:Date:Message-Id:MIME-Version:Content-Type:
+	 Content-Transfer-Encoding:X-B4-Tracking:X-Change-ID:To:Cc:X-Mailer;
+	bh=Bb2pym3bBKQeRbVNzF+zsD/n5YguUpy2kpoK31bBF34=;
+	b=vchGu1H5Dzo++qXST2umrdXv8SBU0ipEbPMopCkvtxtg0gqgWllU3Hwni2vqwIcNI+Gw
+	 yEyGpHCt7GxV5+KJPm2hKj3NxDFqJp7DBALFCfIzSgAUE8Q1YexL2UcZAv2r8Rji93Nzw
+	 yOL48YxWRZtenuYI8dtafUGvr8ZivhhMJ9qOjwAe2WSt8CAgCPIjlhSA/A5Ud2pVyLXAP
+	 BPp+PCyQMkhW6oUChivyEXozxDuGqAHm2xQ3D+uoehb2WtudZVpGjKdS91Foa9ZA6knTr
+	 9wpMY4adM6y4mP4TIOnbW0XhWggj3GGbTj9Y0V2RHvVvu/26IrU+FmJA61DMlaWHI2g==
+ARC-Authentication-Results: i=1; smtp.subspace.kernel.org; 
+	dmarc=pass header.from=linaro.org;
+	spf=pass smtp.mailfrom=linaro.org;
+	dkim=pass header.d=linaro.org header.i=@linaro.org header.a=rsa-sha256 header.s=google header.b=i07dp71a;
+	arc=none smtp.remote-ip=209.85.218.42
+Received: from mail-ej1-f42.google.com (mail-ej1-f42.google.com [209.85.218.42])
+	(using TLSv1.3 with cipher TLS_AES_128_GCM_SHA256 (128/128 bits)
+	 key-exchange X25519 server-signature ECDSA (prime256v1) server-digest SHA256)
+	(No client certificate requested)
+	by smtp.subspace.kernel.org (Postfix) with ESMTPS id E1F9B606A32F
+	for <linux-rt-devel@lists.linux.dev>; Mon, 30 Nov 2026 16:04:21 +0000 (UTC)
+DMARC-Filter: OpenDMARC Filter v1.4.2 smtp.subspace.kernel.org E1F9B606A32F
+Authentication-Results: smtp.subspace.kernel.org; dmarc=pass (p=none dis=none) header.from=linaro.org
+Authentication-Results: smtp.subspace.kernel.org; spf=pass smtp.mailfrom=linaro.org
+Authentication-Results: smtp.subspace.kernel.org;
+	dkim=pass (2048-bit key) header.d=linaro.org header.i=@linaro.org header.a=rsa-sha256 header.s=google header.b=i07dp71a
+Received: by mail-ej1-f42.google.com with SMTP id a640c23a62f3a-c513a854320so770060966b.0
+        for <linux-rt-devel@lists.linux.dev>; Mon, 30 Nov 2026 08:04:21 -0800 (PST)
+DKIM-Signature: v=1; a=rsa-sha256; c=relaxed/relaxed;
+        d=linaro.org; s=google; t=1796054660; x=1796659460; darn=lists.linux.dev;
+        h=cc:to:content-transfer-encoding:content-type:mime-version
+         :message-id:date:subject:from:from:to:cc:subject:date:message-id
+         :reply-to:content-type;
+        bh=Bb2pym3bBKQeRbVNzF+zsD/n5YguUpy2kpoK31bBF34=;
+        b=i07dp71aGkYjo5O6NCaXOjPoWQs+Jq5QOETB4Rs0IdwtYFB9kEHmWfebc4eK7jcyZ7
+         m1HyE3y4pr1LwL9vgj8dEgwbi5NNU0oFUDsRRU+V2Lp3aVbZvlD87feBW30jtVaqZwqv
+         U9Rv2pl5IFjXggqWA/hYg/sUmPBXg3H0FPbK7QrhrO+it/nqilTVogv4DBiywTxRcNvY
+         CS/bFBetcE9hkpSPa1DK5YXjqew0EgrV+zTRFIgFIiIm0HvXgp3QgP3UjxCrGRMscFaM
+         6pWzZkdnFEGaVR/iZbk4hmCtNbOMBqEhBxOygasqiW124QRm8YeQa8Fwn5txtLiLQBWM
+         ++Dg==
+X-Google-DKIM-Signature: v=1; a=rsa-sha256; c=relaxed/relaxed;
+        d=1e100.net; s=20260707; t=1796054660; x=1796659460;
+        h=cc:to:content-transfer-encoding:content-type:mime-version
+         :message-id:date:subject:from:x-gm-gg:x-gm-message-state:from:to:cc
+         :subject:date:message-id:reply-to:content-type;
+        bh=Bb2pym3bBKQeRbVNzF+zsD/n5YguUpy2kpoK31bBF34=;
+        b=uHAM49X77W58KoKzCcqL8eN898HaHV4hkmPz0c/pLZsmSze/jfhpKV+DP0D75oBJum
+         w1CqIRQe2TTXZqQFbetSEFRbqNzVGj5PlqwLXu2I/iIPq1aKqeby0b4jWLnPD6Qsb5G/
+         iFZaM31BlTcOj8M2IT/mGd06Fhb6qt54ZI/Woo+LHy8JETllnXH8CCfJW7QXkYL/vb11
+         9607mEErAZ4/3uTiOSfKC8xlYv8L/7JlgOeN0qpLzfH0iSviSx84rEgtzUGzZ751ZsWq
+         6BMEDjJPk3ufVBjE5uDhNUjZU5z1tTBAzPDH9J49k5kwKhlMEd6hmdiCxt9+QbxoZxXl
+         FRLA==
+X-Forwarded-Encrypted: i=1; AL+hErEUX99smYyeEYwTRpRq9pDqDNJ9VeyrXZs5BP/o8dQQZKgOZNrFYgNLm85z475A7ls+d3ZreCP86v0i3RoU+A==@lists.linux.dev
+X-Gm-Message-State: APuU4Z81AII55HeYIrpunp6VnguWG4tWgvgJqkzIBcv3WVjwwVHQwi1v
+	XjkfQZPNLVEeKEQ7+r0O3N2TkiqPbK511kJrsBPIcT5yjy/7axbTYssm7DHI5OKUS4yq7LQI3gq
+	aAMnhkQs=
+X-Gm-Gg: AZFdTZfO1S/nR9L8rm/wX2LADMOIxfN3+W7H+jNPDQW3veHbKbsT9fHxvvfkHgP581E
+	h711vQypkiPe0CsHm4sux6wZVt3eToOr+NupTf+C5ogeF31emDmoPemIEBIUDUSobH/2Uk/4ba/
+	EEW7wyhw6PKcQJ0R4VkpvqYxDiJ3CkWNPCYtIqQMSvh7TEYbFtHk/t2yTbU6hYExOuluY/BMaGg
+	w4IEG3NBFBFYn2uXJs5TlJFuD5ESzIFQR3l2gzyKeEOuHKrKxLLE1kZLv4Z7Fin1iYTqNpMZ2Yu
+	//KnIO16xEzDbHyHPo+V/lc3em8r9a+jz6sZ0/LNzLQk7NVQnVkdLcw18OMZSlCTJC6fpUo3JpW
+	4RyePZ31UmfLSNSBS9RWZ+S2Nd8Q7rw4ZPxcUkeN33GYLXkmj//Tc67kw01tXHgn4Hgs7Xzd0Df
+	CUinXxm5ECvWyzRenUazCj8MThG0QW00q4r19NaVh7wjmPr09MS6cASwjDFZehRAxah1hG2AKlC
+	p5/KjG165RyJkABtwbaxsU9jRVCt+npZKn0k3jpKVaoOhzWxelm1LmTSAzgYNZcb0n47VTdELmb
+	7giWEVvUTRLIpGw9OWcCNwlRujUfQGjvwA3432J2gVUr8eY9uf8IfPnNzN8qBdcoqXxBfdFBx9E
+	2GAmedqLFBzkwDsyJog==
+X-Received: by 2002:a17:906:7b48:b0:c26:1648:a062 with SMTP id a640c23a62f3a-c513a9ae0d9mr2075495866b.29.1796054659715;
+        Mon, 30 Nov 2026 08:04:19 -0800 (PST)
+Received: from puffmais2.c.googlers.com (226.124.90.34.bc.googleusercontent.com. [34.90.124.226])
+        by smtp.gmail.com with ESMTPSA id a640c23a62f3a-c513acfe25asm1166455766b.11.2026.11.30.08.04.18
+        (version=TLS1_3 cipher=TLS_AES_256_GCM_SHA384 bits=256/256);
+        Mon, 30 Nov 2026 08:04:18 -0800 (PST)
+From: =?utf-8?q?Andr=C3=A9_Draszik?= <andre.draszik@linaro.org>
+Subject: [PATCH v3 0/4] usb: typec: tcpm/tcpci_maxim: lockdep, wakeup and
+ vbus regulator fixes
+Date: Mon, 30 Nov 2026 16:03:58 +0000
+Message-Id: <20261130-max77759-wait-v3-0-1ee9034dd228@linaro.org>
+X-Mailing-List: linux-rt-devel@lists.linux.dev
+List-Id: <linux-rt-devel.lists.linux.dev>
+List-Post: <mailto:linux-rt-devel@lists.linux.dev>
+List-Help: <mailto:linux-rt-devel+help@lists.linux.dev>
+List-Subscribe: <mailto:linux-rt-devel+subscribe@lists.linux.dev>
+List-Unsubscribe: <mailto:linux-rt-devel+unsubscribe@lists.linux.dev>
+List-Owner: <mailto:linux-rt-devel+owner@lists.linux.dev>
+Precedence: list
+MIME-Version: 1.0
+Content-Type: text/plain; charset="utf-8"
+Content-Transfer-Encoding: 8bit
+X-B4-Tracking: v=1; b=H4sIAG6eDWsC/3XM0Q6CIBiG4VtxHEfjR5DoqPtoHYCi/luJA0c25
+ 72HHlVbh9+3Pe9CogvoIjkXCwkuYUQ/5FEeClL3ZugcxSZvwhmvAHhJH2ZWSklNnwYnCkwr0Yq
+ 6BN6QbMbgWpz33vWWd49x8uG15xNs779SAspo1RopjJJgrbrccTDBH33oyJZK/JPLX84z1xqE1
+ SdZM2a/+Lqub99jvSfqAAAA
+X-Change-ID: 20261123-max77759-wait-10974f4c312d
+To: Heikki Krogerus <heikki.krogerus@linux.intel.com>, 
+ Greg Kroah-Hartman <gregkh@linuxfoundation.org>, 
+ Badhri Jagan Sridharan <badhri@google.com>
+Cc: Sebastian Andrzej Siewior <bigeasy@linutronix.de>, 
+ Clark Williams <clrkwllms@kernel.org>, Steven Rostedt <rostedt@goodmis.org>, 
+ Peter Griffin <peter.griffin@linaro.org>, 
+ Tudor Ambarus <tudor.ambarus@linaro.org>, Juan Yescas <jyescas@google.com>, 
+ Amit Sunil Dhamne <amitsd@google.com>, kernel-team@android.com, 
+ linux-usb@vger.kernel.org, linux-rt-devel@lists.linux.dev, 
+ =?utf-8?q?Andr=C3=A9_Draszik?= <andre.draszik@linaro.org>, 
+ stable@vger.kernel.org
+X-Mailer: b4 0.14.3
+
+Hi,
+
+These four patches fix a lockdep invalid wait context splat, a
+probe/unbind wakeup-event race, and two vbus regulator lifetime and
+logging bugs in the Maxim 77759 TCPCI driver:
+
+- Call pm_wakeup_event() from the threaded IRQ handler instead of the
+  hard IRQ handler (the driver uses IRQF_ONESHOT, so the primary handler
+  runs in hard IRQ context even on PREEMPT_RT).
+- Initialise device wakeup before requesting the IRQ, so a pending alert
+  or an interrupt during unbind cannot miss recording a wakeup event.
+- Fix a vbus regulator use-after-free on driver unbind.
+- Drop an irrelevant error message when VBUS sourcing is not requested.
+
+Tested on Pixel 6 (Oriole) with CONFIG_PROVE_RAW_LOCK_NESTING=y enabled,
+including tcpci_maxim module unload and reload cycles.
+
+Cheers
+Andre'
+
+Signed-off-by: André Draszik <andre.draszik@linaro.org>
+---
+Changes in v3:
+- collect Heikki's Acked-by on patch 3
+- also add Cc: stable@vger.kernel.org to patch 4/4
+- Link to v2: https://lore.kernel.org/r/20261125-max77759-wait-v2-0-9914b985c00b@linaro.org
+
+Changes in v2:
+- add patches for two more issues, a UAF and a spurious irrelevant
+  warning
+- collect Heikki's Acked-by on patches 1 and 2.
+- rebase onto next-20261123.
+- Link to v1: https://lore.kernel.org/r/20261123-max77759-wait-v1-0-6fa54a751bb7@linaro.org
+
+---
+André Draszik (4):
+      usb: typec: tcpm/tcpci_maxim: fix invalid wait context
+      usb: typec: tcpm/tcpci_maxim: init wakeup before irq
+      usb: typec: tcpm/tcpci_maxim: fix vbus regulator UAF on unbind
+      usb: typec: tcpm/tcpci_maxim: only complain about vbus when sourcing
+
+ drivers/usb/typec/tcpm/tcpci_maxim_core.c | 62 +++++++++++++++++--------------
+ 1 file changed, 35 insertions(+), 27 deletions(-)
+---
+base-commit: 3191063649dbf7c0d0b768e1f3655e4c5fc6edb5
+change-id: 20261123-max77759-wait-10974f4c312d
+
+Best regards,
+-- 
+André Draszik <andre.draszik@linaro.org>
+
+
+From mboxrd@z Thu Jan  1 00:00:00 1970
+Authentication-Results: smtp.subspace.kernel.org; arc=none smtp.remote-ip=209.85.218.50
+ARC-Seal: i=1; d=subspace.kernel.org; s=arc20261015; a=rsa-sha256; cv=none;
+	t=1796054662;
+	b=5iPs/nZSYN8aC2CDAjBwGra2SInYqNTfrcP/DvRAsoZPN/8VYUyIfrrjxAHhMVWGK6pP
+	 bbzJh+sFpFML2f0mrVyuWHol/goBRmG3+1vaP+sdk5jYEo2xaYeFnSpi48de0wE1ef9+g
+	 w4FqrJmwXttggk8PdYaBbasYyCf1WgTpkbY9uRAGW5dlr9Cu3ENtvcQhClzSnqEo25n1x
+	 IT+B9JA71h3XIWeC1/GTWsT55+rPfVJ6HGqBG2PDEOJfSzUlmuin3/az1PWyuGM0DiZpj
+	 s4FlANua0NLKWzABcdsfYtw4ROJNriwwfBS0znuzg1E5TehTC+xUnbX38XX+RiCq4VA==
+ARC-Message-Signature: i=1; d=subspace.kernel.org; s=arc20261015;
+	a=rsa-sha256; c=relaxed/relaxed; t=1796054662;
+	h=DMARC-Filter:Received:DKIM-Signature:X-Google-DKIM-Signature:
+	 X-Forwarded-Encrypted:X-Gm-Message-State:X-Gm-Gg:X-Received:Received:
+	 From:Date:Subject:MIME-Version:Content-Type:Content-Transfer-Encoding:
+	 Message-Id:References:In-Reply-To:To:Cc:X-Mailer;
+	bh=x8KYxT5EQw/oj6Nd5fPyPFkGoWiQjPfcY3C7w+QDghY=;
+	b=XtoTNFW7mK/bgZsLdbV7XftPDyf33AHFAmdtwHaYZKkc8VWLb2NpQflfT979OpRjUHg3
+	 r2Zt/gX1rdYmcCQ8ynBe1CZvq85Z+XdoRpQEq+JTni8+jih0pi2DO9DNN45VaJeHCz7F+
+	 UDufUwDl2EL9Sgg6+3+rjoj3TowMmQ8WlpyvpNwf/nGbz9fH8Gf2fxoENHxCauiqLKwpM
+	 TCsl5ri3TDiXy7FXYaB+z2h6p/6miCTkydoCi+iC/80DTSaAT3qLkfpkZ3C2uFjiBZeYz
+	 w1NkNETjHSgAsa226xy4yjcMfynrXhaYN7qZo/TTMbQ2Zq8XEOTmM37NeQNI2pfiwyw==
+ARC-Authentication-Results: i=1; smtp.subspace.kernel.org; 
+	dmarc=pass header.from=linaro.org;
+	spf=pass smtp.mailfrom=linaro.org;
+	dkim=pass header.d=linaro.org header.i=@linaro.org header.a=rsa-sha256 header.s=google header.b=akdjMQGw;
+	arc=none smtp.remote-ip=209.85.218.50
+Received: from mail-ej1-f50.google.com (mail-ej1-f50.google.com [209.85.218.50])
+	(using TLSv1.3 with cipher TLS_AES_128_GCM_SHA256 (128/128 bits)
+	 key-exchange X25519 server-signature ECDSA (prime256v1) server-digest SHA256)
+	(No client certificate requested)
+	by smtp.subspace.kernel.org (Postfix) with ESMTPS id 8D437606A338
+	for <linux-rt-devel@lists.linux.dev>; Mon, 30 Nov 2026 16:04:22 +0000 (UTC)
+DMARC-Filter: OpenDMARC Filter v1.4.2 smtp.subspace.kernel.org 8D437606A338
+Authentication-Results: smtp.subspace.kernel.org; dmarc=pass (p=none dis=none) header.from=linaro.org
+Authentication-Results: smtp.subspace.kernel.org; spf=pass smtp.mailfrom=linaro.org
+Authentication-Results: smtp.subspace.kernel.org;
+	dkim=pass (2048-bit key) header.d=linaro.org header.i=@linaro.org header.a=rsa-sha256 header.s=google header.b=akdjMQGw
+Received: by mail-ej1-f50.google.com with SMTP id a640c23a62f3a-c515369b627so1188305566b.1
+        for <linux-rt-devel@lists.linux.dev>; Mon, 30 Nov 2026 08:04:22 -0800 (PST)
+DKIM-Signature: v=1; a=rsa-sha256; c=relaxed/relaxed;
+        d=linaro.org; s=google; t=1796054661; x=1796659461; darn=lists.linux.dev;
+        h=cc:to:in-reply-to:references:message-id:content-transfer-encoding
+         :content-type:mime-version:subject:date:from:from:to:cc:subject:date
+         :message-id:reply-to:content-type;
+        bh=x8KYxT5EQw/oj6Nd5fPyPFkGoWiQjPfcY3C7w+QDghY=;
+        b=akdjMQGwsoT/xM12s7D7e6d+6BOtJU1dWmK8Lgp6giEjX6rNiTn7TKA1nV5T9v4Ry6
+         LdIJWDB6aojiHtRPSt2rkwM+2j/bkYgYoz5x2jdieDWhMl+8+FdsT6a0ZQfJR41AszuS
+         MJHaoBethz5xA4O1EhTOtPO0QiM3FlG3KkFpzdc/LhrWQnwKK/EDOtk3uNr/iUVjb8lZ
+         WJq6EmPItXUxhcAIjTkhn6SjLWAGFKohPZOHylXYBLhWKNOOINL4LVyOMSSVZ3jm8lDL
+         9IK2Dg5lmUASrNUJdiUe9t4t3bmKV8dNTFBtpFMTNzUsg+PtMo8REpcOvfuG8QgjBKSh
+         u+yQ==
+X-Google-DKIM-Signature: v=1; a=rsa-sha256; c=relaxed/relaxed;
+        d=1e100.net; s=20260707; t=1796054661; x=1796659461;
+        h=cc:to:in-reply-to:references:message-id:content-transfer-encoding
+         :content-type:mime-version:subject:date:from:x-gm-gg
+         :x-gm-message-state:from:to:cc:subject:date:message-id:reply-to
+         :content-type;
+        bh=x8KYxT5EQw/oj6Nd5fPyPFkGoWiQjPfcY3C7w+QDghY=;
+        b=NzWlYuPq8trOoQzX4/6gdktrhaBFnUwVM4qYRu4amqQ2mAo2i2KzFY1cLH5T9r8Uve
+         WDGpIpsWxJK9V13ywKu+fRO1uJOW/er5oA5QDezOZFubLEb8h1L0TVm9gL7m+iSzSJij
+         2k9Ko14Lu8IZoASCEkIzjhFWnVg4r/Ok9VsLLqJWHGm1Kz+A2CwkkTWkF+6DLrq+tro+
+         uyZ2k0EJs2JBhukyWElFxGPID7S0T2CmJzfSonu/vXZdCkdTdG90rNrLuBvesSaAUTeL
+         JwiOR/TwW8vpAl5JN+zHaUpfoyEXrAZrb+WCfgmqoyLzSUPZJRD/bcKEhepKYmdZXwbL
+         zqJg==
+X-Forwarded-Encrypted: i=1; AL+hErG5hHfPk29jEFMHm9PVPjvaI1uZvgCuip/IrfqEhq5uLXnfwfIgQcuzobOq80L/IubsNs6z20+wWnUfOu0OOg==@lists.linux.dev
+X-Gm-Message-State: APuU4Z9nRdRoKz14D/jkubXCvPaRBPaW8Xhf/lKN+medp/ETXqcQY3v5
+	4RPpNig6SvHN1hZ63DWzccxpIFDMAwkUHCnZXYqeWsKVmMi/z3xyAgzT3FEhRIOYYNc/1EzUUTW
+	8IYqztOw=
+X-Gm-Gg: AZFdTZeW+003xkbpGrhCX97EK0T9FaAQLX7Jya/fRYxwmlCURPItHImrMtfIZPSwjzF
+	lccYYVLzm8KPofgui+EtUMyMpX/7sm36XHse4oqTJOQEj0DkabClPzGC0z0n7bsSjSMei9BboGE
+	P89sWv184ltFb8nnX7IdO49oly4k5N/5XlugUc0v26Q3Kem6qaSVkC7IWsQE9fAoUawfREuXxxU
+	f3C2Brq916dL+l1lqOC6K126tFjElQoh/FmGtJeDk/9actnYDwrfV3PaBVHQfzl1Eyg53zxvxCR
+	VoM4FraxP+CnNn8jWQ//HSWYKdHq9RVLgil1wC3AYKjQ+dY604nTXHKverJB60VklfONSkKLoNk
+	ZT7Vw/7JUi8J2nMtKam6lyM+5kkaY3a8jWQb7gihTaUBc1vA6kJONoIF3zjPClVtEUQWctM/HB1
+	/LkPxMiUPJYaAwp8WgD4yaD0pB4qPa/ZSv2xk7MkusS75GTos0POOO6LcxkBZKXgHVckCziq9dN
+	fcfssM9ZAJ7cSmwH/2XCuC7jXByCqfxrd8fK++i5yvHowO25v/qktMQM5BaswHoL3Bv3Ci1JTms
+	5rJ8WBRlG5KggLxij0EoUtGVAnNNI3BAfsCJkzvNXhoRSm+P2CIEY6cJET5ghNuSX2QCN7Q4MwV
+	612JkVNK6fixfZgO00Q==
+X-Received: by 2002:a17:907:a4cb:b0:c4c:ddd1:cffa with SMTP id a640c23a62f3a-c513ab48b7emr2575722966b.29.1796054660432;
+        Mon, 30 Nov 2026 08:04:20 -0800 (PST)
+Received: from puffmais2.c.googlers.com (226.124.90.34.bc.googleusercontent.com. [34.90.124.226])
+        by smtp.gmail.com with ESMTPSA id a640c23a62f3a-c513acfe25asm1166455766b.11.2026.11.30.08.04.19
+        (version=TLS1_3 cipher=TLS_AES_256_GCM_SHA384 bits=256/256);
+        Mon, 30 Nov 2026 08:04:20 -0800 (PST)
+From: =?utf-8?q?Andr=C3=A9_Draszik?= <andre.draszik@linaro.org>
+Date: Mon, 30 Nov 2026 16:03:59 +0000
+Subject: [PATCH v3 1/4] usb: typec: tcpm/tcpci_maxim: fix invalid wait
+ context
+X-Mailing-List: linux-rt-devel@lists.linux.dev
+List-Id: <linux-rt-devel.lists.linux.dev>
+List-Post: <mailto:linux-rt-devel@lists.linux.dev>
+List-Help: <mailto:linux-rt-devel+help@lists.linux.dev>
+List-Subscribe: <mailto:linux-rt-devel+subscribe@lists.linux.dev>
+List-Unsubscribe: <mailto:linux-rt-devel+unsubscribe@lists.linux.dev>
+List-Owner: <mailto:linux-rt-devel+owner@lists.linux.dev>
+Precedence: list
+MIME-Version: 1.0
+Content-Type: text/plain; charset="utf-8"
+Content-Transfer-Encoding: 8bit
+Message-Id: <20261130-max77759-wait-v3-1-1ee9034dd228@linaro.org>
+References: <20261130-max77759-wait-v3-0-1ee9034dd228@linaro.org>
+In-Reply-To: <20261130-max77759-wait-v3-0-1ee9034dd228@linaro.org>
+To: Heikki Krogerus <heikki.krogerus@linux.intel.com>, 
+ Greg Kroah-Hartman <gregkh@linuxfoundation.org>, 
+ Badhri Jagan Sridharan <badhri@google.com>
+Cc: Sebastian Andrzej Siewior <bigeasy@linutronix.de>, 
+ Clark Williams <clrkwllms@kernel.org>, Steven Rostedt <rostedt@goodmis.org>, 
+ Peter Griffin <peter.griffin@linaro.org>, 
+ Tudor Ambarus <tudor.ambarus@linaro.org>, Juan Yescas <jyescas@google.com>, 
+ Amit Sunil Dhamne <amitsd@google.com>, kernel-team@android.com, 
+ linux-usb@vger.kernel.org, linux-rt-devel@lists.linux.dev, 
+ =?utf-8?q?Andr=C3=A9_Draszik?= <andre.draszik@linaro.org>, 
+ stable@vger.kernel.org
+X-Mailer: b4 0.14.3
+
+Lockdep reports the following with CONFIG_PROVE_RAW_LOCK_NESTING=y:
+
+    [ BUG: Invalid wait context ]
+    swapper/0/0 is trying to lock:
+    (&dev->power.lock){-...}-{3:3}, at: pm_wakeup_dev_event+0x38/0x80
+    other info that might help us debug this:
+    context-{2:2}
+    locks held by swapper/0/0: 0, on CPU#0
+    Call trace:
+     _raw_spin_lock_irqsave+0x60/0x98
+     pm_wakeup_dev_event+0x38/0x80
+     max_tcpci_isr+0x2c/0x58 [tcpci_maxim]
+     __handle_irq_event_percpu+0xc4/0x4d8
+     handle_irq_event+0x4c/0x100
+     handle_level_irq+0xe8/0x188
+
+max_tcpci_isr() calls pm_wakeup_event(), which acquires two spinlocks
+(spinlock_t): dev->power.lock and the lock of the device's wakeup
+source. On PREEMPT_RT, spinlock_t turns into a sleeping lock. Since the
+interrupt is requested with IRQF_ONESHOT, max_tcpci_isr() is never
+force-threaded and runs in hard irq context even on PREEMPT_RT. Taking
+a sleeping lock in hard irq context is invalid, triggering the lockdep
+report above.
+
+Move pm_wakeup_event() to the interrupt thread max_tcpci_irq() instead.
+Drop max_tcpci_isr() altogether, since its chip->port check is already
+duplicated in max_tcpci_irq(), and request the interrupt without a
+primary handler.
+
+Note: Moving pm_wakeup_event() to the interrupt thread doesn't allow
+the system to suspend before the event is reported:
+suspend_device_irqs() uses synchronize_irq() to wait for the interrupt
+thread to finish, and pm_wakeup_pending() is checked after
+suspend_device_irqs() returns. Once suspend_device_irqs() has armed the
+wake interrupt, the interrupt core reports the wakeup itself and
+doesn't call the driver's handlers.
+
+Fixes: 6f413b559f86 ("usb: typec: tcpci_maxim: Chip level TCPC driver")
+Cc: stable@vger.kernel.org
+Acked-by: Heikki Krogerus <heikki.krogerus@linux.intel.com>
+Signed-off-by: André Draszik <andre.draszik@linaro.org>
+---
+ drivers/usb/typec/tcpm/tcpci_maxim_core.c | 16 +++-------------
+ 1 file changed, 3 insertions(+), 13 deletions(-)
+
+diff --git a/drivers/usb/typec/tcpm/tcpci_maxim_core.c b/drivers/usb/typec/tcpm/tcpci_maxim_core.c
+index a19f52515429..6e202171f57a 100644
+--- a/drivers/usb/typec/tcpm/tcpci_maxim_core.c
++++ b/drivers/usb/typec/tcpm/tcpci_maxim_core.c
+@@ -411,6 +411,8 @@ static irqreturn_t max_tcpci_irq(int irq, void *dev_id)
+ 	irqreturn_t irq_return = IRQ_HANDLED;
+ 	int ret;
+ 
++	pm_wakeup_event(chip->dev, PD_ACTIVITY_TIMEOUT_MS);
++
+ 	if (!chip->port)
+ 		return IRQ_HANDLED;
+ 
+@@ -430,18 +432,6 @@ static irqreturn_t max_tcpci_irq(int irq, void *dev_id)
+ 	return irq_return;
+ }
+ 
+-static irqreturn_t max_tcpci_isr(int irq, void *dev_id)
+-{
+-	struct max_tcpci_chip *chip = dev_id;
+-
+-	pm_wakeup_event(chip->dev, PD_ACTIVITY_TIMEOUT_MS);
+-
+-	if (!chip->port)
+-		return IRQ_HANDLED;
+-
+-	return IRQ_WAKE_THREAD;
+-}
+-
+ static int max_tcpci_start_toggling(struct tcpci *tcpci, struct tcpci_data *tdata,
+ 				    enum typec_cc_status cc)
+ {
+@@ -538,7 +528,7 @@ static int max_tcpci_probe(struct i2c_client *client)
+ 
+ 	chip->port = tcpci_get_tcpm_port(chip->tcpci);
+ 
+-	ret = devm_request_threaded_irq(&client->dev, client->irq, max_tcpci_isr, max_tcpci_irq,
++	ret = devm_request_threaded_irq(&client->dev, client->irq, NULL, max_tcpci_irq,
+ 					(IRQF_TRIGGER_LOW | IRQF_ONESHOT), dev_name(chip->dev),
+ 					chip);
+ 	if (ret < 0)
+
+-- 
+2.56.1.839.g22a8290db9-goog
+
+
+From mboxrd@z Thu Jan  1 00:00:00 1970
+Authentication-Results: smtp.subspace.kernel.org; arc=none smtp.remote-ip=209.85.218.42
+ARC-Seal: i=1; d=subspace.kernel.org; s=arc20261015; a=rsa-sha256; cv=none;
+	t=1796054663;
+	b=uuDHTZLNb+ik6YjyoNUMEpxPG3j4jMeyz29CpucT42N2Ua/L3u6AY9NEafXRwSt+8UMd
+	 Ydbi8RZr9cTsXr9M+dau7CklcMYn8fs49u1dVA3zc0S3T2HzNAcq+Cn34YRDmijxglAy+
+	 ULkueMgadW6e7kw3JtY98jYdk+elnIdsZ4sFR+zRYxbUcaw6A9jaHnuBfqfby6b3aFg5X
+	 R7uKd7gCIbDrVijEoD8RuDNqoxYwgIncvdi3uP7HpPiZ/gFlqOqcZWD2rWn7SxxkQ/DHK
+	 87V1BCpS+Uj/SSrMCymFIZPnfPfWCnaVx0s5RCrCjUmyp1XXmes5fW99UiWZx53vjnA==
+ARC-Message-Signature: i=1; d=subspace.kernel.org; s=arc20261015;
+	a=rsa-sha256; c=relaxed/relaxed; t=1796054663;
+	h=DMARC-Filter:Received:DKIM-Signature:X-Google-DKIM-Signature:
+	 X-Forwarded-Encrypted:X-Gm-Message-State:X-Gm-Gg:X-Received:Received:
+	 From:Date:Subject:MIME-Version:Content-Type:Content-Transfer-Encoding:
+	 Message-Id:References:In-Reply-To:To:Cc:X-Mailer;
+	bh=zZK+eZQf6vQzlY2bt9hSqz03A8meZde7Y38fn7RQi8M=;
+	b=oRFimXT1tkiwqJQmJVfl7hMyI2PKEf71haU+7imcU3zT9/LTz0GTLlgtTW1vBfg3qrdM
+	 w4SN5PAoOxeMq4UnbUTw7BpehNG98sJOQLnuokNbDqT8+gRSKLFFdvF1pIbEpA+/cMUm2
+	 HQowNY3eqK46kLLvbZqs+w4RyXDk7Fu6R5D/ixN3UVCdA5rGhLKyTG0Qp6s3Mw8LsK933
+	 84eFsjzmz5f+TSxZHsM/sfsEpukU2x4lk8r2epbk6UFpiN+uYzQfsWR8Ma8mhbscc8ylZ
+	 F1Wf+QS50hd3TRR4EfjpoGbX/c6GCyNaf+p3KiAybqoJMMb6/bk2swdbPrrv9TW47fg==
+ARC-Authentication-Results: i=1; smtp.subspace.kernel.org; 
+	dmarc=pass header.from=linaro.org;
+	spf=pass smtp.mailfrom=linaro.org;
+	dkim=pass header.d=linaro.org header.i=@linaro.org header.a=rsa-sha256 header.s=google header.b=PjsM2WZZ;
+	arc=none smtp.remote-ip=209.85.218.42
+Received: from mail-ej1-f42.google.com (mail-ej1-f42.google.com [209.85.218.42])
+	(using TLSv1.3 with cipher TLS_AES_128_GCM_SHA256 (128/128 bits)
+	 key-exchange X25519 server-signature ECDSA (prime256v1) server-digest SHA256)
+	(No client certificate requested)
+	by smtp.subspace.kernel.org (Postfix) with ESMTPS id 1349B606A33F
+	for <linux-rt-devel@lists.linux.dev>; Mon, 30 Nov 2026 16:04:22 +0000 (UTC)
+DMARC-Filter: OpenDMARC Filter v1.4.2 smtp.subspace.kernel.org 1349B606A33F
+Authentication-Results: smtp.subspace.kernel.org; dmarc=pass (p=none dis=none) header.from=linaro.org
+Authentication-Results: smtp.subspace.kernel.org; spf=pass smtp.mailfrom=linaro.org
+Authentication-Results: smtp.subspace.kernel.org;
+	dkim=pass (2048-bit key) header.d=linaro.org header.i=@linaro.org header.a=rsa-sha256 header.s=google header.b=PjsM2WZZ
+Received: by mail-ej1-f42.google.com with SMTP id a640c23a62f3a-c51a14bd405so724989466b.2
+        for <linux-rt-devel@lists.linux.dev>; Mon, 30 Nov 2026 08:04:22 -0800 (PST)
+DKIM-Signature: v=1; a=rsa-sha256; c=relaxed/relaxed;
+        d=linaro.org; s=google; t=1796054661; x=1796659461; darn=lists.linux.dev;
+        h=cc:to:in-reply-to:references:message-id:content-transfer-encoding
+         :content-type:mime-version:subject:date:from:from:to:cc:subject:date
+         :message-id:reply-to:content-type;
+        bh=zZK+eZQf6vQzlY2bt9hSqz03A8meZde7Y38fn7RQi8M=;
+        b=PjsM2WZZflX4Y41MXi2ZLDXGGVSFXI2MKfzwOwuOHG2ioQ9R/XejurUcShivuq2AB/
+         CHnTGjos769Bk/D5NwkP/0+JCjBdbHx9dpD+LGQc8iz2KkNMduj62Bp2EplrwnCDR+tU
+         ZhvJmx4voCeh2ELmO8khUzFOuLGypRG6dIAbBgwDlGIW45jXomgi7ou66qAuhUyrX+Ka
+         ml4/j1RUqbkxm57JpdxG8kv3F3+JobwoI9Hp32u0Dki9l4MdDhJn30lnpZ7NwYWD0WYj
+         zFpeu1BZfqtYjSJiOA/4nmI1fN5xh+17SJUFcrhP+9q5NTK/aMTtJ+3iakBDEnQln6Tr
+         TAxw==
+X-Google-DKIM-Signature: v=1; a=rsa-sha256; c=relaxed/relaxed;
+        d=1e100.net; s=20260707; t=1796054661; x=1796659461;
+        h=cc:to:in-reply-to:references:message-id:content-transfer-encoding
+         :content-type:mime-version:subject:date:from:x-gm-gg
+         :x-gm-message-state:from:to:cc:subject:date:message-id:reply-to
+         :content-type;
+        bh=zZK+eZQf6vQzlY2bt9hSqz03A8meZde7Y38fn7RQi8M=;
+        b=JrEvA3DtjS7s114BMGyKsR9PI/kk/7j5/+CZfHgxyPnIuj0h3wZ/mE8axZ4Sg7UFgz
+         gtchcW1RhxTySFCwVSXUdzZ1LNNjePLrepyWqpuj8+2fjbdR8bUs92XBR0rLNK9TA/yB
+         icNWG4c6hHMLIDV2WloO+qSt8Xa06A3BF/lAadgG+xpwDyAU2xI6xrMvBfv7FHkDFKbR
+         ed2dxy7UUeDOhel8aVS9uarmS+cH+Wb+r0FLRz0+POhqYVN5A9ngMMhoeyp2BMB4lE+Z
+         rec6318X4QyPcljxQRWk84M09uKziMR2lndOYrg+bpFf+c5lS8q+7PXaXzA2kToGUIyB
+         7pLA==
+X-Forwarded-Encrypted: i=1; AL+hErHZArKyj0cJ4+iimV/WLEReap+XMqHtmN3Ll9jaAUbL3eFXGcFu4blEnCFuExLSeuiQW4kqnHiRooTXM2Y8+w==@lists.linux.dev
+X-Gm-Message-State: APuU4Z9RIp70KuXxHN5U5QjCb17bX3hBz7h/TG4WM+/vqkDOu4fz3QjF
+	Xo0S80on9chfl1zcI38iZBL6JTvHt2Z8F/awT4fwR/+ap2WKIr1Nig3S3k8ewZwKz6zhBVK/Gth
+	/XjmF7XY=
+X-Gm-Gg: AZFdTZca5JfCTyMm/DopocKo8M66uKTcbCUfCX7C0V3lnLAwBiYFiJH1mu1cik9YVUX
+	pQ4euiYMtBgr2nzslce7DiWL+8uFqhrF4K2rnIW1bjPbbqgT+Of76zFBIdjcx/RrA54hXNNwMUs
+	NF+YrRSKnfpDK/EFXW8LE2JuPB0SvxiFNKA/BDKlSbfU12Pk16xxySGo8Zqyvah1KbaXLWI9V1R
+	1el0Qf3R8+59Sn1BF7gKcwp4EuugsOeThycQca/mosV3O4M4fs8NG4Jt7voRGH3cEOXjANxLv2n
+	fuLPAzUSkkCSwq3aa8XzDvMt0kaxhsyh1ixJy/PW5pCJ/Z40Ej+3jsUaJkAXxPy3QUrM4cUswQp
+	rPCsjvX7ll3tmx3ZzlrjroUKlm67EajhV5OmBT9F64e4ihYs8TQ4A1AU4+Ze+pMs9zgOZSc7t8l
+	5r+TAvbosMqP2oq5f45M3z2g6XlE8Edn941IvC3OnUF2wseFnoC3eBSMo08wRPpI1zKUEmlp0xx
+	NVwWU+Cipc/L9SJ1ZzNkK56sVu9mI5KD9/8oh0CcinW4CFQRFR/S0GlypWsQHl7kt9ORvcEzFO9
+	abfzPU8wi5JVjRAl0k7Zm9ztRBlvEU//83AFGr1iKwtK3flBIyoaYAFyqeB9nBqzZ5iOa4SmEwL
+	v9dZbVpDAeNCOkz6OOQ==
+X-Received: by 2002:a17:907:d01:b0:c51:8f06:99c0 with SMTP id a640c23a62f3a-c518f06aa3dmr1704720666b.25.1796054661131;
+        Mon, 30 Nov 2026 08:04:21 -0800 (PST)
+Received: from puffmais2.c.googlers.com (226.124.90.34.bc.googleusercontent.com. [34.90.124.226])
+        by smtp.gmail.com with ESMTPSA id a640c23a62f3a-c513acfe25asm1166455766b.11.2026.11.30.08.04.20
+        (version=TLS1_3 cipher=TLS_AES_256_GCM_SHA384 bits=256/256);
+        Mon, 30 Nov 2026 08:04:20 -0800 (PST)
+From: =?utf-8?q?Andr=C3=A9_Draszik?= <andre.draszik@linaro.org>
+Date: Mon, 30 Nov 2026 16:04:00 +0000
+Subject: [PATCH v3 2/4] usb: typec: tcpm/tcpci_maxim: init wakeup before
+ irq
+X-Mailing-List: linux-rt-devel@lists.linux.dev
+List-Id: <linux-rt-devel.lists.linux.dev>
+List-Post: <mailto:linux-rt-devel@lists.linux.dev>
+List-Help: <mailto:linux-rt-devel+help@lists.linux.dev>
+List-Subscribe: <mailto:linux-rt-devel+subscribe@lists.linux.dev>
+List-Unsubscribe: <mailto:linux-rt-devel+unsubscribe@lists.linux.dev>
+List-Owner: <mailto:linux-rt-devel+owner@lists.linux.dev>
+Precedence: list
+MIME-Version: 1.0
+Content-Type: text/plain; charset="utf-8"
+Content-Transfer-Encoding: 8bit
+Message-Id: <20261130-max77759-wait-v3-2-1ee9034dd228@linaro.org>
+References: <20261130-max77759-wait-v3-0-1ee9034dd228@linaro.org>
+In-Reply-To: <20261130-max77759-wait-v3-0-1ee9034dd228@linaro.org>
+To: Heikki Krogerus <heikki.krogerus@linux.intel.com>, 
+ Greg Kroah-Hartman <gregkh@linuxfoundation.org>, 
+ Badhri Jagan Sridharan <badhri@google.com>
+Cc: Sebastian Andrzej Siewior <bigeasy@linutronix.de>, 
+ Clark Williams <clrkwllms@kernel.org>, Steven Rostedt <rostedt@goodmis.org>, 
+ Peter Griffin <peter.griffin@linaro.org>, 
+ Tudor Ambarus <tudor.ambarus@linaro.org>, Juan Yescas <jyescas@google.com>, 
+ Amit Sunil Dhamne <amitsd@google.com>, kernel-team@android.com, 
+ linux-usb@vger.kernel.org, linux-rt-devel@lists.linux.dev, 
+ =?utf-8?q?Andr=C3=A9_Draszik?= <andre.draszik@linaro.org>, 
+ stable@vger.kernel.org
+X-Mailer: b4 0.14.3
+
+max_tcpci_probe() requests the TCPC interrupt before it initialises
+the wakeup source of the device. Since the interrupt is level
+triggered, an already asserted alert can trigger the interrupt handler
+before devm_device_init_wakeup() is called. Its pm_wakeup_event() does
+nothing while the device has no wakeup source, so the wakeup event of
+such an early interrupt is not recorded, meaning the system is then not
+prevented from suspending for PD_ACTIVITY_TIMEOUT_MS while handling
+that alert.
+
+When the driver unbinds, devres works in reverse order and in this case
+removes the wakeup source before it frees the interrupt, which leaves a
+similar window.
+
+Call devm_device_init_wakeup() before devm_request_threaded_irq(), so
+that the wakeup source exists for as long as the interrupt handler can
+run.
+
+Fixes: 6f413b559f86 ("usb: typec: tcpci_maxim: Chip level TCPC driver")
+Cc: stable@vger.kernel.org
+Acked-by: Heikki Krogerus <heikki.krogerus@linux.intel.com>
+Signed-off-by: André Draszik <andre.draszik@linaro.org>
+---
+ drivers/usb/typec/tcpm/tcpci_maxim_core.c | 8 ++++----
+ 1 file changed, 4 insertions(+), 4 deletions(-)
+
+diff --git a/drivers/usb/typec/tcpm/tcpci_maxim_core.c b/drivers/usb/typec/tcpm/tcpci_maxim_core.c
+index 6e202171f57a..2bb306b6b1f9 100644
+--- a/drivers/usb/typec/tcpm/tcpci_maxim_core.c
++++ b/drivers/usb/typec/tcpm/tcpci_maxim_core.c
+@@ -528,16 +528,16 @@ static int max_tcpci_probe(struct i2c_client *client)
+ 
+ 	chip->port = tcpci_get_tcpm_port(chip->tcpci);
+ 
++	ret = devm_device_init_wakeup(chip->dev);
++	if (ret)
++		return dev_err_probe(chip->dev, ret, "Failed to init wakeup\n");
++
+ 	ret = devm_request_threaded_irq(&client->dev, client->irq, NULL, max_tcpci_irq,
+ 					(IRQF_TRIGGER_LOW | IRQF_ONESHOT), dev_name(chip->dev),
+ 					chip);
+ 	if (ret < 0)
+ 		return ret;
+ 
+-	ret = devm_device_init_wakeup(chip->dev);
+-	if (ret)
+-		return dev_err_probe(chip->dev, ret, "Failed to init wakeup\n");
+-
+ 	return 0;
+ }
+ 
+
+-- 
+2.56.1.839.g22a8290db9-goog
+
+
+From mboxrd@z Thu Jan  1 00:00:00 1970
+Authentication-Results: smtp.subspace.kernel.org; arc=none smtp.remote-ip=209.85.218.45
+ARC-Seal: i=1; d=subspace.kernel.org; s=arc20261015; a=rsa-sha256; cv=none;
+	t=1796054664;
+	b=2SCfmxRDGkMP8CXOSCKqiRYdBUht7c2Ik739t9S9qcIJlbpjbvvAdfPYvwBSeBZRRRX0
+	 lHBx4wlbGpIXRcduqEFZLKJQoj5DUa8FqTbYhZKQywS7j62nZyySbORbqcCbbsfwMTq1f
+	 Rd+xLwLVdFX/f6/oxRgHxzKjp+PiTWqM5uhu95wAF3uMRWBt6d+NyjO78/3/AxXOO6SfJ
+	 W73pWs7HJgkzUd0e9BZIBOsjKyChS4zpZ2pM+hX0aa1rq50TmzEuB5imFZrnOkKi4PejU
+	 BRapmd4jGTm5+nT1bIPjn7s/nSMUJA+snwOSLAICz8kTFjE84TrV3y33iqJb9lw2x9Q==
+ARC-Message-Signature: i=1; d=subspace.kernel.org; s=arc20261015;
+	a=rsa-sha256; c=relaxed/relaxed; t=1796054664;
+	h=DMARC-Filter:Received:DKIM-Signature:X-Google-DKIM-Signature:
+	 X-Forwarded-Encrypted:X-Gm-Message-State:X-Gm-Gg:X-Received:Received:
+	 From:Date:Subject:MIME-Version:Content-Type:Content-Transfer-Encoding:
+	 Message-Id:References:In-Reply-To:To:Cc:X-Mailer;
+	bh=Em498X8Ln+/gg1fmhlUC02tvbsmO+oCEpmZbie3QPac=;
+	b=1dfG6GrjUoXCOw2rInICKGmtTauhksv6rj6QcdAY79BhYt8z7Ery4SyXPaX6RwHK9s7s
+	 TqzAo/tg2qZajoWLaWD5R8GosDKcPaP96wjtQ6zT1nhlysTiiJKs6Bf0Dkgu9G1PKUZo1
+	 HFdmC+LntZdMBNu/WxGUnHvTFZ5xSwaCkuZS5tHReXIK1XQE1bBXY8UHwngWumDLR77p5
+	 rIWnlZiyoVUJXPzJrZiiJ5wZOmWAMOH1nSdkTmP0jDz/e4oHjF31+StHg28AmjspyYHun
+	 iz34uojSsd9f2b2pBdD7cUtg+gj207SKr2DcmlbpzPFC8Qhr8oAa2BGtOn0XkHPZZZw==
+ARC-Authentication-Results: i=1; smtp.subspace.kernel.org; 
+	dmarc=pass header.from=linaro.org;
+	spf=pass smtp.mailfrom=linaro.org;
+	dkim=pass header.d=linaro.org header.i=@linaro.org header.a=rsa-sha256 header.s=google header.b=AEWcqbk+;
+	arc=none smtp.remote-ip=209.85.218.45
+Received: from mail-ej1-f45.google.com (mail-ej1-f45.google.com [209.85.218.45])
+	(using TLSv1.3 with cipher TLS_AES_128_GCM_SHA256 (128/128 bits)
+	 key-exchange X25519 server-signature ECDSA (prime256v1) server-digest SHA256)
+	(No client certificate requested)
+	by smtp.subspace.kernel.org (Postfix) with ESMTPS id 412E4606A33B
+	for <linux-rt-devel@lists.linux.dev>; Mon, 30 Nov 2026 16:04:24 +0000 (UTC)
+DMARC-Filter: OpenDMARC Filter v1.4.2 smtp.subspace.kernel.org 412E4606A33B
+Authentication-Results: smtp.subspace.kernel.org; dmarc=pass (p=none dis=none) header.from=linaro.org
+Authentication-Results: smtp.subspace.kernel.org; spf=pass smtp.mailfrom=linaro.org
+Authentication-Results: smtp.subspace.kernel.org;
+	dkim=pass (2048-bit key) header.d=linaro.org header.i=@linaro.org header.a=rsa-sha256 header.s=google header.b=AEWcqbk+
+Received: by mail-ej1-f45.google.com with SMTP id a640c23a62f3a-c5118deebcfso1601351066b.1
+        for <linux-rt-devel@lists.linux.dev>; Mon, 30 Nov 2026 08:04:24 -0800 (PST)
+DKIM-Signature: v=1; a=rsa-sha256; c=relaxed/relaxed;
+        d=linaro.org; s=google; t=1796054663; x=1796659463; darn=lists.linux.dev;
+        h=cc:to:in-reply-to:references:message-id:content-transfer-encoding
+         :content-type:mime-version:subject:date:from:from:to:cc:subject:date
+         :message-id:reply-to:content-type;
+        bh=Em498X8Ln+/gg1fmhlUC02tvbsmO+oCEpmZbie3QPac=;
+        b=AEWcqbk+FqOwF0u4RbvGjly+RaK1yUz0pg9xkiZuvwjgwWkO50SapJGsiJbCmJ7GpO
+         P/N5JUMHZZX1x3mtfLGsYT1NeV+4M3XUgh19WNc/aOAbSdjNvUB2lDyYKwIkmm+GVCH1
+         rKwhcpqMeV2pB76SonD1nQC9KXBjd0lDpl1A3INt6BE12CsYVsiSi8liFRdm+Hdq/Mqh
+         3JxWh4AAspadM4HxR7Cd0P+HRIM+SNc0P6K5muFd7Ey601VNZf7v0mOyC/jUkdHzAh8S
+         fjT0pDOPi5U8yi4iJKzMuvuS8ZHYBAGHEZPoMfvXbuDk13RMMDgTY2BiXT/6RXlZc3PO
+         tdfQ==
+X-Google-DKIM-Signature: v=1; a=rsa-sha256; c=relaxed/relaxed;
+        d=1e100.net; s=20260707; t=1796054663; x=1796659463;
+        h=cc:to:in-reply-to:references:message-id:content-transfer-encoding
+         :content-type:mime-version:subject:date:from:x-gm-gg
+         :x-gm-message-state:from:to:cc:subject:date:message-id:reply-to
+         :content-type;
+        bh=Em498X8Ln+/gg1fmhlUC02tvbsmO+oCEpmZbie3QPac=;
+        b=oEL5tcJTAT03H25aGX70sfCKL1IfXJWfZ5Eo+dpvDzsHiqh0zqYqBuk8DtRijZnHoK
+         xeGBC3LBfLp+aB8KS51VZmg42BTuOiBDlHGypLyJF+m7PbXJW4iFZvBu6RukqE7OolnX
+         5ZEvU/lCKRx+mQbaO8wBQDHezWoqRDPN3bgggeZvZ4FKMF7n6x+D/v2VdCgJQH5cgPTZ
+         sp2rnnDJKT2ZfpPSdeIt+EsoDFjE7S185Gb+2NboJRk265qw7ja6be2PtMTjCATfSFt9
+         LZK5mZoARQ0yVVyATItI3AlL3QlI1t3nTEZzK8q93F6IJcARcWuX1PenujE7AAwjN/q7
+         wUFw==
+X-Forwarded-Encrypted: i=1; AL+hErHWihvzvuCas2HKUL4/xaYZReG8/VuwlM8fe913M0YTGXF9waIQS6potR/vCCD3LUAcP8JCNS1d7fImHk5pdw==@lists.linux.dev
+X-Gm-Message-State: APuU4Z/KKJUMeoHsLZ0JArImDBoZw+AaR60cWNuHc4mDbFThjku9rCmU
+	gIUKviJbZJSQPwlFgX0IXbbnp63VPvexXmXp0Swcy/vcAv5PWgnm5AG37rbDBxhhCuNEGOrue8i
+	K6I1I2eA=
+X-Gm-Gg: AZFdTZd/OtcOaivvcovqTU5bD9+zpHA/Aeud8qx6ciKGlUda4Pc/q4K50b8a+IxGF/4
+	Ppdz7QKOHRO/4AI4DGFi0hmqYWW1ExZtDqXdGaR1iJTJh0DqJIcWLb3issOIIeNTDOUmXQCPDh/
+	PEQGRr2W7jj6PhsvS5Q+iMYuBHsrPEK0KQQZb18E6MR+mkgtecuCrI66Qefxpovl5KU0Bzfc8HC
+	bl5hwVgUqHLXZNwLIVaQDk5eYwGx7KezptyZMtzdjfoiIM11+kFUqX6OR4X56dAaTPAtf9R60bS
+	+xjxOwNtfRKmNuWIriSc4A7uPPRxY69LD7IcRIA9pbc5qNPX2CYu3SAnYsMo07oC5gCrU++eqRt
+	UIQMybIVQoxaGoaj2/7Z9KRdHVOnT4BEBFcVnQMH4sJk/ew9Uq80is2cotMRWGmOwE0v+k7QpXa
+	S94V3vRzF5pcU1VstoSeY6GoWjJ3BwaGA7dOs75DOl6WjfYH4RWhW7xGkU9fi09hlblCxxYAB0N
+	4HcH/YkyMjpkz8CX5IhZOl7h8QZxY0gkHvs2Jxjy5zc/YDD/r5lnbAtEvSgW6gdYmDY+p1/OTcN
+	p8/OFXW3uNwm38rvA+kfqsvH8PPafSpEGpesNFxf8Z9xviHOozCIB3V0HS4sP+Bq1zc+M8OC2nq
+	lnr2xb9/o6WrsOy5RPA==
+X-Received: by 2002:a17:907:3f20:b0:c29:4fcb:2886 with SMTP id a640c23a62f3a-c51d34ed7ecmr931296966b.39.1796054661841;
+        Mon, 30 Nov 2026 08:04:21 -0800 (PST)
+Received: from puffmais2.c.googlers.com (226.124.90.34.bc.googleusercontent.com. [34.90.124.226])
+        by smtp.gmail.com with ESMTPSA id a640c23a62f3a-c513acfe25asm1166455766b.11.2026.11.30.08.04.21
+        (version=TLS1_3 cipher=TLS_AES_256_GCM_SHA384 bits=256/256);
+        Mon, 30 Nov 2026 08:04:21 -0800 (PST)
+From: =?utf-8?q?Andr=C3=A9_Draszik?= <andre.draszik@linaro.org>
+Date: Mon, 30 Nov 2026 16:04:01 +0000
+Subject: [PATCH v3 3/4] usb: typec: tcpm/tcpci_maxim: fix vbus regulator
+ UAF on unbind
+X-Mailing-List: linux-rt-devel@lists.linux.dev
+List-Id: <linux-rt-devel.lists.linux.dev>
+List-Post: <mailto:linux-rt-devel@lists.linux.dev>
+List-Help: <mailto:linux-rt-devel+help@lists.linux.dev>
+List-Subscribe: <mailto:linux-rt-devel+subscribe@lists.linux.dev>
+List-Unsubscribe: <mailto:linux-rt-devel+unsubscribe@lists.linux.dev>
+List-Owner: <mailto:linux-rt-devel+owner@lists.linux.dev>
+Precedence: list
+MIME-Version: 1.0
+Content-Type: text/plain; charset="utf-8"
+Content-Transfer-Encoding: 8bit
+Message-Id: <20261130-max77759-wait-v3-3-1ee9034dd228@linaro.org>
+References: <20261130-max77759-wait-v3-0-1ee9034dd228@linaro.org>
+In-Reply-To: <20261130-max77759-wait-v3-0-1ee9034dd228@linaro.org>
+To: Heikki Krogerus <heikki.krogerus@linux.intel.com>, 
+ Greg Kroah-Hartman <gregkh@linuxfoundation.org>, 
+ Badhri Jagan Sridharan <badhri@google.com>
+Cc: Sebastian Andrzej Siewior <bigeasy@linutronix.de>, 
+ Clark Williams <clrkwllms@kernel.org>, Steven Rostedt <rostedt@goodmis.org>, 
+ Peter Griffin <peter.griffin@linaro.org>, 
+ Tudor Ambarus <tudor.ambarus@linaro.org>, Juan Yescas <jyescas@google.com>, 
+ Amit Sunil Dhamne <amitsd@google.com>, kernel-team@android.com, 
+ linux-usb@vger.kernel.org, linux-rt-devel@lists.linux.dev, 
+ =?utf-8?q?Andr=C3=A9_Draszik?= <andre.draszik@linaro.org>, 
+ stable@vger.kernel.org
+X-Mailer: b4 0.14.3
+
+Unbinding the tcpci_maxim driver triggers a use-after-free in
+regulator_disable() if the driver has acquired the vbus regulator:
+
+    Unable to handle kernel paging request at virtual address
+    006b6b6b6b6b6bb7
+    pc : regulator_lock_recursive+0x20/0x218
+    lr : regulator_lock_dependent+0x198/0x2c0
+    Call trace:
+     regulator_lock_recursive+0x20/0x218 (P)
+     regulator_lock_dependent+0x198/0x2c0
+     regulator_disable+0x4c/0x100
+     max_tcpci_set_vbus+0x70/0x108 [tcpci_maxim]
+     tcpci_set_vbus+0x44/0x100 [tcpci]
+     tcpm_reset_port+0x13c/0x288 [tcpm]
+     tcpm_unregister_port+0x70/0x120 [tcpm]
+     tcpci_unregister_port+0x24/0x68 [tcpci]
+     max_tcpci_unregister_tcpci_port+0x18/0x30 [tcpci_maxim]
+     devm_action_release+0x1c/0x30
+
+max_tcpci_set_vbus() obtains chip->vbus_reg lazily via
+devm_regulator_get_exclusive(). When the regulator is acquired after
+max_tcpci_probe() has queued max_tcpci_unregister_tcpci_port() with
+devm_add_action_or_reset(), devres releases resources in reverse order
+and frees the regulator handle before max_tcpci_unregister_tcpci_port()
+unregisters the port and max_tcpci_set_vbus() accesses chip->vbus_reg.
+
+Switch to regulator_get_exclusive() and register a devres cleanup action
+for regulator_put() before tcpci_register_port(), so the port is
+unregistered and tcpm_reset_port() disables VBUS before the regulator
+handle is released.
+
+Fixes: 0c8935642cb0 ("usb: typec: tcpm/tcpci_maxim: deprecate WAR for setting charger mode")
+Cc: stable@vger.kernel.org
+Acked-by: Heikki Krogerus <heikki.krogerus@linux.intel.com>
+Signed-off-by: André Draszik <andre.draszik@linaro.org>
+---
+ drivers/usb/typec/tcpm/tcpci_maxim_core.c | 16 ++++++++++++++--
+ 1 file changed, 14 insertions(+), 2 deletions(-)
+
+diff --git a/drivers/usb/typec/tcpm/tcpci_maxim_core.c b/drivers/usb/typec/tcpm/tcpci_maxim_core.c
+index 2bb306b6b1f9..2e6a8906fb32 100644
+--- a/drivers/usb/typec/tcpm/tcpci_maxim_core.c
++++ b/drivers/usb/typec/tcpm/tcpci_maxim_core.c
+@@ -209,8 +209,7 @@ static void process_rx(struct max_tcpci_chip *chip, u16 status)
+ static int get_vbus_regulator_handle(struct max_tcpci_chip *chip)
+ {
+ 	if (IS_ERR_OR_NULL(chip->vbus_reg)) {
+-		chip->vbus_reg = devm_regulator_get_exclusive(chip->dev,
+-							      "vbus");
++		chip->vbus_reg = regulator_get_exclusive(chip->dev, "vbus");
+ 		if (IS_ERR_OR_NULL(chip->vbus_reg)) {
+ 			dev_err(chip->dev,
+ 				"Failed to get vbus regulator handle\n");
+@@ -221,6 +220,14 @@ static int get_vbus_regulator_handle(struct max_tcpci_chip *chip)
+ 	return 0;
+ }
+ 
++static void max_tcpci_put_vbus_regulator(void *data)
++{
++	struct max_tcpci_chip *chip = data;
++
++	if (!IS_ERR_OR_NULL(chip->vbus_reg))
++		regulator_put(chip->vbus_reg);
++}
++
+ static int max_tcpci_set_vbus(struct tcpci *tcpci, struct tcpci_data *tdata, bool source, bool sink)
+ {
+ 	struct max_tcpci_chip *chip = tdata_to_max_tcpci(tdata);
+@@ -514,6 +521,11 @@ static int max_tcpci_probe(struct i2c_client *client)
+ 	chip->data.cable_comm_capable = true;
+ 	chip->data.attempt_vconn_swap_discovery = max_tcpci_attempt_vconn_swap_discovery;
+ 
++	ret = devm_add_action_or_reset(&client->dev,
++				       max_tcpci_put_vbus_regulator, chip);
++	if (ret)
++		return ret;
++
+ 	max_tcpci_init_regs(chip);
+ 	chip->tcpci = tcpci_register_port(chip->dev, &chip->data);
+ 	if (IS_ERR(chip->tcpci))
+
+-- 
+2.56.1.839.g22a8290db9-goog
+
+
+From mboxrd@z Thu Jan  1 00:00:00 1970
+Authentication-Results: smtp.subspace.kernel.org; arc=none smtp.remote-ip=209.85.218.49
+ARC-Seal: i=1; d=subspace.kernel.org; s=arc20261015; a=rsa-sha256; cv=none;
+	t=1796054665;
+	b=T1ajBy3wYfLU05THyCbFcX/yEdrV95iPz2BqDU9lAJl/3adKpt0Vk+oNRhEGBQQTKaaC
+	 Iimd3etCaovn8UKXcYP87Fagmy4cB7kjczazYp7iIPZ6RZracPtB5k3nLm9oRvQcSOSCN
+	 tvNvFMcYlkwZWGtPYY+4v2lrxbt+i5GGdl1G3+MSo+mfwGLw2k11OxlWeC+TlSSm5QkwT
+	 oAbTsFrW7UVr/bHkgqRx2PjOr+Rl0H/t8UrglwN7rZiKgYmZ08t9c/dJT00DmBiFYizA9
+	 g5mVkz9Xn9HQ5622qMzUvW6mi23DlBy6tPJX+BtRN/WB9NGeD9wJ9uxqMhOfkLkN/EQ==
+ARC-Message-Signature: i=1; d=subspace.kernel.org; s=arc20261015;
+	a=rsa-sha256; c=relaxed/relaxed; t=1796054665;
+	h=DMARC-Filter:Received:DKIM-Signature:X-Google-DKIM-Signature:
+	 X-Forwarded-Encrypted:X-Gm-Message-State:X-Gm-Gg:X-Received:Received:
+	 From:Date:Subject:MIME-Version:Content-Type:Content-Transfer-Encoding:
+	 Message-Id:References:In-Reply-To:To:Cc:X-Mailer;
+	bh=G42l5Ksq5CP7Q5kLGpGMuC8xGFPPLPfRksImx/u9His=;
+	b=VHNHqedIjEdMChxrZwzuB+EIq+vCbq9SlS9UtJ+ibYd0yVJLzookqgSuzh25g75Sa8cF
+	 2KTqBYjPx4NxTU2XPrjiD2uXVSAEGTH70MAITAHQrVqx7gK3VC2l8ydSflsrgaA/rDBJV
+	 Cn1xryicVTbEPrVnTKjF7msu4QhrzNpv1FF/HdU8pFRjr1godJrHjBb5zTx3itrL0PnBp
+	 9nTN4AX5Up5+YQtIpJ9o6fCL4MhNFNwI/NATyDDRJ5JAA8UJVi22MVG6HtMq3qEASE1F3
+	 cjF03D3EcAN8En13h3k44v0BbZj//Q6IqYi8Wi9aYVx9xJANP+QgJ+H+072nYKt2hdg==
+ARC-Authentication-Results: i=1; smtp.subspace.kernel.org; 
+	dmarc=pass header.from=linaro.org;
+	spf=pass smtp.mailfrom=linaro.org;
+	dkim=pass header.d=linaro.org header.i=@linaro.org header.a=rsa-sha256 header.s=google header.b=FZ51VXlW;
+	arc=none smtp.remote-ip=209.85.218.49
+Received: from mail-ej1-f49.google.com (mail-ej1-f49.google.com [209.85.218.49])
+	(using TLSv1.3 with cipher TLS_AES_128_GCM_SHA256 (128/128 bits)
+	 key-exchange X25519 server-signature ECDSA (prime256v1) server-digest SHA256)
+	(No client certificate requested)
+	by smtp.subspace.kernel.org (Postfix) with ESMTPS id D96CA606A33B
+	for <linux-rt-devel@lists.linux.dev>; Mon, 30 Nov 2026 16:04:24 +0000 (UTC)
+DMARC-Filter: OpenDMARC Filter v1.4.2 smtp.subspace.kernel.org D96CA606A33B
+Authentication-Results: smtp.subspace.kernel.org; dmarc=pass (p=none dis=none) header.from=linaro.org
+Authentication-Results: smtp.subspace.kernel.org; spf=pass smtp.mailfrom=linaro.org
+Authentication-Results: smtp.subspace.kernel.org;
+	dkim=pass (2048-bit key) header.d=linaro.org header.i=@linaro.org header.a=rsa-sha256 header.s=google header.b=FZ51VXlW
+Received: by mail-ej1-f49.google.com with SMTP id a640c23a62f3a-c5127c7abd5so1632434966b.3
+        for <linux-rt-devel@lists.linux.dev>; Mon, 30 Nov 2026 08:04:24 -0800 (PST)
+DKIM-Signature: v=1; a=rsa-sha256; c=relaxed/relaxed;
+        d=linaro.org; s=google; t=1796054663; x=1796659463; darn=lists.linux.dev;
+        h=cc:to:in-reply-to:references:message-id:content-transfer-encoding
+         :content-type:mime-version:subject:date:from:from:to:cc:subject:date
+         :message-id:reply-to:content-type;
+        bh=G42l5Ksq5CP7Q5kLGpGMuC8xGFPPLPfRksImx/u9His=;
+        b=FZ51VXlWCCwkPQd8cF4kqxy89ioAhNClEf1pD1PjQSnMe1c2uLzEkw+k9ndrmzZ7Nt
+         7QC4Ys+ZN4Z6Q59Zn8mlksfncKEvHt98ylIsZdnwjPOe9MnTTkoQqRLtZnE2pjklWJxw
+         S3Kq85tZOnu9Xp6Pd77ujZw8bXKoI8vAtS6iIv7K87NddMzaxEWrYb9LiNPWloulicmb
+         4gLW1KGiPCVRoBSbbS+HEn5yOesS3UBOVJoAJfOLEdEd17j2I61qYTeGCL5Pj5xsnRwM
+         EWIWF3KLuB5HK3+dO7PD0z3tm4/IM/V/zQNmRCmXXX6xe9Hn6tvU5BcFgmB1iAMgpGnV
+         0LqQ==
+X-Google-DKIM-Signature: v=1; a=rsa-sha256; c=relaxed/relaxed;
+        d=1e100.net; s=20260707; t=1796054663; x=1796659463;
+        h=cc:to:in-reply-to:references:message-id:content-transfer-encoding
+         :content-type:mime-version:subject:date:from:x-gm-gg
+         :x-gm-message-state:from:to:cc:subject:date:message-id:reply-to
+         :content-type;
+        bh=G42l5Ksq5CP7Q5kLGpGMuC8xGFPPLPfRksImx/u9His=;
+        b=bKj5inOSYVTnWHvOfsb17ayLvBNVpZucztZgfLZUt/I1OgGOPEp3PcAmhvHFYp8vdk
+         STUg1M35ur7W7i4Vs+6TIsQyOYKNTqX8cxyzJCTtverAOJ+e3zLBiqxi+seBlei3yrGv
+         jqaRUi+Xt2s+rTPAKfsRY6KFpo6REEPuLPeW7uo7zDJkCd+q7Sb/iQjiOSLVUssHF+rS
+         UXZg5vzVjn9PSmpvT2lPwLTqPFaxS2HmXyB4xcgekBUVaaPlqvBBBdkUC1cFA3g5/E6T
+         3kBSkZNRRDWhLjRmlKRAVFKapBGsXsYH0nzFou95yEdmD5jNbSGRDiQL5E8I4kFvNYbZ
+         Xhmg==
+X-Forwarded-Encrypted: i=1; AL+hErG2bT7yRVqAl/DDDrf1dVnnWDZzd/eoaz7wGTV0sfrFSKYbtPpRnbc4yFSZiAgUCupsmbesK1OFeaJp7fwVxA==@lists.linux.dev
+X-Gm-Message-State: APuU4Z8tjr+0+kvmivnvWWiCgqWXORCOKcJVH3Q/Ewvtckw/QmCne7XG
+	PYj8vsI3caXtp5jXe1Vy4iIC/CQ6ZbHv/p90prWkm0UPDIJXhoJzV1gzBgB+oSMtf1K2S5YsBpv
+	z0B2Bvag=
+X-Gm-Gg: AZFdTZdtMSsTPV7ZC58d/b5r1lprb6rA1M44H/REgCnt51hW2bBRgjJ4sUuGW8ZIrMU
+	Fv/NbDziwgK4xyv8ta9pg2lLSfd63KSk7/5/t8A+0yz0xqUnij+i8PmlU0vi0UTdGpgGJxQHAlz
+	WkxTqGykv4cWmwaqyZz1OKtiDeLwwRy7A82n4WD/+Lwjyw5DvtDNkolVJoIwH1D1Ta08dxBzgnl
+	aUDK/TmzQydHoox34mO5qE5PLBWGYqEYwJlKzSFpupRl2JiZa546shDjmSgC5YOWDKmxet4afMk
+	xO2dJyDLiXmJhXjEBwk2oeTTXpNE7DN0nnmkJhajmAfc3ofZ7tm3LPScdnUg8mHFVsaMVnHIJtE
+	hC+XoL+CBbL7apc+/rH+BPNPls1SjYJNnfklRUG7h/UpQrn28FzPjETvTPT7g8tZmYxuuwHCvEf
+	8b0/VmZh31P1/PSpgvHARxPkXR7HnmjE21Y92NyaakPcjoY5jxStV6vW6UouSC3wDHVxkOi2pwq
+	ui5yc6lrKVm2sUlFe4YjLZ8/StbUTdsJyTh/TOJ/WOmtG0wgRU32EWqwGMJrAfnGALovWtli0Nd
+	SB0D/GaRXQ/g3QKW5tfmPTVOL2BMVTQDxu4RNr9GKzEDAW9nFBlToroboUg4WIBcVqv84kgmO7n
+	/LFsIc6ARkulloXMBZA==
+X-Received: by 2002:a17:906:b195:b0:c4d:4be1:4197 with SMTP id a640c23a62f3a-c513aabb595mr2016621866b.41.1796054662675;
+        Mon, 30 Nov 2026 08:04:22 -0800 (PST)
+Received: from puffmais2.c.googlers.com (226.124.90.34.bc.googleusercontent.com. [34.90.124.226])
+        by smtp.gmail.com with ESMTPSA id a640c23a62f3a-c513acfe25asm1166455766b.11.2026.11.30.08.04.22
+        (version=TLS1_3 cipher=TLS_AES_256_GCM_SHA384 bits=256/256);
+        Mon, 30 Nov 2026 08:04:22 -0800 (PST)
+From: =?utf-8?q?Andr=C3=A9_Draszik?= <andre.draszik@linaro.org>
+Date: Mon, 30 Nov 2026 16:04:02 +0000
+Subject: [PATCH v3 4/4] usb: typec: tcpm/tcpci_maxim: only complain about
+ vbus when sourcing
+X-Mailing-List: linux-rt-devel@lists.linux.dev
+List-Id: <linux-rt-devel.lists.linux.dev>
+List-Post: <mailto:linux-rt-devel@lists.linux.dev>
+List-Help: <mailto:linux-rt-devel+help@lists.linux.dev>
+List-Subscribe: <mailto:linux-rt-devel+subscribe@lists.linux.dev>
+List-Unsubscribe: <mailto:linux-rt-devel+unsubscribe@lists.linux.dev>
+List-Owner: <mailto:linux-rt-devel+owner@lists.linux.dev>
+Precedence: list
+MIME-Version: 1.0
+Content-Type: text/plain; charset="utf-8"
+Content-Transfer-Encoding: 8bit
+Message-Id: <20261130-max77759-wait-v3-4-1ee9034dd228@linaro.org>
+References: <20261130-max77759-wait-v3-0-1ee9034dd228@linaro.org>
+In-Reply-To: <20261130-max77759-wait-v3-0-1ee9034dd228@linaro.org>
+To: Heikki Krogerus <heikki.krogerus@linux.intel.com>, 
+ Greg Kroah-Hartman <gregkh@linuxfoundation.org>, 
+ Badhri Jagan Sridharan <badhri@google.com>
+Cc: Sebastian Andrzej Siewior <bigeasy@linutronix.de>, 
+ Clark Williams <clrkwllms@kernel.org>, Steven Rostedt <rostedt@goodmis.org>, 
+ Peter Griffin <peter.griffin@linaro.org>, 
+ Tudor Ambarus <tudor.ambarus@linaro.org>, Juan Yescas <jyescas@google.com>, 
+ Amit Sunil Dhamne <amitsd@google.com>, kernel-team@android.com, 
+ linux-usb@vger.kernel.org, linux-rt-devel@lists.linux.dev, 
+ =?utf-8?q?Andr=C3=A9_Draszik?= <andre.draszik@linaro.org>, 
+ stable@vger.kernel.org
+X-Mailer: b4 0.14.3
+
+get_vbus_regulator_handle() logs a spurious "Failed to get vbus
+regulator handle" error during probe and stores the ERR_PTR in
+chip->vbus_reg even when sourcing VBUS is not requested.
+
+During tcpci_register_port(), tcpm_init_vbus() calls set_vbus(false,
+false) before the PMIC charger providing the vbus regulator has probed
+(the charger's power supply waits for the TCPM power supply), or on
+sink-only boards without a vbus regulator. Sink-only operation does not
+need the vbus regulator, and max_tcpci_set_vbus() already ignores
+regulator lookup failures when source is false.
+
+Leave chip->vbus_reg untouched when regulator_get_exclusive() fails,
+return the error from get_vbus_regulator_handle() silently, and log an
+error in max_tcpci_set_vbus() only when sourcing is requested.
+
+Fixes: 0c8935642cb0 ("usb: typec: tcpm/tcpci_maxim: deprecate WAR for setting charger mode")
+Cc: stable@vger.kernel.org
+Signed-off-by: André Draszik <andre.draszik@linaro.org>
+---
+ drivers/usb/typec/tcpm/tcpci_maxim_core.c | 26 ++++++++++++++++----------
+ 1 file changed, 16 insertions(+), 10 deletions(-)
+
+diff --git a/drivers/usb/typec/tcpm/tcpci_maxim_core.c b/drivers/usb/typec/tcpm/tcpci_maxim_core.c
+index 2e6a8906fb32..736d01694745 100644
+--- a/drivers/usb/typec/tcpm/tcpci_maxim_core.c
++++ b/drivers/usb/typec/tcpm/tcpci_maxim_core.c
+@@ -208,15 +208,16 @@ static void process_rx(struct max_tcpci_chip *chip, u16 status)
+ 
+ static int get_vbus_regulator_handle(struct max_tcpci_chip *chip)
+ {
+-	if (IS_ERR_OR_NULL(chip->vbus_reg)) {
+-		chip->vbus_reg = regulator_get_exclusive(chip->dev, "vbus");
+-		if (IS_ERR_OR_NULL(chip->vbus_reg)) {
+-			dev_err(chip->dev,
+-				"Failed to get vbus regulator handle\n");
+-			return -ENODEV;
+-		}
+-	}
++	struct regulator *reg;
++
++	if (chip->vbus_reg)
++		return 0;
+ 
++	reg = regulator_get_exclusive(chip->dev, "vbus");
++	if (IS_ERR(reg))
++		return PTR_ERR(reg);
++
++	chip->vbus_reg = reg;
+ 	return 0;
+ }
+ 
+@@ -224,7 +225,7 @@ static void max_tcpci_put_vbus_regulator(void *data)
+ {
+ 	struct max_tcpci_chip *chip = data;
+ 
+-	if (!IS_ERR_OR_NULL(chip->vbus_reg))
++	if (chip->vbus_reg)
+ 		regulator_put(chip->vbus_reg);
+ }
+ 
+@@ -244,7 +245,12 @@ static int max_tcpci_set_vbus(struct tcpci *tcpci, struct tcpci_data *tdata, boo
+ 		 * Regulator is not necessary for sink only applications. Return
+ 		 * success in cases where sink mode is being modified.
+ 		 */
+-		return source ? ret : 1;
++		if (!source)
++			return 1;
++
++		dev_err(chip->dev, "Failed to get vbus regulator: %pe\n",
++			ERR_PTR(ret));
++		return ret;
+ 	}
+ 
+ 	if (source) {
+
+-- 
+2.56.1.839.g22a8290db9-goog
+
+
+From mboxrd@z Thu Jan  1 00:00:00 1970
+Authentication-Results: smtp.subspace.kernel.org; arc=none smtp.remote-ip=100.103.45.18
+ARC-Seal: i=1; d=subspace.kernel.org; s=arc20261015; a=rsa-sha256; cv=none;
+	t=1796054959;
+	b=jz8BlDTpmwM+H4z/hPfiyuu2HZ8p6mx0zKRRUr+SMPPdiGf+0FyPypmUHE3Y/oR3BLbk
+	 3rjYksIUB7egUzG1mcW3+OUS7TwtMjjNq8j1m7bOUgYago8lNCPLvh38gVMymGPGeK3AA
+	 XR3twk4Q2ZXDNRo1D/d+3a/wdVEGHWkZh0Y/9rSJLhjt6R/yh7Ifxl2/MHCYULel8kOJh
+	 5MCRVRLX4ccAbVa3YRllrfw+pA++mupXA9cUxJPQAJWW9OXPTbtXosu7mxrrWDEzxsMDi
+	 kYMkZ7QZq3O9gA1LDen7miE5aQL9Ysfd4BOvwZYbucIYWsCMveInCRbnSSwZaK6ezdA==
+ARC-Message-Signature: i=1; d=subspace.kernel.org; s=arc20261015;
+	a=rsa-sha256; c=relaxed/relaxed; t=1796054959;
+	h=Received:DKIM-Signature:Message-ID:From:Subject:Reply-To:To:Cc:
+	 In-Reply-To:References:Content-Type:Content-Transfer-Encoding:Date;
+	bh=zu3/ef8Izyl2rjuXCrxm8Q/kLLg0GyQaJAWnawFKIFk=;
+	b=vaht5IubmqmcSzFGF/YDK3X/IMuk8IXHLp4uhYKaJqbfXhikwm0S/Kozsvh3+8FhZk/0
+	 G3P3M20eUXvEri1H7+Gzi2bZrBCeFo4/KqztAP+yD8UmDnhur39TKpWT2bq3JjK6MyqQ9
+	 dgmhW7+uiLEEWZ9BjMN95JbClTH4ioq7fSo8Rq5YTIWL2QYb0uFs3Nv9HT0B19Xk+UGtC
+	 UnVv3HQDCGDumcOdieWVLTB9eI+lodcl5b4wdifU2+robVRopXuj+0mtu5I35Hh1O/hge
+	 yrFwP5MIDETNi5xCkK1mKHOKPTkK825Zuw9nnMKFun3XNjP1ktlvaVDhCIqu0L9CEAQ==
+ARC-Authentication-Results: i=1; smtp.subspace.kernel.org; 
+	dkim=pass header.d=kernel.org header.i=@kernel.org header.a=rsa-sha256 header.s=k20260515 header.b="n/MyN6kS";
+	arc=none smtp.remote-ip=100.103.45.18
+Received: from smtp.kernel.org (quasi.space.kernel.org [100.103.45.18])
+	(using TLSv1.3 with cipher TLS_AES_256_GCM_SHA384 (256/256 bits)
+	 key-exchange X25519 server-signature ECDSA (prime256v1))
+	(No client certificate requested)
+	by smtp.subspace.kernel.org (Postfix) with ESMTPS id 11DE5606A31C
+	for <linux-usb@vger.kernel.org>; Mon, 30 Nov 2026 16:09:19 +0000 (UTC)
+Authentication-Results: smtp.subspace.kernel.org;
+	dkim=pass (2048-bit key) header.d=kernel.org header.i=@kernel.org header.a=rsa-sha256 header.s=k20260515 header.b=n/MyN6kS
+Received: by smtp.kernel.org (Postfix) with ESMTPSA id A06A61F00A17;
+	Mon, 30 Nov 2026 16:09:18 +0000 (UTC)
+DKIM-Signature: v=1; a=rsa-sha256; c=relaxed/relaxed; d=kernel.org;
+	s=k20260515; t=1796054958;
+	bh=zu3/ef8Izyl2rjuXCrxm8Q/kLLg0GyQaJAWnawFKIFk=;
+	h=From:Subject:Reply-To:To:Cc:In-Reply-To:References:Date;
+	b=n/MyN6kSqayXI28kreXiCcSk9k/iFB1I01WtwyCfy6AFuJ8Z4kxc4rmwvX7W8ERZd
+	 c7XqNXOD4BDVnX3fuXROca9HPTo+rti5YhBJRJe1/qq8Ou7ItTzHJDyrY743u80aEo
+	 kUoQZBHnrkxntBRkmWOFsH/7jJrH9sW+U4XV1H9POovNPw35d68yHSMZ12MKFfBR7Y
+	 r7iXjpq108iSY+8SE6iF+C9e/q4q0m0UDpD73jrD8a9XQWKFwhl7WMYSGirU0pM+Fk
+	 jtG1NL2Un03HXkRBI++yQHOH8cigPr6zv7KiV0c4i7tVGkafJfZb6Qrj0DWvHc4St+
+	 nQxR6PMPvu6cA==
+Message-ID: <sashiko-outbox-241546@kernel.org>
+From: sashiko-bot@kernel.org
+Subject: Re: [PATCH v3 0/4] usb: typec: tcpm/tcpci_maxim: lockdep, wakeup
+ and vbus regulator fixes
+Reply-To: sashiko-reviews@lists.linux.dev
+To: =?utf-8?b?QW5kcsOpIERyYXN6aWs=?= <andre.draszik@linaro.org>
+Cc: linux-usb@vger.kernel.org
+In-Reply-To: <20261130-max77759-wait-v3-0-1ee9034dd228@linaro.org>
+References: <20261130-max77759-wait-v3-0-1ee9034dd228@linaro.org>
+Content-Type: text/plain; charset=utf-8
+Content-Transfer-Encoding: quoted-printable
+Date: Mon, 30 Nov 2026 16:09:18 +0000
+X-Mailing-List: linux-usb@vger.kernel.org
+List-Id: <linux-usb.vger.kernel.org>
+List-Post: <mailto:linux-usb@vger.kernel.org>
+List-Help: <mailto:linux-usb+help@vger.kernel.org>
+List-Subscribe: <mailto:linux-usb+subscribe@vger.kernel.org>
+List-Unsubscribe: <mailto:linux-usb+unsubscribe@vger.kernel.org>
+List-Owner: <mailto:linux-usb+owner@vger.kernel.org>
+Precedence: list
+
+Sashiko has reviewed this 4-patch series and found no issues.
+
+--=20
+Sashiko AI review =C2=B7 https://sashiko.dev/#/patchset/20261130-max77759-w=
+ait-v3-0-1ee9034dd228@linaro.org
+
+From mboxrd@z Thu Jan  1 00:00:00 1970
+Authentication-Results: smtp.subspace.kernel.org; arc=none smtp.remote-ip=198.175.65.15
+ARC-Seal: i=1; d=subspace.kernel.org; s=arc20261015; a=rsa-sha256; cv=none;
+	t=1796386147;
+	b=MhM5yBjmvVjkQgcHB0evhRr80g9VCmrf37QocwjofrwHGcyooOyhYYA64P99iJnOFvy0
+	 fovveYM7BRObb0PYABcJBufWYTlAUtZWcMKAVpW0ZinnVlE9crmhbEriJ7RwI6XKUjM6u
+	 8biiN29Jl3xtPTcMiq8CJlLu87GuapWs/eSXr6+b62w4ptrSkcS4I0mRvRS5QUmLGhLFU
+	 9U1pH7I9mjdcCw1QSmf9kot46l5vIeF5z6HIiAuHVHLazv2Hr3+QramobrhNFDg7xQnaq
+	 /nlupdDqy4noVJp4Q8ANrZLThO3gqLVyx50daYyNDR6/mgOXNdUZ6gJLhM3WxQM/0tg==
+ARC-Message-Signature: i=1; d=subspace.kernel.org; s=arc20261015;
+	a=rsa-sha256; c=relaxed/relaxed; t=1796386147;
+	h=DMARC-Filter:DKIM-Signature:X-CSE-ConnectionGUID:X-CSE-MsgGUID:
+	 X-IronPort-AV:X-IronPort-AV:Received:X-CSE-ConnectionGUID:
+	 X-CSE-MsgGUID:X-ExtLoop1:X-IronPort-AV:Received:Received:Date:From:To:
+	 Cc:Subject:Message-ID:References:MIME-Version:Content-Type:
+	 Content-Disposition:Content-Transfer-Encoding:In-Reply-To;
+	bh=5OeDhiEDZQSsAxry1UGlbTsbt8f56qL0tsP1aN7Cb1o=;
+	b=jYudI46FnHeh6ram/ZdU+8MJ18tVhHOTE/rL9CNZfGVFX/8okR7mL8ARKxm3Jjhgaxe7
+	 b8mgMajb3Jh0gEkvriY1k/3J/sSiOXZ2s5zqfee9jLbDdHYiNm5/HUTM95ZWrHDu7LkmJ
+	 cdwFIkm+PO47gRgsbs+VK/ablMDE7bELs5O+Y/8Yfl5RBKYY2kDkRKqRQlwYRfRgXT9SO
+	 OR5PR47bu3eKNgtj8YDTmiAYKWCCqUQ8PuQniGjI2esIs9sc4wJ4833ZEueHwLDzNZLrD
+	 PXus7I8HtpjmopgM99fJ3xflTE+Ey2XiieajTwpTKD5FkRpeyOL88at83l9/n2bUHTQ==
+ARC-Authentication-Results: i=1; smtp.subspace.kernel.org; 
+	dmarc=pass header.from=linux.intel.com;
+	spf=pass smtp.mailfrom=linux.intel.com;
+	dkim=pass header.d=intel.com header.i=@intel.com header.a=rsa-sha256 header.s=Intel header.b=LDrsXTYM;
+	arc=none smtp.remote-ip=198.175.65.15
+Received: from mgamail.intel.com (mgamail.intel.com [198.175.65.15])
+	(using TLSv1.2 with cipher ECDHE-ECDSA-AES256-GCM-SHA384 (256/256 bits))
+	(No client certificate requested)
+	by smtp.subspace.kernel.org (Postfix) with ESMTPS id EE826606A322
+	for <linux-rt-devel@lists.linux.dev>; Fri,  4 Dec 2026 12:09:06 +0000 (UTC)
+DMARC-Filter: OpenDMARC Filter v1.4.2 smtp.subspace.kernel.org EE826606A322
+Authentication-Results: smtp.subspace.kernel.org; dmarc=pass (p=none dis=none) header.from=linux.intel.com
+Authentication-Results: smtp.subspace.kernel.org; spf=pass smtp.mailfrom=linux.intel.com
+Authentication-Results: smtp.subspace.kernel.org;
+	dkim=pass (2048-bit key) header.d=intel.com header.i=@intel.com header.a=rsa-sha256 header.s=Intel header.b=LDrsXTYM
+DKIM-Signature: v=1; a=rsa-sha256; c=relaxed/relaxed;
+  d=intel.com; i=@intel.com; q=dns/txt; s=Intel;
+  t=1796386147; x=1827922147;
+  h=date:from:to:cc:subject:message-id:references:
+   mime-version:content-transfer-encoding:in-reply-to;
+  bh=5OeDhiEDZQSsAxry1UGlbTsbt8f56qL0tsP1aN7Cb1o=;
+  b=LDrsXTYM8k9F/mNNvbkg+dK2xnwagoZXE+oLBNS+45uADMPa7PBxCSgT
+   aEQqac1kbIe1tkgrzuPp3Ma6vMbkQeNWZdf0tXpkvjipZYSD8CdIzA39Y
+   tTtgx34VzFTfwbe+6otiJ+dWULLkfjhztyuBIImlM0DN9nglRGeQIkiyL
+   88PNbd7TuWGZfH/wWt9rl0J3RNTnuVvMcZRSnXudx0TPZcnbma/uQ+ZqA
+   I+mn3Qy1yPii0ZrZ4A8LN6jT8Pa6wl4P5LDaOMh0IezRJMLnv+KYTBTKc
+   aMqu8MyaVr4tfUPK8LmtYZ9P9t46J/xuLuskbibHp9LlZxC6zY49f95xG
+   g==;
+X-CSE-ConnectionGUID: L/HsZ8aXQAeunhb6bONZDA==
+X-CSE-MsgGUID: 5mvS+gI8QMKPCpTjyrulbA==
+X-IronPort-AV: E=McAfee;i="6800,10657,11985"; a="5366710"
+X-IronPort-AV: E=Sophos;i="6.29,78,1794902400"; 
+   d="scan'208";a="5366710"
+Received: from fmviesa007.fm.intel.com ([10.60.135.147])
+  by orvoesa107.jf.intel.com with ESMTP/TLS/ECDHE-RSA-AES256-GCM-SHA384; 04 Dec 2026 04:09:07 -0800
+X-CSE-ConnectionGUID: tjDvusOfQU6mnsffEjzTlw==
+X-CSE-MsgGUID: o24XsEI6TH++ZablxIQ9KQ==
+X-ExtLoop1: 1
+X-IronPort-AV: E=Sophos;i="6.29,78,1794902400"; 
+   d="scan'208";a="14354922"
+Received: from black.igk.intel.com ([10.91.253.5])
+  by fmviesa007.fm.intel.com with ESMTP; 04 Dec 2026 04:09:03 -0800
+Received: by black.igk.intel.com (Postfix, from userid 1008)
+	id 7AC2A98; Fri, 04 Dec 2026 13:09:02 +0100 (CET)
+Date: Fri, 4 Dec 2026 13:09:02 +0100
+From: Heikki Krogerus <heikki.krogerus@linux.intel.com>
+To: =?iso-8859-1?Q?Andr=E9?= Draszik <andre.draszik@linaro.org>
+Cc: Greg Kroah-Hartman <gregkh@linuxfoundation.org>,
+	Badhri Jagan Sridharan <badhri@google.com>,
+	Sebastian Andrzej Siewior <bigeasy@linutronix.de>,
+	Clark Williams <clrkwllms@kernel.org>,
+	Steven Rostedt <rostedt@goodmis.org>,
+	Peter Griffin <peter.griffin@linaro.org>,
+	Tudor Ambarus <tudor.ambarus@linaro.org>,
+	Juan Yescas <jyescas@google.com>,
+	Amit Sunil Dhamne <amitsd@google.com>, kernel-team@android.com,
+	linux-usb@vger.kernel.org, linux-rt-devel@lists.linux.dev,
+	stable@vger.kernel.org
+Subject: Re: [PATCH v3 4/4] usb: typec: tcpm/tcpci_maxim: only complain about
+ vbus when sourcing
+Message-ID: <axKtXpv8D7fpi1S-@black.igk.intel.com>
+References: <20261130-max77759-wait-v3-0-1ee9034dd228@linaro.org>
+ <20261130-max77759-wait-v3-4-1ee9034dd228@linaro.org>
+X-Mailing-List: linux-rt-devel@lists.linux.dev
+List-Id: <linux-rt-devel.lists.linux.dev>
+List-Post: <mailto:linux-rt-devel@lists.linux.dev>
+List-Help: <mailto:linux-rt-devel+help@lists.linux.dev>
+List-Subscribe: <mailto:linux-rt-devel+subscribe@lists.linux.dev>
+List-Unsubscribe: <mailto:linux-rt-devel+unsubscribe@lists.linux.dev>
+List-Owner: <mailto:linux-rt-devel+owner@lists.linux.dev>
+Precedence: list
+MIME-Version: 1.0
+Content-Type: text/plain; charset=iso-8859-1
+Content-Disposition: inline
+Content-Transfer-Encoding: 8bit
+In-Reply-To: <20261130-max77759-wait-v3-4-1ee9034dd228@linaro.org>
+
+On Mon, Nov 30, 2026 at 04:04:02PM +0000, Andr� Draszik wrote:
+> get_vbus_regulator_handle() logs a spurious "Failed to get vbus
+> regulator handle" error during probe and stores the ERR_PTR in
+> chip->vbus_reg even when sourcing VBUS is not requested.
+> 
+> During tcpci_register_port(), tcpm_init_vbus() calls set_vbus(false,
+> false) before the PMIC charger providing the vbus regulator has probed
+> (the charger's power supply waits for the TCPM power supply), or on
+> sink-only boards without a vbus regulator. Sink-only operation does not
+> need the vbus regulator, and max_tcpci_set_vbus() already ignores
+> regulator lookup failures when source is false.
+> 
+> Leave chip->vbus_reg untouched when regulator_get_exclusive() fails,
+> return the error from get_vbus_regulator_handle() silently, and log an
+> error in max_tcpci_set_vbus() only when sourcing is requested.
+> 
+> Fixes: 0c8935642cb0 ("usb: typec: tcpm/tcpci_maxim: deprecate WAR for setting charger mode")
+> Cc: stable@vger.kernel.org
+> Signed-off-by: Andr� Draszik <andre.draszik@linaro.org>
+
+Reviewed-by: Heikki Krogerus <heikki.krogerus@linux.intel.com>
+
+> ---
+>  drivers/usb/typec/tcpm/tcpci_maxim_core.c | 26 ++++++++++++++++----------
+>  1 file changed, 16 insertions(+), 10 deletions(-)
+> 
+> diff --git a/drivers/usb/typec/tcpm/tcpci_maxim_core.c b/drivers/usb/typec/tcpm/tcpci_maxim_core.c
+> index 2e6a8906fb32..736d01694745 100644
+> --- a/drivers/usb/typec/tcpm/tcpci_maxim_core.c
+> +++ b/drivers/usb/typec/tcpm/tcpci_maxim_core.c
+> @@ -208,15 +208,16 @@ static void process_rx(struct max_tcpci_chip *chip, u16 status)
+>  
+>  static int get_vbus_regulator_handle(struct max_tcpci_chip *chip)
+>  {
+> -	if (IS_ERR_OR_NULL(chip->vbus_reg)) {
+> -		chip->vbus_reg = regulator_get_exclusive(chip->dev, "vbus");
+> -		if (IS_ERR_OR_NULL(chip->vbus_reg)) {
+> -			dev_err(chip->dev,
+> -				"Failed to get vbus regulator handle\n");
+> -			return -ENODEV;
+> -		}
+> -	}
+> +	struct regulator *reg;
+> +
+> +	if (chip->vbus_reg)
+> +		return 0;
+>  
+> +	reg = regulator_get_exclusive(chip->dev, "vbus");
+> +	if (IS_ERR(reg))
+> +		return PTR_ERR(reg);
+> +
+> +	chip->vbus_reg = reg;
+>  	return 0;
+>  }
+>  
+> @@ -224,7 +225,7 @@ static void max_tcpci_put_vbus_regulator(void *data)
+>  {
+>  	struct max_tcpci_chip *chip = data;
+>  
+> -	if (!IS_ERR_OR_NULL(chip->vbus_reg))
+> +	if (chip->vbus_reg)
+>  		regulator_put(chip->vbus_reg);
+>  }
+>  
+> @@ -244,7 +245,12 @@ static int max_tcpci_set_vbus(struct tcpci *tcpci, struct tcpci_data *tdata, boo
+>  		 * Regulator is not necessary for sink only applications. Return
+>  		 * success in cases where sink mode is being modified.
+>  		 */
+> -		return source ? ret : 1;
+> +		if (!source)
+> +			return 1;
+> +
+> +		dev_err(chip->dev, "Failed to get vbus regulator: %pe\n",
+> +			ERR_PTR(ret));
+> +		return ret;
+>  	}
+>  
+>  	if (source) {
+> 
+> -- 
+> 2.56.1.839.g22a8290db9-goog
+> 
+
+-- 
+heikki
+
+

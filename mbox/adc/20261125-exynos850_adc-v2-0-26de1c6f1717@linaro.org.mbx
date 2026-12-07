@@ -1,0 +1,1805 @@
+From mboxrd@z Thu Jan  1 00:00:00 1970
+Authentication-Results: smtp.subspace.kernel.org; arc=none smtp.remote-ip=209.85.128.51
+ARC-Seal: i=1; d=subspace.kernel.org; s=arc20261015; a=rsa-sha256; cv=none;
+	t=1795616621;
+	b=3ekzkLolh9eD+VWGXEFAf48Djm2MqniZ7Jh1EUYVQmjXNbkm+W5nrPHu6sxVchic0If2
+	 kuRFM2Lq2VTPd7ZbvsU/MzK+Cw5MwN02JWTm2TFZIL7q02CRwp4MtNTNxViu0A2P8MMjo
+	 i/QVA+4w1PtF4aCeotWZVI4curudXOJ9+KRdZeQVYLkQBTzhlZ+QzwKRtbSFUV4JKLOxO
+	 GPr3xY9GLnFuYofqiMaZdJRERUFKwsfqqCOJQuFVrTnVbJcBuD+zv5r5/zozLe/WYU7cz
+	 uMCfyK7MxYVZY7CyHSeLUuaos6A/8zHKqVjsvL9dKJCeDFuxJ7n7jsxPDqbEvp70/kQ==
+ARC-Message-Signature: i=1; d=subspace.kernel.org; s=arc20261015;
+	a=rsa-sha256; c=relaxed/relaxed; t=1795616621;
+	h=DMARC-Filter:Received:DKIM-Signature:X-Google-DKIM-Signature:
+	 X-Forwarded-Encrypted:X-Gm-Message-State:X-Gm-Gg:X-Received:Received:
+	 From:Subject:Date:Message-Id:MIME-Version:Content-Type:
+	 Content-Transfer-Encoding:X-B4-Tracking:X-Change-ID:To:Cc:X-Mailer;
+	bh=50gSt9hp6GSAIpuWnVDuHjwFxVGn5eyqx3CRupQkIy8=;
+	b=C5PoWyRK+hrm4gRbZ/A0dkr7wF+gXWjJ4tFZEYB45osS9Gd0LDNLB6Nus1Su1tglEtmk
+	 EAkNmnCZd59HKo46aAGL2x+YsJLCTuRAuIJY5ZyKANlKTqOSS1M8gN2lNDZ1+0+KhNoEG
+	 wDzjtp6+Ph4OCBRY1OOCUR+iSz9mZGmh/zBETRjnJRUTYBL9b7gMzCm0Fs8KEe/IxOiDJ
+	 bZuavg+LZBRPK8tbtW8JeGzvDmm8If/Pu/DZMmVIidKHHEnI3XG2QbC+AYNjORHppnH7y
+	 67A+mCKD7s5ZKsIamgQTSbrn7qEuwtLdiBMUMcPbcypv7tX0uFF1qm+MIIbQiHiHrWw==
+ARC-Authentication-Results: i=1; smtp.subspace.kernel.org; 
+	dmarc=pass header.from=linaro.org;
+	spf=pass smtp.mailfrom=linaro.org;
+	dkim=pass header.d=linaro.org header.i=@linaro.org header.a=rsa-sha256 header.s=google header.b=L1FwDLp3;
+	arc=none smtp.remote-ip=209.85.128.51
+Received: from mail-wm1-f51.google.com (mail-wm1-f51.google.com [209.85.128.51])
+	(using TLSv1.3 with cipher TLS_AES_128_GCM_SHA256 (128/128 bits)
+	 key-exchange X25519 server-signature ECDSA (prime256v1) server-digest SHA256)
+	(No client certificate requested)
+	by smtp.subspace.kernel.org (Postfix) with ESMTPS id 83CFE606A334
+	for <devicetree@vger.kernel.org>; Wed, 25 Nov 2026 14:23:41 +0000 (UTC)
+DMARC-Filter: OpenDMARC Filter v1.4.2 smtp.subspace.kernel.org 83CFE606A334
+Authentication-Results: smtp.subspace.kernel.org; dmarc=pass (p=none dis=none) header.from=linaro.org
+Authentication-Results: smtp.subspace.kernel.org; spf=pass smtp.mailfrom=linaro.org
+Authentication-Results: smtp.subspace.kernel.org;
+	dkim=pass (2048-bit key, unprotected) header.d=linaro.org header.i=@linaro.org header.a=rsa-sha256 header.s=google header.b=L1FwDLp3
+Received: by mail-wm1-f51.google.com with SMTP id 5b1f17b1804b1-4bb64c99d2fso55326535e9.3
+        for <devicetree@vger.kernel.org>; Wed, 25 Nov 2026 06:23:41 -0800 (PST)
+DKIM-Signature: v=1; a=rsa-sha256; c=relaxed/relaxed;
+        d=linaro.org; s=google; t=1795616620; x=1796221420; darn=vger.kernel.org;
+        h=cc:to:content-transfer-encoding:content-type:mime-version
+         :message-id:date:subject:from:from:to:cc:subject:date:message-id
+         :reply-to:content-type;
+        bh=50gSt9hp6GSAIpuWnVDuHjwFxVGn5eyqx3CRupQkIy8=;
+        b=L1FwDLp3wHHSO7OHNJzAMqbMI3UzxX+e84R2IhF7FhA+JeTZBxBjUpwtiC4W1qd0jQ
+         6/P62yQTbdXtRzJ/Chi1+ZzOPqKzPLTswybBmQtyQWMvqZrkX6njoV4qLwo/KuXFaPMV
+         YP9bxcFGse8GqHNYMQfFAH8iONsqJ72HnCi9lmW8FWUD+rvAf/X4Kc3irkcnSyY+VfmW
+         PCee0ToykhFaayyMrnwgg0VGw/RYfzR0BeM/9aHsX9CpVscUFq3rPcwoMAEjNhOFW8E6
+         q793a99AUX52CWkhfNi2ZOiooz4UqjtVZHsdmGkJa72PfIVtOOYl20UWfx1uKGOzOjDL
+         XKHA==
+X-Google-DKIM-Signature: v=1; a=rsa-sha256; c=relaxed/relaxed;
+        d=1e100.net; s=20260707; t=1795616620; x=1796221420;
+        h=cc:to:content-transfer-encoding:content-type:mime-version
+         :message-id:date:subject:from:x-gm-gg:x-gm-message-state:from:to:cc
+         :subject:date:message-id:reply-to:content-type;
+        bh=50gSt9hp6GSAIpuWnVDuHjwFxVGn5eyqx3CRupQkIy8=;
+        b=EoOAYazqiiCofxiJO9Q1cOw3B0uptFxELKJhY/KbOas09P9Xe4IAxq2vwlCY9jQIVr
+         FB1UUWv6ZzhkA7mnlhJECvjl1oX6a0F+HmsrtKNqh3QqP83JaqlV83DWV7A/MgeIFjoP
+         vCEW9j8AzEfaQDBbvgPyEYJl/oQlO/UoEdO3/j65W+shxYlPME+F6D7vFmvH+DhqeEqy
+         QemekkmFpWOLFV4Y/2zoTAes1wFKCoeXbmjngskk4PrZEQJzn6u9D3ViLPBgX+5r0js1
+         dttdGp4GtSuwGA+lPT95ApFYr3NEoACwq2H+rvQdcp4TFCy9V3vUKR+gyaeTRFVeUJyT
+         fuvA==
+X-Forwarded-Encrypted: i=1; AL+hErEiq12jEO4xALZrO8lzr1yjQcgRJzrYT4p0INZMkNIkWPcSUzzPaQuLUwzT8Tz2SlfGFz4BeEIuxpDe@vger.kernel.org
+X-Gm-Message-State: APuU4Z8cL4AWPkSQAXxB4rISNT8GbhaRzEfMBTc+nl38rALda39EKeSA
+	K8xbWPeiLRZnW9BeKiN9qmKDVQcffoK/IyPU7nt+FdbRoTSsoXJa6Ny2s4TqHQtRqWQ=
+X-Gm-Gg: AZFdTZdMNHqILsFH8kAvkQ5xzpIQk6kWJo56O/PxQ2WiwQ++cwyIB2Xx/pZsjFn6Vnd
+	trvWliFEVaLNp8KG4Hlrb82C3W89Obcqcuo9K3JIpNGosQx6bGK/zef3sjum+CpT0sEXfr5SEQt
+	mHcDsrjNlCAfpjltdqzlZpnnSo71ggbG1VYEVj/dsbx3iBLLVftPIO6QYcMQ9GjbvMlZEs5uE0N
+	+ZZeiqJUmoABIru29ISE0k2wG3Ib8gny8kr2LtcvMZ8UMUYwwW00WxTaWmpD9xbKjKhwPNJjnIQ
+	oFUMGIqJ1xxy+IKfbWBNTvRzEbDdqFktR7r9nypno1AeO7ue+g4TxqJNCvuJJCS+WKDv6XEnhCs
+	QiDkrT/kSxXrr8rdLOvCUWSfFsGGJZvLcjIakxOD8qIE1k+vY5zQL/Q0GIQJMlk0iBALkkCUFLM
+	aJfcNmyBstpSqa/S2+VY3tUML8x18TRnA1B7Q1shYH+iLFMkZnTCwpNheo2p5l7d5hOagWtK89O
+	Zs1V43TTT9es3HHf9AHwPmOmmT8rrb77jl8IG3G6aqDpzdvTCC0yfgAau/N07xyVCZ6vWpqbd9K
+	N9T9uzHZbub/6O1wCX8eRe7S2AbVmn5oB293PuCnZvY8HvnliQ7rUzo6VkQLCJ9u5k08aWQnk/f
+	zZ/+AKYUbIFn5NVykbMqLdPs3EzwB5Xek6cv30ccalyM=
+X-Received: by 2002:a05:600c:848a:b0:4bb:6626:5a25 with SMTP id 5b1f17b1804b1-4bb88813462mr315204935e9.20.1795616619785;
+        Wed, 25 Nov 2026 06:23:39 -0800 (PST)
+Received: from [127.0.1.1] ([2a02:c7c:5e34:8000:720:5dc9:500c:65bb])
+        by smtp.gmail.com with ESMTPSA id ffacd0b85a97d-4ab6bc8ce06sm33638667f8f.47.2026.11.25.06.23.38
+        (version=TLS1_3 cipher=TLS_AES_256_GCM_SHA384 bits=256/256);
+        Wed, 25 Nov 2026 06:23:39 -0800 (PST)
+From: Alexey Klimov <alexey.klimov@linaro.org>
+Subject: [PATCH v2 0/5] Exynos850 ADC support and soc thermistor
+Date: Wed, 25 Nov 2026 14:23:32 +0000
+Message-Id: <20261125-exynos850_adc-v2-0-26de1c6f1717@linaro.org>
+X-Mailing-List: devicetree@vger.kernel.org
+List-Id: <devicetree.vger.kernel.org>
+List-Post: <mailto:devicetree@vger.kernel.org>
+List-Help: <mailto:devicetree+help@vger.kernel.org>
+List-Subscribe: <mailto:devicetree+subscribe@vger.kernel.org>
+List-Unsubscribe: <mailto:devicetree+unsubscribe@vger.kernel.org>
+List-Owner: <mailto:devicetree+owner@vger.kernel.org>
+Precedence: list
+MIME-Version: 1.0
+Content-Type: text/plain; charset="utf-8"
+Content-Transfer-Encoding: 7bit
+X-B4-Tracking: v=1; b=H4sIAAAAAAAC/13MQQqDMBCF4avIrJuSscSarnqPIiUmow6URJIii
+ uTuTe2uy//B+3ZIFJkS3KodIi2cOPgS9akCOxk/kmBXGmpZN4jYClo3H1Kr5NM4K7QdSDXaWNc
+ aKJ850sDr4T260hOnd4jbwS/4XX+SlPgnLSikuGrsLwqbvtfu/mJvYjiHOEKXc/4AEKyE9qsAA
+ AA=
+X-Change-ID: 20261118-exynos850_adc-9cfe569acd8a
+To: Jonathan Cameron <jic23@kernel.org>, 
+ David Lechner <dlechner@baylibre.com>, 
+ =?utf-8?q?Nuno_S=C3=A1?= <nuno.sa@analog.com>, 
+ Andy Shevchenko <andy@kernel.org>, Rob Herring <robh@kernel.org>, 
+ Krzysztof Kozlowski <krzk+dt@kernel.org>, 
+ Conor Dooley <conor+dt@kernel.org>, 
+ Peter Griffin <peter.griffin@linaro.org>, 
+ Alim Akhtar <alim.akhtar@samsung.com>
+Cc: Sam Protsenko <semen.protsenko@linaro.org>, 
+ Sam Protsenko <joe.skb7@gmail.com>, Krzysztof Kozlowski <krzk@kernel.org>, 
+ linux-iio@vger.kernel.org, devicetree@vger.kernel.org, 
+ linux-arm-kernel@lists.infradead.org, linux-samsung-soc@vger.kernel.org, 
+ Conor Dooley <conor.dooley@microchip.com>
+X-Mailer: b4 0.14.3
+
+Hi all,
+
+This small series adds support for the ADC block found in the Samsung
+Exynos850 SoC and enables the Murata NTC thermistor on the WinLink E850-96
+development board.
+
+Exynos850 ADC is also called ADC v3 in downstream but my understanding is
+that SoC names are more prefered.
+It also relies on PMIC 1.8v regulator which currently represented as a
+dummy one.
+
+First commit adds compatible for device tree bindings, the next two add
+the ->read_value() callback and Exynos850 support in the driver, and the
+last two place things in device tree files for WinLink E850-96 board.
+
+This was tested on mentioned above devboard by reading reported
+temperatures from thermistor.
+
+If dts patches should be split out as a separate series and should go
+separately please let me know.
+
+Signed-off-by: Alexey Klimov <alexey.klimov@linaro.org>
+---
+Changes in v2:
+- split the Exynos850 support patch into two patches: the first one adds
+  the ->read_value() callback and the second one adds Exynos850 support;
+- added an empty line in adc node before status = "disabled";
+- Link to v1: https://lore.kernel.org/r/20261001-exynos850_adc-v1-0-791b3516bb9d@linaro.org
+
+---
+Alexey Klimov (5):
+      dt-bindings: iio: adc: samsung,exynos: Add Exynos850 compatible
+      iio: adc: exynos_adc: add ->read_value() callback
+      iio: adc: exynos_adc: add Exynos850 support
+      arm64: dts: exynos850: add ADC node
+      arm64: dts: exynos850-e850-96: add soc thermistor node
+
+ .../bindings/iio/adc/samsung,exynos-adc.yaml       |  1 +
+ arch/arm64/boot/dts/exynos/exynos850-e850-96.dts   | 22 ++++++++
+ arch/arm64/boot/dts/exynos/exynos850.dtsi          | 11 ++++
+ drivers/iio/adc/exynos_adc.c                       | 66 +++++++++++++++++++++-
+ 4 files changed, 98 insertions(+), 2 deletions(-)
+---
+base-commit: 7cfbf79c66c63e807ea452abf0546e6f6d6833a6
+change-id: 20261118-exynos850_adc-9cfe569acd8a
+
+Best regards,
+-- 
+Alexey Klimov <alexey.klimov@linaro.org>
+
+
+From mboxrd@z Thu Jan  1 00:00:00 1970
+Authentication-Results: smtp.subspace.kernel.org; arc=none smtp.remote-ip=209.85.221.42
+ARC-Seal: i=1; d=subspace.kernel.org; s=arc20261015; a=rsa-sha256; cv=none;
+	t=1795616622;
+	b=WW6hwJdS7fD88NIZ0SENES5R/ZZkp9799IggP38+GiGZdvs6X1udfYjb+k3H+gUkZ3HH
+	 mU8NO1dIN5QbvL8BMFmfIfqCKEHTyebGQC2lbmNkN6KGeD+BR15p2pIXlSjZoXFX/zcRU
+	 NQvxKdKqWN/st+yucPL+Zx9L+Qb+M42MEm+3UTVuJODu72G5Utvpus4gDnhBDIxJ8b4Tl
+	 YVccoKHfpDJgitbmUEKVr++JuPZvuhleXdHOwdvvey7ve9eBUq1colAqNdYKEDNXJoYKB
+	 X2cw8+eusqsa4rFYF3m06K/17/RSACVUvFQNgcvSsqB4zG39q1DUS/jW/nPFOYBETWw==
+ARC-Message-Signature: i=1; d=subspace.kernel.org; s=arc20261015;
+	a=rsa-sha256; c=relaxed/relaxed; t=1795616622;
+	h=DMARC-Filter:Received:DKIM-Signature:X-Google-DKIM-Signature:
+	 X-Forwarded-Encrypted:X-Gm-Message-State:X-Gm-Gg:X-Received:Received:
+	 From:Date:Subject:MIME-Version:Content-Type:Content-Transfer-Encoding:
+	 Message-Id:References:In-Reply-To:To:Cc:X-Mailer;
+	bh=KKiLkuiHStesk5TE8OyB7f604YZ0z47hf89flcQlAyI=;
+	b=RVGL9VHrGyWH/wjqFV8ymIK4c7y6BqWnM/fMO3k35q4oXu1SpnwayL2EtwABGFp7FCf1
+	 zS4Gjymh4gkHL8sEkkfSIFWd3MlzHda6DE6J/2vcouhtUnvIDhTl7ICmVUs8MX+IRejyf
+	 LGEdYdzKApGNVHx5vu4AexBz1LqYtC4PlPeUbODz2iNJPk3O8TeSFsUojuY6fGhSV25mw
+	 q4XUSnvBcK+kDIacVHaBKlV8Zi037Zy4T4Rd7shGldhGcbxBZRty6EG0dP45Yajcddq7S
+	 7cypxu+LJ3KCCiGxAHzOH+cfFxaX8wXIHwVal7t9MqAtdt67F0aYIvFNz0BvvwYfeuA==
+ARC-Authentication-Results: i=1; smtp.subspace.kernel.org; 
+	dmarc=pass header.from=linaro.org;
+	spf=pass smtp.mailfrom=linaro.org;
+	dkim=pass header.d=linaro.org header.i=@linaro.org header.a=rsa-sha256 header.s=google header.b="gg/btqQS";
+	arc=none smtp.remote-ip=209.85.221.42
+Received: from mail-wr1-f42.google.com (mail-wr1-f42.google.com [209.85.221.42])
+	(using TLSv1.3 with cipher TLS_AES_128_GCM_SHA256 (128/128 bits)
+	 key-exchange X25519 server-signature ECDSA (prime256v1) server-digest SHA256)
+	(No client certificate requested)
+	by smtp.subspace.kernel.org (Postfix) with ESMTPS id 9332E606A326
+	for <devicetree@vger.kernel.org>; Wed, 25 Nov 2026 14:23:42 +0000 (UTC)
+DMARC-Filter: OpenDMARC Filter v1.4.2 smtp.subspace.kernel.org 9332E606A326
+Authentication-Results: smtp.subspace.kernel.org; dmarc=pass (p=none dis=none) header.from=linaro.org
+Authentication-Results: smtp.subspace.kernel.org; spf=pass smtp.mailfrom=linaro.org
+Authentication-Results: smtp.subspace.kernel.org;
+	dkim=pass (2048-bit key) header.d=linaro.org header.i=@linaro.org header.a=rsa-sha256 header.s=google header.b=gg/btqQS
+Received: by mail-wr1-f42.google.com with SMTP id ffacd0b85a97d-498f5fa4f70so4769161f8f.0
+        for <devicetree@vger.kernel.org>; Wed, 25 Nov 2026 06:23:42 -0800 (PST)
+DKIM-Signature: v=1; a=rsa-sha256; c=relaxed/relaxed;
+        d=linaro.org; s=google; t=1795616621; x=1796221421; darn=vger.kernel.org;
+        h=cc:to:in-reply-to:references:message-id:content-transfer-encoding
+         :content-type:mime-version:subject:date:from:from:to:cc:subject:date
+         :message-id:reply-to:content-type;
+        bh=KKiLkuiHStesk5TE8OyB7f604YZ0z47hf89flcQlAyI=;
+        b=gg/btqQS5JggZWL3TBR5DJZDXCrqBrKtiCDjEW3U1VgUBoIKe/l0584+imxrJZ3Qml
+         GW+Z9qFJDUSQolFMA4ISs3sWUKXpeKX4V44CMTWwUCKE7KcjCoDktCxaEDL4ZXV3wjA5
+         kLOVWN2tWPwrtu2uMg6xL7whDmSwfN9W1sOYybgw2bDqmm3K8EbEgaVPdn1jSJJ2NVkX
+         ajq+L0ei0ME3Pf99yPOR31DhDDyp6wweFXm/hvGih1zNycY0kNpgKzhOVzHIrEsGyjIM
+         YPJ8gzEZ83xabgHMKdMnKX3d6JDh5Bp6MF8ktuthl0nK+liF8D5D9xyjGKqmkHDqaWGu
+         UMlQ==
+X-Google-DKIM-Signature: v=1; a=rsa-sha256; c=relaxed/relaxed;
+        d=1e100.net; s=20260707; t=1795616621; x=1796221421;
+        h=cc:to:in-reply-to:references:message-id:content-transfer-encoding
+         :content-type:mime-version:subject:date:from:x-gm-gg
+         :x-gm-message-state:from:to:cc:subject:date:message-id:reply-to
+         :content-type;
+        bh=KKiLkuiHStesk5TE8OyB7f604YZ0z47hf89flcQlAyI=;
+        b=1Jxiv4BtZXqfN8XhhGvJpXUBjj+Xk4SGuySJBP6SjSroF3mW3CzIkcIyzJIVHFKTl8
+         GvvpsP40Lq4cIw3OjGfrzJDlN16+RUkCiSpekSR18CXYY2RYpRgd/6l4RtJyRQrfuqxu
+         PFWBm5LJxmJBW1lStFiu1FSJc0nP/N6KJa0btQ+OAQGtbTSyzP0HbIdKuT5n+HFNJqiE
+         wKFlT+4GtyTwXxQTSRQNKwxf7DviK435zUlCnSdAImHvY9rz79FQmS9hCOKCX2+JWTk1
+         tMmH/RNmhfH6x16jkbgvyCPVSLwSW+yBsZfQmnasSLXhpFkk+X24rdwjXCIkdegGKBIh
+         xTTA==
+X-Forwarded-Encrypted: i=1; AL+hErGH2unAMrcZMNFEQSC3FtmfjisZZ89z4ocdEVhWvgiqsaB8viAEswjaz3vxk0fvsGQfugq2ej8dyfTV@vger.kernel.org
+X-Gm-Message-State: APuU4Z9U+o5mQIU6zrwxid7+hlqemKJ0DipT9YEGxUkG74mVLNvNsrF8
+	bxnfvQhVooZWDKtgdlhNL60tMs9K5plfu7pPtkb81wvKylIRDikQ18Icpryj4oj0KfI=
+X-Gm-Gg: AZFdTZd2D6Lnb3kcLGEm2qFYA0GVB995YqzGxB2N8RkqX3V29LQEEyIdkS5HFaS4MHL
+	cxKblSA9JoVbZuSQcWUBe/D1PveSxXXgV8sV5pfGlxO6QqsHT9qCnoJTLu1N/5otdx18iEjDXTZ
+	dwYhAM2u9xDqR21UQK+bk2nMxLlf1tRPxuDGyR1yJisMJzyNbsPky463nFCoeeYBwcge27RZSUk
+	qDih07qbpkzExE3AMrSegoB/Ds9wstiG0hSG7xRa4e9DD2kRLdt+fum/cgOqamTOlVqBRLmP+eL
+	E2pvNCwB93RR+QH/lIplegXjyksWfbWn4I5hlbDHty4yYjm4NyocX+IMVUljLut0067C7ecNF3k
+	ELwMj+5mvuUrdXuxlwzUz9Z+VbNHT2aN5LVORi3y9GPVPmRsycr0Fn+IxSm6AnX5rSJkm0tlZeU
+	Mxmc+0eUWOHoToy7Zghrrb+I77qTshK0lB1tOTpK1bvvdlPahQlpuBR0rLy4Lwa/3srv/f09SkS
+	926ghrD7axDtC52ZKBCchrkALQHzEKknPXnIlCPTLwUQxBsKxEQDQWor5pg/qQY19ObTQOZMFCl
+	BsPTslCeCmEi9yJ0IYg20cZjWJnowKPU5Br+Elbx3F8/VkHBuiMui4lxOUh/4Xq96cKmXT4Dut0
+	jPCoeknlLf/igIsglLYgFLw==
+X-Received: by 2002:a05:6000:41d2:b0:48b:1296:52ec with SMTP id ffacd0b85a97d-4abb0c5d65amr34428066f8f.18.1795616620901;
+        Wed, 25 Nov 2026 06:23:40 -0800 (PST)
+Received: from [127.0.1.1] ([2a02:c7c:5e34:8000:720:5dc9:500c:65bb])
+        by smtp.gmail.com with ESMTPSA id ffacd0b85a97d-4ab6bc8ce06sm33638667f8f.47.2026.11.25.06.23.39
+        (version=TLS1_3 cipher=TLS_AES_256_GCM_SHA384 bits=256/256);
+        Wed, 25 Nov 2026 06:23:40 -0800 (PST)
+From: Alexey Klimov <alexey.klimov@linaro.org>
+Date: Wed, 25 Nov 2026 14:23:33 +0000
+Subject: [PATCH v2 1/5] dt-bindings: iio: adc: samsung,exynos: Add
+ Exynos850 compatible
+X-Mailing-List: devicetree@vger.kernel.org
+List-Id: <devicetree.vger.kernel.org>
+List-Post: <mailto:devicetree@vger.kernel.org>
+List-Help: <mailto:devicetree+help@vger.kernel.org>
+List-Subscribe: <mailto:devicetree+subscribe@vger.kernel.org>
+List-Unsubscribe: <mailto:devicetree+unsubscribe@vger.kernel.org>
+List-Owner: <mailto:devicetree+owner@vger.kernel.org>
+Precedence: list
+MIME-Version: 1.0
+Content-Type: text/plain; charset="utf-8"
+Content-Transfer-Encoding: 7bit
+Message-Id: <20261125-exynos850_adc-v2-1-26de1c6f1717@linaro.org>
+References: <20261125-exynos850_adc-v2-0-26de1c6f1717@linaro.org>
+In-Reply-To: <20261125-exynos850_adc-v2-0-26de1c6f1717@linaro.org>
+To: Jonathan Cameron <jic23@kernel.org>, 
+ David Lechner <dlechner@baylibre.com>, 
+ =?utf-8?q?Nuno_S=C3=A1?= <nuno.sa@analog.com>, 
+ Andy Shevchenko <andy@kernel.org>, Rob Herring <robh@kernel.org>, 
+ Krzysztof Kozlowski <krzk+dt@kernel.org>, 
+ Conor Dooley <conor+dt@kernel.org>, 
+ Peter Griffin <peter.griffin@linaro.org>, 
+ Alim Akhtar <alim.akhtar@samsung.com>
+Cc: Sam Protsenko <semen.protsenko@linaro.org>, 
+ Sam Protsenko <joe.skb7@gmail.com>, Krzysztof Kozlowski <krzk@kernel.org>, 
+ linux-iio@vger.kernel.org, devicetree@vger.kernel.org, 
+ linux-arm-kernel@lists.infradead.org, linux-samsung-soc@vger.kernel.org, 
+ Conor Dooley <conor.dooley@microchip.com>
+X-Mailer: b4 0.14.3
+
+The Exynos850 SoC contains an ADC block within the CMGP block.
+While similar to existing Exynos ADC v2 blocks, its data register is
+located at a different base offset (0x08) hence a new compatible.
+
+Add "samsung,exynos850-adc" to the devicetree bindings to differentiate
+it from existing Exynos ADC variants.
+
+Acked-by: Conor Dooley <conor.dooley@microchip.com>
+Signed-off-by: Alexey Klimov <alexey.klimov@linaro.org>
+---
+ Documentation/devicetree/bindings/iio/adc/samsung,exynos-adc.yaml | 1 +
+ 1 file changed, 1 insertion(+)
+
+diff --git a/Documentation/devicetree/bindings/iio/adc/samsung,exynos-adc.yaml b/Documentation/devicetree/bindings/iio/adc/samsung,exynos-adc.yaml
+index def879f6ed20..90a220e3b78d 100644
+--- a/Documentation/devicetree/bindings/iio/adc/samsung,exynos-adc.yaml
++++ b/Documentation/devicetree/bindings/iio/adc/samsung,exynos-adc.yaml
+@@ -18,6 +18,7 @@ properties:
+           - samsung,exynos3250-adc
+           - samsung,exynos4212-adc                # Exynos4212 and Exynos4412
+           - samsung,exynos7-adc
++          - samsung,exynos850-adc
+           - samsung,s3c6410-adc
+           - samsung,s5pv210-adc
+       - items:
+
+-- 
+2.53.0
+
+
+From mboxrd@z Thu Jan  1 00:00:00 1970
+Authentication-Results: smtp.subspace.kernel.org; arc=none smtp.remote-ip=209.85.221.54
+ARC-Seal: i=1; d=subspace.kernel.org; s=arc20261015; a=rsa-sha256; cv=none;
+	t=1795616624;
+	b=hkaqvxXoUgCJYNvDBWxqxL4yykcDGK4i9ZZ5QfJ+ymA0PhBQuot2/kawdshKZUGEK5bA
+	 5Oex/cnCDw6h6yisgwCP97LCBaOZVSfOj06x+g+AptRq/OCYQM9xrBTEzyhWfpOS2L/Xg
+	 oQbeJ3q4UDjPjufieHNnxRim+TnEKXw7d2OtnJ4AFdy52M2tgHRnUvzl/T/dG6u6yTysG
+	 mhisIHvBbA7RLLI4h/tN1fSxhsU4+l020myzYd4Lv7kxjK9zZyJj04PGsSw2Kw+un/Q8i
+	 BsYnfmt7g1VLd/neyg+jJLdQ+jBeITio7VBXewLC6pFV0bR1nxKaoDfHosag7VAoFAg==
+ARC-Message-Signature: i=1; d=subspace.kernel.org; s=arc20261015;
+	a=rsa-sha256; c=relaxed/relaxed; t=1795616624;
+	h=DMARC-Filter:Received:DKIM-Signature:X-Google-DKIM-Signature:
+	 X-Forwarded-Encrypted:X-Gm-Message-State:X-Gm-Gg:X-Received:Received:
+	 From:Date:Subject:MIME-Version:Content-Type:Content-Transfer-Encoding:
+	 Message-Id:References:In-Reply-To:To:Cc:X-Mailer;
+	bh=XcsPi3qvnIrsdxjh28gNxRodworsSCcyn+GNHNwrRhE=;
+	b=tz/eF1wbZ9nSqPpO4YSl4bjuehz7E2Vs2oX9a9hzKmuLozhKgbv/09UNYCpCXfSMg43y
+	 wr0rKOy6ytJGBVWa74IY5+S1EsfT25EpEfw3cE0ME6u/7iGFCa7uyxhHYoI5BHbxeBSJO
+	 z7M3cwE5q5fro6lDarwxYyKtaQZVhAbIi7yOofjJLx0UtPkrtKn2X0FabIxuGu4jON0Fo
+	 S4vCi/VheTYN+8JfYPIOlhD+ZjeOD7j/eHcbWbk3h7HGkoq8LyhejqO5HxBGDnMOvQxGx
+	 rWytqjRLbmWOu/4efiruJKxRNyqR7om5X+nsOlIxh7E58ylMTUkr+4k6ZNFW0V6dU8g==
+ARC-Authentication-Results: i=1; smtp.subspace.kernel.org; 
+	dmarc=pass header.from=linaro.org;
+	spf=pass smtp.mailfrom=linaro.org;
+	dkim=pass header.d=linaro.org header.i=@linaro.org header.a=rsa-sha256 header.s=google header.b=zSRPf0Ga;
+	arc=none smtp.remote-ip=209.85.221.54
+Received: from mail-wr1-f54.google.com (mail-wr1-f54.google.com [209.85.221.54])
+	(using TLSv1.3 with cipher TLS_AES_128_GCM_SHA256 (128/128 bits)
+	 key-exchange X25519 server-signature ECDSA (prime256v1) server-digest SHA256)
+	(No client certificate requested)
+	by smtp.subspace.kernel.org (Postfix) with ESMTPS id A4561606A32D
+	for <devicetree@vger.kernel.org>; Wed, 25 Nov 2026 14:23:43 +0000 (UTC)
+DMARC-Filter: OpenDMARC Filter v1.4.2 smtp.subspace.kernel.org A4561606A32D
+Authentication-Results: smtp.subspace.kernel.org; dmarc=pass (p=none dis=none) header.from=linaro.org
+Authentication-Results: smtp.subspace.kernel.org; spf=pass smtp.mailfrom=linaro.org
+Authentication-Results: smtp.subspace.kernel.org;
+	dkim=pass (2048-bit key) header.d=linaro.org header.i=@linaro.org header.a=rsa-sha256 header.s=google header.b=zSRPf0Ga
+Received: by mail-wr1-f54.google.com with SMTP id ffacd0b85a97d-48e47347279so3530621f8f.1
+        for <devicetree@vger.kernel.org>; Wed, 25 Nov 2026 06:23:43 -0800 (PST)
+DKIM-Signature: v=1; a=rsa-sha256; c=relaxed/relaxed;
+        d=linaro.org; s=google; t=1795616622; x=1796221422; darn=vger.kernel.org;
+        h=cc:to:in-reply-to:references:message-id:content-transfer-encoding
+         :content-type:mime-version:subject:date:from:from:to:cc:subject:date
+         :message-id:reply-to:content-type;
+        bh=XcsPi3qvnIrsdxjh28gNxRodworsSCcyn+GNHNwrRhE=;
+        b=zSRPf0GaSxYn6WB59LekBw8DtzCIiRITMNpj6fxnvi7Mcvl1SVAq2IfQBui3mZrVIZ
+         UAzDUFArtgCznflzWqJDcZtEwsZcjh1boX/y++Sty31fL7KE6OrkAfkPrmHVpeErcZzS
+         lToPf6l2QHRbYp+aNC7BGrHeK/uIvm1Cg4z1ShCVz3fGx41HwrOO8/Am10NMjKifqCPA
+         HAlOXBEr2q8Uv7BL0T/9EyDqgWlTngO8yiOTvldiQ8NeXQMWiPJxxFUHPomHkqrK0OAN
+         GwJYyIR8Oe/Usx3KacEOpadWbof3LBP3+MfXfhMZI7ICcFd/ehtN/GWGaJhS3lynteKc
+         jdog==
+X-Google-DKIM-Signature: v=1; a=rsa-sha256; c=relaxed/relaxed;
+        d=1e100.net; s=20260707; t=1795616622; x=1796221422;
+        h=cc:to:in-reply-to:references:message-id:content-transfer-encoding
+         :content-type:mime-version:subject:date:from:x-gm-gg
+         :x-gm-message-state:from:to:cc:subject:date:message-id:reply-to
+         :content-type;
+        bh=XcsPi3qvnIrsdxjh28gNxRodworsSCcyn+GNHNwrRhE=;
+        b=HcKYDBEKXOAnhjKUeyszSMSL9J012S4KxzpiWgbL1gO+QEmWZ45A6aSqjCm4fSramp
+         OsBhSRCvrPhXWWq9hRwHZqYIx5h/zBy7gMeahYNuZ8KCz8TzvnGVBkVZKPXw9LNayhBI
+         7pYXi/IiyCDFAATbK4QdHcqKtzWYMkXZhtk6Hs9CYHhX8dpXV2BC+G6zypuM6CcUYQvt
+         brQq8xoFRRP0N+gC+NVxjOwHRk3+AL0DT4kWzTOfVK/x9D1KuZj1H1Z0/TdCWhAaF6hz
+         YLLrz7dAlPeXfkwe3rPGWhImlSJQpu5MVq75sjzOFm5r9L2nsVjYasd4Sp5QsgUcl+Db
+         HfwA==
+X-Forwarded-Encrypted: i=1; AL+hErHmu8A48KNMDuj8isnSk3+G4ULaHyr/BhlBBI7Wj0uunuvxUNXPvb0dzTkAPt3CEj67Ka7Oi01reZhX@vger.kernel.org
+X-Gm-Message-State: APuU4Z/LNX0R//hj+HUF+cIAeZvauk5byoA9FPiVnLusGxCLjUQo221r
+	u9bwT+PwtN5+95Rb/vEH8odkrBL6G2XOPSBw8y31eXt80htc1Z9lN39msZpiutO3bls=
+X-Gm-Gg: AZFdTZewn+KEt9WXa9ozA2n+GvON+rcgGFF0127eeQINlGAtSkqMkjomAPAOe/k7Sk/
+	PSOOITYQ7M++NeCQ0UWZ/bABqbsK+DAFdje7JNVk8snaWAOkt4rjJAHtsebm/NQ0ATeNZYz5Xje
+	jGZgvDVV1xGgqvn7t/rFhtWgndzKbXHORewDxJmoiNx4Y84MfRNveCD1MQVnD6RL9J03z3wjWUY
+	elGFaGoOJt94vxNyUsLa4XDlpPHFHfREyH2FOZ2sLc1AsFh9vpmtoYz5WAFVfM+C2C+AfkKBHOm
+	OPaR7/w3/F4xR/Ews/j51kInSLu2ndDrX0R15bQws9/M1jDBogVSqDkM8iAghf0X4dFi4gRMn1z
+	D1d0RfWz13DXbfS+v5/WzVcyyqCmzUmyk6hosKy/Rekc1Lkc7w107OPE4+ciSAJAAwOEp6fJWaa
+	RLTyusvKtqFL7ocw+emdN7hsgiNQ1xGbmd0KM/SKnrwu0R2SWFKT5bbuXganQtvAYwqfdCZQQa+
+	jZ60OnRuBwmFKwA+9MpPr5GCZc2U9Hl97QyZj24H3lOgoDkZlHw7iB+/WeGtrFuzKyMNTVxLQjd
+	7PT3keF0l6epdjj63c+YlfDD8So7N7GybPA06bVVzQLyDjCjzS2ws7RSk7qfBX4k04LWO9HTyVJ
+	F88tOEYFlip03QaQd13Qi6w==
+X-Received: by 2002:a5d:428b:0:b0:49d:78ad:a2ec with SMTP id ffacd0b85a97d-4abb47b1ba6mr27250862f8f.25.1795616622030;
+        Wed, 25 Nov 2026 06:23:42 -0800 (PST)
+Received: from [127.0.1.1] ([2a02:c7c:5e34:8000:720:5dc9:500c:65bb])
+        by smtp.gmail.com with ESMTPSA id ffacd0b85a97d-4ab6bc8ce06sm33638667f8f.47.2026.11.25.06.23.41
+        (version=TLS1_3 cipher=TLS_AES_256_GCM_SHA384 bits=256/256);
+        Wed, 25 Nov 2026 06:23:41 -0800 (PST)
+From: Alexey Klimov <alexey.klimov@linaro.org>
+Date: Wed, 25 Nov 2026 14:23:34 +0000
+Subject: [PATCH v2 2/5] iio: adc: exynos_adc: add ->read_value() callback
+X-Mailing-List: devicetree@vger.kernel.org
+List-Id: <devicetree.vger.kernel.org>
+List-Post: <mailto:devicetree@vger.kernel.org>
+List-Help: <mailto:devicetree+help@vger.kernel.org>
+List-Subscribe: <mailto:devicetree+subscribe@vger.kernel.org>
+List-Unsubscribe: <mailto:devicetree+unsubscribe@vger.kernel.org>
+List-Owner: <mailto:devicetree+owner@vger.kernel.org>
+Precedence: list
+MIME-Version: 1.0
+Content-Type: text/plain; charset="utf-8"
+Content-Transfer-Encoding: 7bit
+Message-Id: <20261125-exynos850_adc-v2-2-26de1c6f1717@linaro.org>
+References: <20261125-exynos850_adc-v2-0-26de1c6f1717@linaro.org>
+In-Reply-To: <20261125-exynos850_adc-v2-0-26de1c6f1717@linaro.org>
+To: Jonathan Cameron <jic23@kernel.org>, 
+ David Lechner <dlechner@baylibre.com>, 
+ =?utf-8?q?Nuno_S=C3=A1?= <nuno.sa@analog.com>, 
+ Andy Shevchenko <andy@kernel.org>, Rob Herring <robh@kernel.org>, 
+ Krzysztof Kozlowski <krzk+dt@kernel.org>, 
+ Conor Dooley <conor+dt@kernel.org>, 
+ Peter Griffin <peter.griffin@linaro.org>, 
+ Alim Akhtar <alim.akhtar@samsung.com>
+Cc: Sam Protsenko <semen.protsenko@linaro.org>, 
+ Sam Protsenko <joe.skb7@gmail.com>, Krzysztof Kozlowski <krzk@kernel.org>, 
+ linux-iio@vger.kernel.org, devicetree@vger.kernel.org, 
+ linux-arm-kernel@lists.infradead.org, linux-samsung-soc@vger.kernel.org
+X-Mailer: b4 0.14.3
+
+The ADC data register offset differs between SoCs. In preparation for
+adding Exynos850 support, abstract reading the conversion result into a
+->read_value() callback in struct exynos_adc_data.
+
+Add exynos_adc_v1_read_value() for the existing SoCs and use it from the
+interrupt handler. No functional change intended.
+
+Signed-off-by: Alexey Klimov <alexey.klimov@linaro.org>
+---
+ drivers/iio/adc/exynos_adc.c | 16 ++++++++++++++--
+ 1 file changed, 14 insertions(+), 2 deletions(-)
+
+diff --git a/drivers/iio/adc/exynos_adc.c b/drivers/iio/adc/exynos_adc.c
+index c1a0061b16ca..a1124a418f29 100644
+--- a/drivers/iio/adc/exynos_adc.c
++++ b/drivers/iio/adc/exynos_adc.c
+@@ -133,6 +133,7 @@ struct exynos_adc_data {
+ 	void (*exit_hw)(struct exynos_adc *info);
+ 	void (*clear_irq)(struct exynos_adc *info);
+ 	void (*start_conv)(struct exynos_adc *info, unsigned long addr);
++	u32 (*read_value)(struct exynos_adc *info);
+ };
+ 
+ static void exynos_adc_unprepare_clk(struct exynos_adc *info)
+@@ -195,6 +196,11 @@ static int exynos_adc_enable_clk(struct exynos_adc *info)
+ 	return 0;
+ }
+ 
++static u32 exynos_adc_v1_read_value(struct exynos_adc *info)
++{
++	return readl(ADC_V1_DATX(info->regs)) & info->data->mask;
++}
++
+ static void exynos_adc_v1_init_hw(struct exynos_adc *info)
+ {
+ 	u32 con1;
+@@ -252,6 +258,7 @@ static const struct exynos_adc_data exynos4212_adc_data = {
+ 	.exit_hw	= exynos_adc_v1_exit_hw,
+ 	.clear_irq	= exynos_adc_v1_clear_irq,
+ 	.start_conv	= exynos_adc_v1_start_conv,
++	.read_value	= exynos_adc_v1_read_value,
+ };
+ 
+ static const struct exynos_adc_data exynos_adc_v1_data = {
+@@ -264,6 +271,7 @@ static const struct exynos_adc_data exynos_adc_v1_data = {
+ 	.exit_hw	= exynos_adc_v1_exit_hw,
+ 	.clear_irq	= exynos_adc_v1_clear_irq,
+ 	.start_conv	= exynos_adc_v1_start_conv,
++	.read_value	= exynos_adc_v1_read_value,
+ };
+ 
+ static const struct exynos_adc_data exynos_adc_s5pv210_data = {
+@@ -274,6 +282,7 @@ static const struct exynos_adc_data exynos_adc_s5pv210_data = {
+ 	.exit_hw	= exynos_adc_v1_exit_hw,
+ 	.clear_irq	= exynos_adc_v1_clear_irq,
+ 	.start_conv	= exynos_adc_v1_start_conv,
++	.read_value	= exynos_adc_v1_read_value,
+ };
+ 
+ static void exynos_adc_s3c64xx_start_conv(struct exynos_adc *info,
+@@ -295,6 +304,7 @@ static struct exynos_adc_data const exynos_adc_s3c64xx_data = {
+ 	.exit_hw	= exynos_adc_v1_exit_hw,
+ 	.clear_irq	= exynos_adc_v1_clear_irq,
+ 	.start_conv	= exynos_adc_s3c64xx_start_conv,
++	.read_value	= exynos_adc_v1_read_value,
+ };
+ 
+ static void exynos_adc_v2_init_hw(struct exynos_adc *info)
+@@ -356,6 +366,7 @@ static const struct exynos_adc_data exynos_adc_v2_data = {
+ 	.exit_hw	= exynos_adc_v2_exit_hw,
+ 	.clear_irq	= exynos_adc_v2_clear_irq,
+ 	.start_conv	= exynos_adc_v2_start_conv,
++	.read_value	= exynos_adc_v1_read_value,
+ };
+ 
+ static const struct exynos_adc_data exynos3250_adc_data = {
+@@ -369,6 +380,7 @@ static const struct exynos_adc_data exynos3250_adc_data = {
+ 	.exit_hw	= exynos_adc_v2_exit_hw,
+ 	.clear_irq	= exynos_adc_v2_clear_irq,
+ 	.start_conv	= exynos_adc_v2_start_conv,
++	.read_value	= exynos_adc_v1_read_value,
+ };
+ 
+ static void exynos_adc_exynos7_init_hw(struct exynos_adc *info)
+@@ -395,6 +407,7 @@ static const struct exynos_adc_data exynos7_adc_data = {
+ 	.exit_hw	= exynos_adc_v2_exit_hw,
+ 	.clear_irq	= exynos_adc_v2_clear_irq,
+ 	.start_conv	= exynos_adc_v2_start_conv,
++	.read_value	= exynos_adc_v1_read_value,
+ };
+ 
+ static const struct of_device_id exynos_adc_match[] = {
+@@ -484,10 +497,9 @@ static int exynos_read_raw(struct iio_dev *indio_dev,
+ static irqreturn_t exynos_adc_isr(int irq, void *dev_id)
+ {
+ 	struct exynos_adc *info = dev_id;
+-	u32 mask = info->data->mask;
+ 
+ 	/* Read value */
+-	info->value = readl(ADC_V1_DATX(info->regs)) & mask;
++	info->value = info->data->read_value(info);
+ 
+ 	/* clear irq */
+ 	if (info->data->clear_irq)
+
+-- 
+2.53.0
+
+
+From mboxrd@z Thu Jan  1 00:00:00 1970
+Authentication-Results: smtp.subspace.kernel.org; arc=none smtp.remote-ip=209.85.128.44
+ARC-Seal: i=1; d=subspace.kernel.org; s=arc20261015; a=rsa-sha256; cv=none;
+	t=1795616625;
+	b=g3iGJojBoz20z3E348xo7X6hY8ftMfta0OF3nSEPAZpVcxf0IQvDFz26eQsdFCnqQ93K
+	 906yHknDbeTKlnEQMhMNF2tTh3ztAp1QFY/tXAqDbaAqHcsSCgKL4VsACVHWAMZphxzDi
+	 I/CCIS4t59gzzDf0W+bnQEPKo2OPzM7I1EkdCqaMDg8wjJzp2pMbFD8CEwcIvyiHC1eiD
+	 i8MEe1/L/6mxSvtqv4WhMSrq+Dm8K4Nhjn9M6n0L1ZEkWb4t9aQ1NpM5nanxXWSuOWOjJ
+	 otJUp5fPs3n9UNSryxAJYkD0PXRHfsWiJP1qiLRX2TDiFZJzhVaTTz1yNDz483IaQ+A==
+ARC-Message-Signature: i=1; d=subspace.kernel.org; s=arc20261015;
+	a=rsa-sha256; c=relaxed/relaxed; t=1795616625;
+	h=DMARC-Filter:Received:DKIM-Signature:X-Google-DKIM-Signature:
+	 X-Forwarded-Encrypted:X-Gm-Message-State:X-Gm-Gg:X-Received:Received:
+	 From:Date:Subject:MIME-Version:Content-Type:Content-Transfer-Encoding:
+	 Message-Id:References:In-Reply-To:To:Cc:X-Mailer;
+	bh=0/aFPQt49ikbeQUDeEJ95DjEIDG8hIXLsnOyjwQr970=;
+	b=ZNAB0eBDOQn0/uPWJKU7Zzs+vCit8ZZI9TcWkdbsjsoVdQZrjaXBuUPN9YDrArCC38zW
+	 kMVqUERYryC4LjZ9u+qRoa2TJvJ1b7bFzCEdcggKhNIEuMURuCXvcGNUJATB46XiXFB6T
+	 /E3WKmlXFy937G1sbCInfl6zhelwntU+ekHS0AfAQhCs9l0si6pPRXPzXZw2G2aPvKqMc
+	 //Ds9aUGOeSUgGdeDMLItLaNbN5EwuX/PPMh/p40jTDLwqwgUowxHimR9qlscLN7fqSn9
+	 q5q57cgSH+1EOObii5hFLVwt0QuohBhuslEMofwwkeFxJTMjZDsKuRs6K7I8w7BrBLA==
+ARC-Authentication-Results: i=1; smtp.subspace.kernel.org; 
+	dmarc=pass header.from=linaro.org;
+	spf=pass smtp.mailfrom=linaro.org;
+	dkim=pass header.d=linaro.org header.i=@linaro.org header.a=rsa-sha256 header.s=google header.b=hiJcPhUU;
+	arc=none smtp.remote-ip=209.85.128.44
+Received: from mail-wm1-f44.google.com (mail-wm1-f44.google.com [209.85.128.44])
+	(using TLSv1.3 with cipher TLS_AES_128_GCM_SHA256 (128/128 bits)
+	 key-exchange X25519 server-signature ECDSA (prime256v1) server-digest SHA256)
+	(No client certificate requested)
+	by smtp.subspace.kernel.org (Postfix) with ESMTPS id E9F92606A32E
+	for <devicetree@vger.kernel.org>; Wed, 25 Nov 2026 14:23:44 +0000 (UTC)
+DMARC-Filter: OpenDMARC Filter v1.4.2 smtp.subspace.kernel.org E9F92606A32E
+Authentication-Results: smtp.subspace.kernel.org; dmarc=pass (p=none dis=none) header.from=linaro.org
+Authentication-Results: smtp.subspace.kernel.org; spf=pass smtp.mailfrom=linaro.org
+Authentication-Results: smtp.subspace.kernel.org;
+	dkim=pass (2048-bit key) header.d=linaro.org header.i=@linaro.org header.a=rsa-sha256 header.s=google header.b=hiJcPhUU
+Received: by mail-wm1-f44.google.com with SMTP id 5b1f17b1804b1-4a2d6d01ecbso31703155e9.0
+        for <devicetree@vger.kernel.org>; Wed, 25 Nov 2026 06:23:44 -0800 (PST)
+DKIM-Signature: v=1; a=rsa-sha256; c=relaxed/relaxed;
+        d=linaro.org; s=google; t=1795616623; x=1796221423; darn=vger.kernel.org;
+        h=cc:to:in-reply-to:references:message-id:content-transfer-encoding
+         :content-type:mime-version:subject:date:from:from:to:cc:subject:date
+         :message-id:reply-to:content-type;
+        bh=0/aFPQt49ikbeQUDeEJ95DjEIDG8hIXLsnOyjwQr970=;
+        b=hiJcPhUULAmPztjzWi/HrHtJ9NlPw0ZsmybzonAHMZG3H7hf5ktLxpZKK2WpGaRmCU
+         7465xBkTFmS1/bfrtmtkafpgUPmTwg9+lIqBpUf45FbO1SEZopixDcjb0s4LeseVkc+u
+         zIUeYKMAs9yZrb3vj39jbA69KUpl6jBt2qFybYiwATe4KlBLkIHVkPk8syLbLoqNrKh0
+         A0GPjX/O+QsT7CZObIuq+21p3gG1LPVVg/uJbWJzRmcWG3vgSVa5Ie45HsJb2ekOXVnv
+         TjBdCErxqS2XwEchv/ECFoTCqp6NeZ3Z+z1+EVFyKb+CYzHra63jzqNWVmpgv8kyhARW
+         bP+w==
+X-Google-DKIM-Signature: v=1; a=rsa-sha256; c=relaxed/relaxed;
+        d=1e100.net; s=20260707; t=1795616623; x=1796221423;
+        h=cc:to:in-reply-to:references:message-id:content-transfer-encoding
+         :content-type:mime-version:subject:date:from:x-gm-gg
+         :x-gm-message-state:from:to:cc:subject:date:message-id:reply-to
+         :content-type;
+        bh=0/aFPQt49ikbeQUDeEJ95DjEIDG8hIXLsnOyjwQr970=;
+        b=hfIueSJr1B6+bTXXSivF/dWs3Fa7bp9B/+1EFChejpygdXQ/u5LkJHyAySxDYzYu04
+         Z5xDSnkYd8EKq/5I5wuUntxhuOTEJmZf/aVV29tBH7d9M/48SLZIEEBQQQrDSnGQiniV
+         ibQoHtqhyNZ+YkmjyYnum5+m0ZiROmUPW4C/etloZN7/b9dbBT86hFanD7alR75hlaIX
+         MBm14fARbPTr+n8wN3YRX5eVMbPrio2UeoMJlIe1naySgdKbRrRLAsJHckbbUHrjoLpF
+         EOmTinrIhOVcy553f5MhWb6KCe+mTcy/4FOzG87ixqe9q48jNGZAk6aO2QakCd4ulNIh
+         r8dw==
+X-Forwarded-Encrypted: i=1; AL+hErHZKqaz36Cbzl4xaPhMvE4kI0GGSGN431cp/w1RdLMofezG81sxs2lhNuf0vkRhyP4vedXmRyjFjGxx@vger.kernel.org
+X-Gm-Message-State: APuU4Z+c2Uoav2DlVXkbfkWzgZEkq4ilQkbz/74yTaIoNA3hw9xZbEZg
+	ReXFHrCHBqIccya7WUhVYl7rWhm59BLa0Ag6LvFPJX95Z/c34Dzws9wEukSfxx1z1uE=
+X-Gm-Gg: AZFdTZcXIBglggCz7tke4KHYtXE6PzGlL23OBDYcYR/N1sWuCoL0bzcM3cOF0CpIljK
+	L5RvLg0joq7MNbdXFoRPYpTHPAed7/0pIfdlj9uOAiPcbqQcOX/TpqxPv0Gw+lLnbLwM9gPoDHo
+	PBs9MBf5NKCGw6QC4lla8sDDlq6VAhKvnEIsbQWgzEfObXHN7fyDNuYoAnAXut3LsPhnfhhyvkR
+	4QP3XfNJ4JVjh3D0Icuv07pFV5YiS8WN1LFLaYYwDsfi01vgMNtMrJ1iB6x/0pSYmUfGt3YZDoC
+	oWHMzN4SB5kcyT836ElKxFFkELfC7lYsGNY3ZD7dfsprpVH2hhdgr+Z2IPHikat3gpzAd0gLW3x
+	Izh/zAxO+qAc2vp0fT1D+LCc9IEGA5U+pO4Yy/1gwrTI519cR3YPvr/8VJgbEwdPnLqSMV9kV99
+	SjmMiT5A5gw2JBJWTtj9v/xgjj8t+k+UWx0i2LDcHTGDfxd3fOwG09/m1zDqj9KwEnhDAlw4Yxh
+	zH4jd1AaKoUY8BU57w9/8zX7Vcir/aiU737hLfj8h4AGceA+7HZ9izfqO+tPE7MzCNUHEreCy8Q
+	AQUfHJRyYNV5n8eOyqBByQccIb0+VJVArVuxZdVunqM3IbYM7903s51ef7GEfHVLJXPPHbBn/th
+	xFTzT+To2BQ4eA4r6DipSX34=
+X-Received: by 2002:a05:600c:3ba3:b0:4bb:6118:4c9a with SMTP id 5b1f17b1804b1-4bb88819940mr421222855e9.30.1795616623233;
+        Wed, 25 Nov 2026 06:23:43 -0800 (PST)
+Received: from [127.0.1.1] ([2a02:c7c:5e34:8000:720:5dc9:500c:65bb])
+        by smtp.gmail.com with ESMTPSA id ffacd0b85a97d-4ab6bc8ce06sm33638667f8f.47.2026.11.25.06.23.42
+        (version=TLS1_3 cipher=TLS_AES_256_GCM_SHA384 bits=256/256);
+        Wed, 25 Nov 2026 06:23:42 -0800 (PST)
+From: Alexey Klimov <alexey.klimov@linaro.org>
+Date: Wed, 25 Nov 2026 14:23:35 +0000
+Subject: [PATCH v2 3/5] iio: adc: exynos_adc: add Exynos850 support
+X-Mailing-List: devicetree@vger.kernel.org
+List-Id: <devicetree.vger.kernel.org>
+List-Post: <mailto:devicetree@vger.kernel.org>
+List-Help: <mailto:devicetree+help@vger.kernel.org>
+List-Subscribe: <mailto:devicetree+subscribe@vger.kernel.org>
+List-Unsubscribe: <mailto:devicetree+unsubscribe@vger.kernel.org>
+List-Owner: <mailto:devicetree+owner@vger.kernel.org>
+Precedence: list
+MIME-Version: 1.0
+Content-Type: text/plain; charset="utf-8"
+Content-Transfer-Encoding: 7bit
+Message-Id: <20261125-exynos850_adc-v2-3-26de1c6f1717@linaro.org>
+References: <20261125-exynos850_adc-v2-0-26de1c6f1717@linaro.org>
+In-Reply-To: <20261125-exynos850_adc-v2-0-26de1c6f1717@linaro.org>
+To: Jonathan Cameron <jic23@kernel.org>, 
+ David Lechner <dlechner@baylibre.com>, 
+ =?utf-8?q?Nuno_S=C3=A1?= <nuno.sa@analog.com>, 
+ Andy Shevchenko <andy@kernel.org>, Rob Herring <robh@kernel.org>, 
+ Krzysztof Kozlowski <krzk+dt@kernel.org>, 
+ Conor Dooley <conor+dt@kernel.org>, 
+ Peter Griffin <peter.griffin@linaro.org>, 
+ Alim Akhtar <alim.akhtar@samsung.com>
+Cc: Sam Protsenko <semen.protsenko@linaro.org>, 
+ Sam Protsenko <joe.skb7@gmail.com>, Krzysztof Kozlowski <krzk@kernel.org>, 
+ linux-iio@vger.kernel.org, devicetree@vger.kernel.org, 
+ linux-arm-kernel@lists.infradead.org, linux-samsung-soc@vger.kernel.org
+X-Mailer: b4 0.14.3
+
+The Exynos850 ADC controller located inside the CMGP block differs from
+other Exynos ADC controllers, mainly in its register layout.
+Specifically, the data register sits at offset 0x08.
+
+Add the exynos850_adc_data struct that describes Exynos850 ADC ops.
+It also requires its own hardware initialization and exit routines.
+Add them as well.
+
+Signed-off-by: Alexey Klimov <alexey.klimov@linaro.org>
+---
+ drivers/iio/adc/exynos_adc.c | 50 ++++++++++++++++++++++++++++++++++++++++++++
+ 1 file changed, 50 insertions(+)
+
+diff --git a/drivers/iio/adc/exynos_adc.c b/drivers/iio/adc/exynos_adc.c
+index a1124a418f29..3e9b5d28b922 100644
+--- a/drivers/iio/adc/exynos_adc.c
++++ b/drivers/iio/adc/exynos_adc.c
+@@ -46,6 +46,8 @@
+ #define ADC_V2_INT_ST(x)	((x) + 0x14)
+ #define ADC_V2_VER(x)		((x) + 0x20)
+ 
++#define ADC_EXYNOS850_DAT(x)	((x) + 0x08)
++
+ /* Bit definitions for ADC_V1 */
+ #define ADC_V1_CON_RES		(1u << 16)
+ #define ADC_V1_CON_PRSCEN	(1u << 14)
+@@ -410,6 +412,51 @@ static const struct exynos_adc_data exynos7_adc_data = {
+ 	.read_value	= exynos_adc_v1_read_value,
+ };
+ 
++static void exynos850_adc_init_hw(struct exynos_adc *info)
++{
++	u32 con1, con2;
++
++	con1 = ADC_V2_CON1_SOFT_RESET;
++	writel(con1, ADC_V2_CON1(info->regs));
++
++	/* Bring out of reset */
++	writel(0, ADC_V2_CON1(info->regs));
++
++	/* 64 times conversion */
++	con2 = ADC_V2_CON2_C_TIME(6);
++	writel(con2, ADC_V2_CON2(info->regs));
++
++	writel(1, ADC_V2_INT_EN(info->regs));
++}
++
++static void exynos850_adc_exit_hw(struct exynos_adc *info)
++{
++	u32 con2;
++
++	con2 = readl(ADC_V2_CON2(info->regs));
++	con2 &= ~ADC_V2_CON2_C_TIME(7);
++	writel(con2, ADC_V2_CON2(info->regs));
++
++	writel(0, ADC_V2_INT_EN(info->regs));
++}
++
++static u32 exynos850_adc_read_value(struct exynos_adc *info)
++{
++	return readl(ADC_EXYNOS850_DAT(info->regs)) & info->data->mask;
++}
++
++static const struct exynos_adc_data exynos850_adc_data = {
++	.num_channels	= MAX_ADC_V2_CHANNELS,
++	.mask		= ADC_DATX_MASK, /* 12 bit ADC resolution */
++	.needs_adc_phy	= false,
++
++	.init_hw	= exynos850_adc_init_hw,
++	.exit_hw	= exynos850_adc_exit_hw,
++	.clear_irq	= exynos_adc_v2_clear_irq,
++	.start_conv	= exynos_adc_v2_start_conv,
++	.read_value	= exynos850_adc_read_value,
++};
++
+ static const struct of_device_id exynos_adc_match[] = {
+ 	{
+ 		.compatible = "samsung,s3c6410-adc",
+@@ -432,6 +479,9 @@ static const struct of_device_id exynos_adc_match[] = {
+ 	}, {
+ 		.compatible = "samsung,exynos7-adc",
+ 		.data = &exynos7_adc_data,
++	}, {
++		.compatible = "samsung,exynos850-adc",
++		.data = &exynos850_adc_data,
+ 	},
+ 	{ }
+ };
+
+-- 
+2.53.0
+
+
+From mboxrd@z Thu Jan  1 00:00:00 1970
+Authentication-Results: smtp.subspace.kernel.org; arc=none smtp.remote-ip=209.85.221.51
+ARC-Seal: i=1; d=subspace.kernel.org; s=arc20261015; a=rsa-sha256; cv=none;
+	t=1795616627;
+	b=24Rz/O8WuLZ6tys1tgwh86cXxPIL2KhVuCs3jYtoldefT92xPfcitoX8+Q+TI0hfdPPO
+	 s6JaFFApXAjbZ/mkXUda53H1p0omyGRuk2Bmgyt5D9qJO9a0Ap8sbRmFSAQp/GY/YCdot
+	 /eiyKZN8y8ZVsZCxwM+Wl0Jf7OkJR7ooFsBHBV01tZHeHm7zLrseKQRn4GWR+XzZBUmgk
+	 pIXU1aa6alGQkXP+DAiTRJSmGo6970H4HzWOLQw/XHuq8OfxxhbWOFTq7BO5kf/awmlkw
+	 UBS+lshyFoKOO+E068Omdmt7U2vcBX/AWaJH6WIW+lWT6OwPc2lv/1WbPlIuQ023KOw==
+ARC-Message-Signature: i=1; d=subspace.kernel.org; s=arc20261015;
+	a=rsa-sha256; c=relaxed/relaxed; t=1795616627;
+	h=DMARC-Filter:Received:DKIM-Signature:X-Google-DKIM-Signature:
+	 X-Forwarded-Encrypted:X-Gm-Message-State:X-Gm-Gg:X-Received:Received:
+	 From:Date:Subject:MIME-Version:Content-Type:Content-Transfer-Encoding:
+	 Message-Id:References:In-Reply-To:To:Cc:X-Mailer;
+	bh=W/tWqCt9Fy+4s0v2ubcz5FyoYjRxKRthZCQi1c9cxS4=;
+	b=WR6AVf7fQVViGB/ErWI2VI0JmcOmLTl5sOOSHxjgVeXS7N3KzO1SCsor1IbeRGDschAx
+	 31GDH7BKZ6hQFGrCEmXpSbRbS28HQaH3s/DpUSJLZ0NPlYfHcFKB+ol2fchpFodY2dILo
+	 utwLTq6dAGc1+nJx/iMtuXeFzH1NwPhlcik9hxoz7FxDVMOqvpiZiBFCgWmXH6HGixGVa
+	 YZ1A5NXtVuQ3jZjCn3ZzGKYyQNLGwGE8Wl6idUTHB3lk1rgjpExyIbOxuRQGZixh9zZxZ
+	 YSy7WukeDUGY2CS3rjmJgNJHhkEmyoLNjOLSfprvpnT3OJjUlJNHhhclKUkNQrMPDlg==
+ARC-Authentication-Results: i=1; smtp.subspace.kernel.org; 
+	dmarc=pass header.from=linaro.org;
+	spf=pass smtp.mailfrom=linaro.org;
+	dkim=pass header.d=linaro.org header.i=@linaro.org header.a=rsa-sha256 header.s=google header.b=A0sRnbpd;
+	arc=none smtp.remote-ip=209.85.221.51
+Received: from mail-wr1-f51.google.com (mail-wr1-f51.google.com [209.85.221.51])
+	(using TLSv1.3 with cipher TLS_AES_128_GCM_SHA256 (128/128 bits)
+	 key-exchange X25519 server-signature ECDSA (prime256v1) server-digest SHA256)
+	(No client certificate requested)
+	by smtp.subspace.kernel.org (Postfix) with ESMTPS id 0397F606A334
+	for <devicetree@vger.kernel.org>; Wed, 25 Nov 2026 14:23:45 +0000 (UTC)
+DMARC-Filter: OpenDMARC Filter v1.4.2 smtp.subspace.kernel.org 0397F606A334
+Authentication-Results: smtp.subspace.kernel.org; dmarc=pass (p=none dis=none) header.from=linaro.org
+Authentication-Results: smtp.subspace.kernel.org; spf=pass smtp.mailfrom=linaro.org
+Authentication-Results: smtp.subspace.kernel.org;
+	dkim=pass (2048-bit key) header.d=linaro.org header.i=@linaro.org header.a=rsa-sha256 header.s=google header.b=A0sRnbpd
+Received: by mail-wr1-f51.google.com with SMTP id ffacd0b85a97d-490c3ae81d3so3664161f8f.2
+        for <devicetree@vger.kernel.org>; Wed, 25 Nov 2026 06:23:45 -0800 (PST)
+DKIM-Signature: v=1; a=rsa-sha256; c=relaxed/relaxed;
+        d=linaro.org; s=google; t=1795616624; x=1796221424; darn=vger.kernel.org;
+        h=cc:to:in-reply-to:references:message-id:content-transfer-encoding
+         :content-type:mime-version:subject:date:from:from:to:cc:subject:date
+         :message-id:reply-to:content-type;
+        bh=W/tWqCt9Fy+4s0v2ubcz5FyoYjRxKRthZCQi1c9cxS4=;
+        b=A0sRnbpdEp9bRwWm7n1SKo07iYgVbG4yS+gCF3Kw3P53kdbbL10p7APEcPps4zUEkL
+         AegJrjCRe+13LmBOZt1u2XpQFfogVQkHH6rnhfADXugUhZf3577Ny72g8tjqqOHMhBV1
+         KymRC2cRCY6oHj/MrUXx/Oc3/+mKr0bindxjTz0TRFl9QBYJGjzJMTnaYBAAUVnuuKrq
+         oHeYZKe0DG7bfX/5wfnFRLDpiyQQITqXoHWixZ1Dwj4K0LxUekBinW6xBWpa55kbVOux
+         kkYhQ55BvBU9Q7nT8GzjvxhFPE5FsBsRBSJTmHrIwelPvNjWjsOo0pTE4LNDxKegTbY4
+         q1OA==
+X-Google-DKIM-Signature: v=1; a=rsa-sha256; c=relaxed/relaxed;
+        d=1e100.net; s=20260707; t=1795616624; x=1796221424;
+        h=cc:to:in-reply-to:references:message-id:content-transfer-encoding
+         :content-type:mime-version:subject:date:from:x-gm-gg
+         :x-gm-message-state:from:to:cc:subject:date:message-id:reply-to
+         :content-type;
+        bh=W/tWqCt9Fy+4s0v2ubcz5FyoYjRxKRthZCQi1c9cxS4=;
+        b=IwEgim1DDJlO3sIMFShyyx8uG39cMZ+QD3GKojgpKXinSkq3Ey//+x1tjxlYQvQ7Od
+         09m/Hw1JbnYuj96yo5sx+6MB+RgddqJQZ0W7MNKF1Vue07ERhEeU008If+vnAo7wuynE
+         Eq6tDG0tgdC5gQsf97yVcq6MvhdsndskXAwt9X8hYLYMmiFhQcvQJqzihXmFsHrOwGkc
+         JnmPiHFosQ/fWBBG3oZHIf3ZbXNNauSZhGwDsWNwxsQPpp22jOWcap67FIFog9J0a+Vj
+         0YbQ/99UqDTHPWKYjuFmk7hK/0HzTCrih5ba+VWhpKZmBEF/LD+bUHOK9mD7XnFvZlW7
+         xn8A==
+X-Forwarded-Encrypted: i=1; AL+hErG3nzpQbJokAL0aKXGHrxZUYq5zfaz6/p1iw7c6o17Baih327bKFYVZ25wcieH4JozUEC+lwsZSbCCo@vger.kernel.org
+X-Gm-Message-State: APuU4Z9oX1BwFEArPgtlbZZeJW8lBud7/iCy64WLJYL9XCUOpGuhKb+a
+	L0oCX7xIR81pJAUpqRrt8+s5lW+caH3vaHztpxgUDcvhJ+8HFGuxpbLmPmOab1EyHAw=
+X-Gm-Gg: AZFdTZfRv+Xny4ckQYH1xKMqD2+VCUaMz2BoHWeYoApYD/8pZ3ZNZSS4sIWn3CH/cls
+	DSITJ42BqmvyXmV/coTHZzrnOVbicyHeHow1Twj59OrU1qK7cWSp+ff/Ylzba89BY0ymizNhkay
+	DpNJkIhguJv+xWSjX0YZAnF/AI7DqVaHGNBE3A5DwQ8sJV8U9GaZy+s3C093Plji27fqpreC5Oo
+	5zDtcSZLOospZy34U32uLkouY7kOlrsmR575BK4FDmm9SDThu1GyT9R3u5jwtuUxes3Tic+kXLM
+	9omDIs7DUV8SkfFBbFQ+a6jnlGcGTrYrscn6DPF7iPVV9tAaYAxSkwDUYnSM8PtquzoPjLO/S8G
+	EzNH05bhB2GXcyGm7/5aKDBN+6ues4rs7Pvi4v583PniXYKL9PyfcUhS2UHMHAB8297E25xyFEb
+	cOd1cfAd1LhP2qzNAHuwjGJ4TqYl65oZRhb1DqBuEgH6xIzUdzFjeyWqRWWnObFc/v725aoScSs
+	3Hqph7ZSi4XTQvEyz93PFVndIKKdNkCkTuilo/HjOXvogr2JRRMslXMB25SvNr/BAMx8ybZ5JXb
+	r37rX8liEB+UiXg3ZeYrLpSakzy9v24ILcdEUkK5HUBD02J9wj4fFxUtmD4p0LNEY9Ba0ISew22
+	T98bdxbq5IuXIA6HdNiljKlaTkNSe8AsBZ+vZlXVdVjc=
+X-Received: by 2002:a05:6000:2401:b0:4b4:2ce4:6dc4 with SMTP id ffacd0b85a97d-4b42ce46e8amr17140435f8f.48.1795616624336;
+        Wed, 25 Nov 2026 06:23:44 -0800 (PST)
+Received: from [127.0.1.1] ([2a02:c7c:5e34:8000:720:5dc9:500c:65bb])
+        by smtp.gmail.com with ESMTPSA id ffacd0b85a97d-4ab6bc8ce06sm33638667f8f.47.2026.11.25.06.23.43
+        (version=TLS1_3 cipher=TLS_AES_256_GCM_SHA384 bits=256/256);
+        Wed, 25 Nov 2026 06:23:43 -0800 (PST)
+From: Alexey Klimov <alexey.klimov@linaro.org>
+Date: Wed, 25 Nov 2026 14:23:36 +0000
+Subject: [PATCH v2 4/5] arm64: dts: exynos850: add ADC node
+X-Mailing-List: devicetree@vger.kernel.org
+List-Id: <devicetree.vger.kernel.org>
+List-Post: <mailto:devicetree@vger.kernel.org>
+List-Help: <mailto:devicetree+help@vger.kernel.org>
+List-Subscribe: <mailto:devicetree+subscribe@vger.kernel.org>
+List-Unsubscribe: <mailto:devicetree+unsubscribe@vger.kernel.org>
+List-Owner: <mailto:devicetree+owner@vger.kernel.org>
+Precedence: list
+MIME-Version: 1.0
+Content-Type: text/plain; charset="utf-8"
+Content-Transfer-Encoding: 7bit
+Message-Id: <20261125-exynos850_adc-v2-4-26de1c6f1717@linaro.org>
+References: <20261125-exynos850_adc-v2-0-26de1c6f1717@linaro.org>
+In-Reply-To: <20261125-exynos850_adc-v2-0-26de1c6f1717@linaro.org>
+To: Jonathan Cameron <jic23@kernel.org>, 
+ David Lechner <dlechner@baylibre.com>, 
+ =?utf-8?q?Nuno_S=C3=A1?= <nuno.sa@analog.com>, 
+ Andy Shevchenko <andy@kernel.org>, Rob Herring <robh@kernel.org>, 
+ Krzysztof Kozlowski <krzk+dt@kernel.org>, 
+ Conor Dooley <conor+dt@kernel.org>, 
+ Peter Griffin <peter.griffin@linaro.org>, 
+ Alim Akhtar <alim.akhtar@samsung.com>
+Cc: Sam Protsenko <semen.protsenko@linaro.org>, 
+ Sam Protsenko <joe.skb7@gmail.com>, Krzysztof Kozlowski <krzk@kernel.org>, 
+ linux-iio@vger.kernel.org, devicetree@vger.kernel.org, 
+ linux-arm-kernel@lists.infradead.org, linux-samsung-soc@vger.kernel.org
+X-Mailer: b4 0.14.3
+
+Exynos850 SoC has the ADC controller within CMGP (common GPIO) block.
+Add DT node that describes it.
+
+Reviewed-by: Peter Griffin <peter.griffin@linaro.org>
+Signed-off-by: Alexey Klimov <alexey.klimov@linaro.org>
+---
+ arch/arm64/boot/dts/exynos/exynos850.dtsi | 11 +++++++++++
+ 1 file changed, 11 insertions(+)
+
+diff --git a/arch/arm64/boot/dts/exynos/exynos850.dtsi b/arch/arm64/boot/dts/exynos/exynos850.dtsi
+index ace747fa80c4..feac3ebc4de9 100644
+--- a/arch/arm64/boot/dts/exynos/exynos850.dtsi
++++ b/arch/arm64/boot/dts/exynos/exynos850.dtsi
+@@ -354,6 +354,17 @@ cmu_cmgp: clock-controller@11c00000 {
+ 			clock-names = "oscclk", "gout_clkcmu_cmgp_bus";
+ 		};
+ 
++		exynos_adc: adc@11c40000 {
++			compatible = "samsung,exynos850-adc";
++			reg = <0x11c40000 0x100>;
++			interrupts = <GIC_SPI 0 IRQ_TYPE_LEVEL_HIGH>;
++			#io-channel-cells = <1>;
++			clocks = <&cmu_cmgp CLK_GOUT_CMGP_ADC_S0_PCLK>;
++			clock-names = "adc";
++
++			status = "disabled";
++		};
++
+ 		cmu_core: clock-controller@12000000 {
+ 			compatible = "samsung,exynos850-cmu-core";
+ 			reg = <0x12000000 0x8000>;
+
+-- 
+2.53.0
+
+
+From mboxrd@z Thu Jan  1 00:00:00 1970
+Authentication-Results: smtp.subspace.kernel.org; arc=none smtp.remote-ip=209.85.221.45
+ARC-Seal: i=1; d=subspace.kernel.org; s=arc20261015; a=rsa-sha256; cv=none;
+	t=1795616627;
+	b=e60Li/ad+YkP78xIe1rUqXZOk3xXFYDSTZfwjouT5qQLy9xMZquK91Ps/XwGUHxN+CoP
+	 nob+Npsaf17v8CofOG16lj8+kAiQsaosyxUYlpXRFB8nnjCXMuV/i33aloRhaYMg/vQ3G
+	 vZD/QvlE8+XhrD+BYozEEXPNAlHwzGCBJq4S2JO2K2GLwhyu4KyJ1olgfYbJgaS3gGoRB
+	 n68h8p1bdXBcvLu8H9aaBLuf8IWFj2S7w8ngeOl1u0A+miI5tOEoFGPFuhbF9Q+MDiPNu
+	 x//dc+L3JKUk24/BF+b6hPGYerbOFGou+xFg9sph4LE7333EFGQf2W4tjSTfeVpKyqA==
+ARC-Message-Signature: i=1; d=subspace.kernel.org; s=arc20261015;
+	a=rsa-sha256; c=relaxed/relaxed; t=1795616627;
+	h=DMARC-Filter:Received:DKIM-Signature:X-Google-DKIM-Signature:
+	 X-Forwarded-Encrypted:X-Gm-Message-State:X-Gm-Gg:X-Received:Received:
+	 From:Date:Subject:MIME-Version:Content-Type:Content-Transfer-Encoding:
+	 Message-Id:References:In-Reply-To:To:Cc:X-Mailer;
+	bh=Ny39IB2+v/C8PeHVkJtEArwIrXSQ2C53NR3LzL5C2wQ=;
+	b=ahn2ZMkIODQc+S6GHniMWhsj3/c5M4brZUi5zryA4e/lW71c3nTtRQa5v+EATb3tHHpO
+	 NVzzccQT/NT0l/DyN6RnFsBuuWAGB8VWThghLKI3qu9CXdDpIbohWdXi06A+zqymGx9xw
+	 skkcT74LSIwavGB5rmDP4iHDo2Cdrq3gE6wwYndrWBo5xObVm5tLH9wnj/Vq0SN/a3DgB
+	 viErHNhsRBCw2rjVSoHoLalVQPGJ04ENkivVgWYcVC1jOSMAPpie/zyQ5JO5mXte6t1Jz
+	 p8V+9TmuHG7nMG3S1Ijmvo23MeVYVve+f+Q7t6lZQoKU5xwUvjc43ABBSSDvp6YTMhQ==
+ARC-Authentication-Results: i=1; smtp.subspace.kernel.org; 
+	dmarc=pass header.from=linaro.org;
+	spf=pass smtp.mailfrom=linaro.org;
+	dkim=pass header.d=linaro.org header.i=@linaro.org header.a=rsa-sha256 header.s=google header.b=izlRGHSP;
+	arc=none smtp.remote-ip=209.85.221.45
+Received: from mail-wr1-f45.google.com (mail-wr1-f45.google.com [209.85.221.45])
+	(using TLSv1.3 with cipher TLS_AES_128_GCM_SHA256 (128/128 bits)
+	 key-exchange X25519 server-signature ECDSA (prime256v1) server-digest SHA256)
+	(No client certificate requested)
+	by smtp.subspace.kernel.org (Postfix) with ESMTPS id 0F32F606A329
+	for <devicetree@vger.kernel.org>; Wed, 25 Nov 2026 14:23:46 +0000 (UTC)
+DMARC-Filter: OpenDMARC Filter v1.4.2 smtp.subspace.kernel.org 0F32F606A329
+Authentication-Results: smtp.subspace.kernel.org; dmarc=pass (p=none dis=none) header.from=linaro.org
+Authentication-Results: smtp.subspace.kernel.org; spf=pass smtp.mailfrom=linaro.org
+Authentication-Results: smtp.subspace.kernel.org;
+	dkim=pass (2048-bit key) header.d=linaro.org header.i=@linaro.org header.a=rsa-sha256 header.s=google header.b=izlRGHSP
+Received: by mail-wr1-f45.google.com with SMTP id ffacd0b85a97d-48e47347279so3530658f8f.1
+        for <devicetree@vger.kernel.org>; Wed, 25 Nov 2026 06:23:46 -0800 (PST)
+DKIM-Signature: v=1; a=rsa-sha256; c=relaxed/relaxed;
+        d=linaro.org; s=google; t=1795616625; x=1796221425; darn=vger.kernel.org;
+        h=cc:to:in-reply-to:references:message-id:content-transfer-encoding
+         :content-type:mime-version:subject:date:from:from:to:cc:subject:date
+         :message-id:reply-to:content-type;
+        bh=Ny39IB2+v/C8PeHVkJtEArwIrXSQ2C53NR3LzL5C2wQ=;
+        b=izlRGHSPk22Pur8KnK80kIAy9Me7FWkb05DdT2sFdYCSPlI+/bTGF27iUjHjw+Nipc
+         X3MKhms6E4YCZM/I2CdXMBy83WPurlDASiPn1RsO/1SKm6EWYtxJU3VY0Rj2/3ygjY3i
+         FL4gzAG9koSN3qQF8HhR71CAz15ItOYTmdqwUUe7x0d112vku2Whlbnm33QUK5oIQVjM
+         9pcCFBCvZkfdTj7yUOcLOjwWvevosMHHPyFThtM2vkA8ZQ815jFJGM8LHyoGJwZiB/fh
+         eTrv1LCuV37cVTlZKdIvzsBd4W3tTw1AwjMF721yFpJuQqn+HNoVREFfR+Qtc4j242/c
+         SF2w==
+X-Google-DKIM-Signature: v=1; a=rsa-sha256; c=relaxed/relaxed;
+        d=1e100.net; s=20260707; t=1795616625; x=1796221425;
+        h=cc:to:in-reply-to:references:message-id:content-transfer-encoding
+         :content-type:mime-version:subject:date:from:x-gm-gg
+         :x-gm-message-state:from:to:cc:subject:date:message-id:reply-to
+         :content-type;
+        bh=Ny39IB2+v/C8PeHVkJtEArwIrXSQ2C53NR3LzL5C2wQ=;
+        b=hKdMH6P+qIi7Wex+eHK0g2fRI/ozcL0IgbO0tzYj5A/ZPhKp9RJl/8j3EufOjDdr6i
+         wWg/Aq32oQrzPHuBDD2E+g5dSF89gAnT9rnorCvRRJ9kLANV18bD0XIGhEXlKP0tiQ2V
+         6hUxnoTRM4lQPb/6f33v7S2vbTvkmSE3pxQXv0renHHudd+f4Ckf3c9zBCMrg1CnorK8
+         j8anmh+2Oib9t7V89NgvyyaJyibAfs7+xq5n3eglmyNwuZ/Dtj9PC5iDUrIw2adnj98g
+         vibmfH1XjJohpwgMnxbqaDYA2pjJIcgpicOxi+F+mhf7wuC+suMyY+U6wOewDhEwaUtE
+         5tww==
+X-Forwarded-Encrypted: i=1; AL+hErGLJA53Y3CihfGufGNVynCOyuWNGOwQQl0Jv5qwMSqFWY64ruyaZORGNi46BfYZKNo0kuRzA7e5ImGE@vger.kernel.org
+X-Gm-Message-State: APuU4Z/52xsqh+G/tgyiFh5yWUb0u+G+2mreCjmmveWgMOSopzi4hN9a
+	oHlIVgrg5wSdhP0BZ5TMi1RnZjg9ri1iRMcx6Yi0CTHhGx2s+VqCmGFU6qU3ng0DDqo=
+X-Gm-Gg: AZFdTZcXyiAnjDfuenglSDb08dGvhZVF1Cf03WDZmmmbW3R2XBEpScugTQEZq+hDjr/
+	AFwfKdA+wRO4TjWOGBuDV4ljBE/Ug/XUyYDxO1UwBdogovLke6zkqixwHDQ+EG/fZLMChqOGJB9
+	H8f8gjwBJJU8wURcCwhij/kKMYh1dZZD4uRFbR4xuCYDKxWWAaZoUamNjOqOxSTigyc3vYZz2tp
+	Wp85dSiIZ0/eAO40Ck9jM/lWv+VU6XGcK6OH0pIReSMZBHHntjLaLrQuJlENzW8fmlUtoIBtQ3A
+	RbCGJWvCaubRFtCmURdH4S16i3I7PL75KR9MRMQTUuiF0ORQY/cKf3YiCb4IWP0fhRjTHcNMHsf
+	vSezlceqECMJoDSUbymgIR3DZBRqmGiGsCwE1nsmK6/JTf1HMWfADtL6l+K14odc+ZfXkEB9smB
+	6r3uCB+QW1UewdV+l1jmu+cQdQVrGwsNgIlJ0EID7JPDKuto4nziN3kiZRmFPbEpaJH5IVoXG2C
+	WyiX6UErLQ2ecHC8aEfdpoHSmS0FJ1EuFYHW1zKdgpQHUCNu+rWHKdY+veah9BHvYDjcT65bIqo
+	C1BX+LIRL6f57UMKiBaiHB0YP2PaN16BAoPzbRRGH3ja9/5HYgnssyS4U1vGk0Cyj+L7i2kD430
+	AIwhicFjpQHAMdmFYtTaoiw==
+X-Received: by 2002:a05:6000:2883:b0:4a7:a52f:a2be with SMTP id ffacd0b85a97d-4abb3678d88mr30767537f8f.13.1795616625424;
+        Wed, 25 Nov 2026 06:23:45 -0800 (PST)
+Received: from [127.0.1.1] ([2a02:c7c:5e34:8000:720:5dc9:500c:65bb])
+        by smtp.gmail.com with ESMTPSA id ffacd0b85a97d-4ab6bc8ce06sm33638667f8f.47.2026.11.25.06.23.44
+        (version=TLS1_3 cipher=TLS_AES_256_GCM_SHA384 bits=256/256);
+        Wed, 25 Nov 2026 06:23:45 -0800 (PST)
+From: Alexey Klimov <alexey.klimov@linaro.org>
+Date: Wed, 25 Nov 2026 14:23:37 +0000
+Subject: [PATCH v2 5/5] arm64: dts: exynos850-e850-96: add soc thermistor
+ node
+X-Mailing-List: devicetree@vger.kernel.org
+List-Id: <devicetree.vger.kernel.org>
+List-Post: <mailto:devicetree@vger.kernel.org>
+List-Help: <mailto:devicetree+help@vger.kernel.org>
+List-Subscribe: <mailto:devicetree+subscribe@vger.kernel.org>
+List-Unsubscribe: <mailto:devicetree+unsubscribe@vger.kernel.org>
+List-Owner: <mailto:devicetree+owner@vger.kernel.org>
+Precedence: list
+MIME-Version: 1.0
+Content-Type: text/plain; charset="utf-8"
+Content-Transfer-Encoding: 7bit
+Message-Id: <20261125-exynos850_adc-v2-5-26de1c6f1717@linaro.org>
+References: <20261125-exynos850_adc-v2-0-26de1c6f1717@linaro.org>
+In-Reply-To: <20261125-exynos850_adc-v2-0-26de1c6f1717@linaro.org>
+To: Jonathan Cameron <jic23@kernel.org>, 
+ David Lechner <dlechner@baylibre.com>, 
+ =?utf-8?q?Nuno_S=C3=A1?= <nuno.sa@analog.com>, 
+ Andy Shevchenko <andy@kernel.org>, Rob Herring <robh@kernel.org>, 
+ Krzysztof Kozlowski <krzk+dt@kernel.org>, 
+ Conor Dooley <conor+dt@kernel.org>, 
+ Peter Griffin <peter.griffin@linaro.org>, 
+ Alim Akhtar <alim.akhtar@samsung.com>
+Cc: Sam Protsenko <semen.protsenko@linaro.org>, 
+ Sam Protsenko <joe.skb7@gmail.com>, Krzysztof Kozlowski <krzk@kernel.org>, 
+ linux-iio@vger.kernel.org, devicetree@vger.kernel.org, 
+ linux-arm-kernel@lists.infradead.org, linux-samsung-soc@vger.kernel.org
+X-Mailer: b4 0.14.3
+
+The WinLink E850-96 board has a Murata NCP03WF104 NTC thermistor placed
+near the SoC package die and connected to channel 0 of the CMGP ADC.
+
+Enable the ADC node, define a dummy 1.8V regulator supply for ADC, and
+add the board-level thermistor node linked to channel 0 of exynos_adc.
+Regulator is represented as a dummy one because we lack PMIC support and
+should be replaced with a real one when PMIC support will be implemented.
+
+Reviewed-by: Peter Griffin <peter.griffin@linaro.org>
+Signed-off-by: Alexey Klimov <alexey.klimov@linaro.org>
+---
+ arch/arm64/boot/dts/exynos/exynos850-e850-96.dts | 22 ++++++++++++++++++++++
+ 1 file changed, 22 insertions(+)
+
+diff --git a/arch/arm64/boot/dts/exynos/exynos850-e850-96.dts b/arch/arm64/boot/dts/exynos/exynos850-e850-96.dts
+index afef32ad4ee2..1abae8b9fa49 100644
+--- a/arch/arm64/boot/dts/exynos/exynos850-e850-96.dts
++++ b/arch/arm64/boot/dts/exynos/exynos850-e850-96.dts
+@@ -126,6 +126,14 @@ reg_dummy: regulator-0 {
+ 		regulator-name = "dummy_reg";
+ 	};
+ 
++	/* TODO: Remove this once PMIC is implemented  */
++	vdd_1v8_dummy: regulator-1v8 {
++		compatible = "regulator-fixed";
++		regulator-name = "vdd_1v8_dummy";
++		regulator-min-microvolt = <1800000>;
++		regulator-max-microvolt = <1800000>;
++	};
++
+ 	reg_usb_host_vbus: regulator-1 {
+ 		compatible = "regulator-fixed";
+ 		regulator-name = "usb_host_vbus";
+@@ -166,6 +174,20 @@ rtcclk: clock-rtcclk {
+ 		#clock-cells = <0>;
+ 		clock-frequency = <32768>;
+ 	};
++
++	thermistor-soc {
++		compatible = "murata,ncp03wf104";
++		pullup-uv = <1800000>;
++		pullup-ohm = <100000>;
++		pulldown-ohm = <0>;
++		io-channels = <&exynos_adc 0>;
++		#thermal-sensor-cells = <0>;
++	};
++};
++
++&exynos_adc {
++	status = "okay";
++	vdd-supply = <&vdd_1v8_dummy>;
+ };
+ 
+ &cmu_hsi {
+
+-- 
+2.53.0
+
+
+From mboxrd@z Thu Jan  1 00:00:00 1970
+Authentication-Results: smtp.subspace.kernel.org; arc=none smtp.remote-ip=209.85.208.53
+ARC-Seal: i=1; d=subspace.kernel.org; s=arc20261015; a=rsa-sha256; cv=none;
+	t=1795635090;
+	b=Wb8YcK8/ZvvRBxowjp/aNgs8nUiUnJRL1f3x8YX6oHYNDuDGnJXbbd/paxtaNqQUa+pS
+	 NbtigDee0VINfAv6Z/eQQdOqS99OamwmTgx2+5u8/6I8OVSAKV0gDf94byuuJWcuiRCy6
+	 KMkZ18ZjoTu/u0UXS3gmvfGyaQwbH6RmIT1WUXXLUXc6l2evjXF1LtRcOk1Tj/yrPVZrq
+	 pFo8xQpmxhkc1iBuaQGQLQ5n6CpdD38kSpYBPVJI5BuRmaV6jyLpJRKBc45hhezTH9V1x
+	 C8CSu0RhKQH6Aiu8th6+q3/8uW3tUSz1qdrJQvp6cHeO58ySsCjUwudXoUQT3SRFRUg==
+ARC-Message-Signature: i=1; d=subspace.kernel.org; s=arc20261015;
+	a=rsa-sha256; c=relaxed/relaxed; t=1795635090;
+	h=DMARC-Filter:Received:DKIM-Signature:X-Google-DKIM-Signature:
+	 X-Forwarded-Encrypted:X-Gm-Message-State:X-Gm-Gg:X-Received:Received:
+	 From:To:Cc:Subject:Date:Message-ID:X-Mailer:In-Reply-To:References:
+	 MIME-Version:Content-Type:Content-Transfer-Encoding;
+	bh=U1oBw4U+gjNk3iM5j42wuAngnRMfL1HrI9OahKdf/KQ=;
+	b=R7ZWMmK6BmMdPxQILsVBRUdLlAYC9oT0mc+5Ai9SjFSzLhszAzw10meLFGkNYaKOqVjk
+	 kc4rOZv5R7QSIM7sBTs+aKqt9fsuixKEt9KIyLLxdJ8bMuVEFKSrRj9TK5CasXd616T4L
+	 v2wPHDCzKGU2Kzs8P0pBpnQcCjmjvhboYDPSirhdCalj43meKFFd+vdKOResHWig8JrN+
+	 82+XvWv/rnTB6HlAyZdXdmoZumtSbtrv7eTwB8sFBKOq+aAfK4mTAdPNQkucYTy8qrkNV
+	 2uIRBVsvL0Ojj/KMbuFgyXKI418ixOwD7mk4d8z6EGIQ6V6PD8drRseK2KOYNuyk1aQ==
+ARC-Authentication-Results: i=1; smtp.subspace.kernel.org; 
+	dmarc=pass header.from=gmail.com;
+	spf=pass smtp.mailfrom=gmail.com;
+	dkim=pass header.d=gmail.com header.i=@gmail.com header.a=rsa-sha256 header.s=20260707 header.b=0nHMyVEo;
+	arc=none smtp.remote-ip=209.85.208.53
+Received: from mail-ed1-f53.google.com (mail-ed1-f53.google.com [209.85.208.53])
+	(using TLSv1.3 with cipher TLS_AES_128_GCM_SHA256 (128/128 bits)
+	 key-exchange X25519 server-signature ECDSA (prime256v1) server-digest SHA256)
+	(No client certificate requested)
+	by smtp.subspace.kernel.org (Postfix) with ESMTPS id E8476606A323
+	for <devicetree@vger.kernel.org>; Wed, 25 Nov 2026 19:31:29 +0000 (UTC)
+DMARC-Filter: OpenDMARC Filter v1.4.2 smtp.subspace.kernel.org E8476606A323
+Authentication-Results: smtp.subspace.kernel.org; dmarc=pass (p=none dis=none) header.from=gmail.com
+Authentication-Results: smtp.subspace.kernel.org; spf=pass smtp.mailfrom=gmail.com
+Authentication-Results: smtp.subspace.kernel.org;
+	dkim=pass (2048-bit key) header.d=gmail.com header.i=@gmail.com header.a=rsa-sha256 header.s=20260707 header.b=0nHMyVEo
+Received: by mail-ed1-f53.google.com with SMTP id 4fb4d7f45d1cf-6b8b20b2538so7183145a12.3
+        for <devicetree@vger.kernel.org>; Wed, 25 Nov 2026 11:31:29 -0800 (PST)
+DKIM-Signature: v=1; a=rsa-sha256; c=relaxed/relaxed;
+        d=gmail.com; s=20260707; t=1795635088; x=1796239888; darn=vger.kernel.org;
+        h=content-transfer-encoding:content-type:mime-version:references
+         :in-reply-to:message-id:date:subject:cc:to:from:from:to:cc:subject
+         :date:message-id:reply-to:content-type;
+        bh=U1oBw4U+gjNk3iM5j42wuAngnRMfL1HrI9OahKdf/KQ=;
+        b=0nHMyVEo+cHSBg/yZjo07YS7lm0nSu5aapXced69byeyWvlod6eZOHh3vHqbFwviLr
+         fXpsJZQXB8MYqRvheUfHH+u50BUewnvIXigX2sGoh1oBv0F9raAp1hdMWLRSKGQZGQI1
+         SQQk+CCM8hEOeYgk00xfrypTvmXRqtcUioIBzk0/arl1DHjQmysx9hYsi5u3I063SrFG
+         +8kYHx4giGHRVBYzeGw5tjEcknNPOtd1dXh2UMhaEQzFdLNIZyhcgBRDqr05SI1pzSPq
+         E5lNpN7bzrTvZr0k975+r8Blji+jn/Y2ahr5ord2EOCxrBjaO2ytOiaWdGmorD2eF3Mx
+         PhJw==
+X-Google-DKIM-Signature: v=1; a=rsa-sha256; c=relaxed/relaxed;
+        d=1e100.net; s=20260707; t=1795635088; x=1796239888;
+        h=content-transfer-encoding:content-type:mime-version:references
+         :in-reply-to:message-id:date:subject:cc:to:from:x-gm-gg
+         :x-gm-message-state:from:to:cc:subject:date:message-id:reply-to
+         :content-type;
+        bh=U1oBw4U+gjNk3iM5j42wuAngnRMfL1HrI9OahKdf/KQ=;
+        b=1B6ik9EhfrhAuVNY0RHqH+gXCI1FzhwjBuhtidOTwBn8AVILk/yXtE6SYTDxKS+BlG
+         WSpuxe43bhvAcwKB84F48Rtb0ZCYbtc53ZGF+3sCj04pHTJ7Vzn3ebobKO81czQcPdgG
+         f+lRzJK0/5Q+f3hKPI5DLpIIaPfkiJUaGAs+7y5ZqEgCDI+OHMD/RBK4FBz2Pe6pHZG8
+         HV9XXZZEVLfds8aLZAyp96VeW6MO+OTnYK5PGqZHUFjSoaIA2FzAMiSxUCOn+rC/pTFq
+         aof9bNLxcjkdModM5DAoUfdJaS97itw7cpMLQbmSCz459SfCz3eosqKxnLwUUjXdvyml
+         h1MQ==
+X-Forwarded-Encrypted: i=1; AL+hErER9pwOa4btCLIw2BeYB8D6lt/rKyXt9n4NMJWpfBtn1/pqjgYSMGbk/CqCeLydaM68n2Ry03HrYbVL@vger.kernel.org
+X-Gm-Message-State: APuU4Z+5no8XKKyquwdf5eeXz7xgLk3rSDoINp+Foqe0WhKgWJDt7Xqe
+	XrcUYoK5WoQBV/xNKpMBKRIDyCb2iFrGOYuJXvr5GZhYZqAH0FL5nI0S
+X-Gm-Gg: AZFdTZfaP3CY4/LfMrJezDz/Vih8pB+J3gmkLdXFW3q1m4GuTCC7SO0KmlYjScoDt56
+	FLMFvs7eMvH2sHJIAMoghUIMK7ZkiqrnwYqHOJvW15YsqLWIz7p/imE0fpKFRZQeUwEv4rbJnUo
+	x/KC6Rl0man5Dx3NdVlxU1a0nfkhjPmr4UT+k8XsnlGBUZ1hwhpLsmdrlp5FsjOq2rpzW+0z4a3
+	f2RtBbh/1szcoTDkeYwfoQTyoP6VVtYU/5C6u9jUgJB51Py0CdRHYfetq64ftUy4nlSFf8WeCAj
+	oZh4FqW1W+Nr7sffJf9N8oTfSReUaq8i+16lixWeEmoLrytqrMvu+I+1zTN7ZVvsXZzNOt72Gap
+	ujpunJtW3vqqUAMbrDMvfh8lWercVP1s9TrLX9PagSNlZ2EYo9u+/871QWBvihUUHGM8TmAIPY/
+	RMgVZEwOYNS5K4C/Z2NhnklxlssS4F2G2X20YOto5w2I09BzxW2223hp/3zqpKeMVa84M9DiUSc
+	/DvfumvEGivDIMgZyliQtcNtmle0ll2n4xYTSsnRGdfi/Tfp4kyx5epjbWrR3QykgUsDkLC3mzx
+	36c0bKp5pqnKO+UBKcjDE2IgkJTbqbQGClG6RypsYczJhYE=
+X-Received: by 2002:a05:6402:1f4b:b0:6bb:1203:487e with SMTP id 4fb4d7f45d1cf-6bb12034b21mr4236672a12.6.1795635087911;
+        Wed, 25 Nov 2026 11:31:27 -0800 (PST)
+Received: from localhost.localdomain ([195.155.168.135])
+        by smtp.gmail.com with ESMTPSA id 4fb4d7f45d1cf-6ba371072f6sm8924419a12.28.2026.11.25.11.31.23
+        (version=TLS1_3 cipher=TLS_AES_256_GCM_SHA384 bits=256/256);
+        Wed, 25 Nov 2026 11:31:26 -0800 (PST)
+From: =?UTF-8?q?Adil=20H=C3=BCsrev=20Tepe?= <tadilhusrev@gmail.com>
+To: Alexey Klimov <alexey.klimov@linaro.org>
+Cc: Jonathan Cameron <jic23@kernel.org>,
+	David Lechner <dlechner@baylibre.com>,
+	=?UTF-8?q?Nuno=20S=C3=A1?= <nuno.sa@analog.com>,
+	Andy Shevchenko <andy@kernel.org>,
+	Rob Herring <robh@kernel.org>,
+	Krzysztof Kozlowski <krzk+dt@kernel.org>,
+	Conor Dooley <conor+dt@kernel.org>,
+	Peter Griffin <peter.griffin@linaro.org>,
+	Alim Akhtar <alim.akhtar@samsung.com>,
+	Sam Protsenko <semen.protsenko@linaro.org>,
+	Krzysztof Kozlowski <krzk@kernel.org>,
+	linux-iio@vger.kernel.org,
+	devicetree@vger.kernel.org,
+	linux-arm-kernel@lists.infradead.org,
+	linux-samsung-soc@vger.kernel.org
+Subject: Re: [PATCH v2 0/5] Exynos850 ADC support and soc thermistor
+Date: Wed, 25 Nov 2026 22:31:23 +0300
+Message-ID: <20261125193122.747908-2-tadilhusrev@gmail.com>
+X-Mailer: git-send-email 2.53.0
+In-Reply-To: <20261125-exynos850_adc-v2-0-26de1c6f1717@linaro.org>
+References: <20261125-exynos850_adc-v2-0-26de1c6f1717@linaro.org>
+X-Mailing-List: devicetree@vger.kernel.org
+List-Id: <devicetree.vger.kernel.org>
+List-Post: <mailto:devicetree@vger.kernel.org>
+List-Help: <mailto:devicetree+help@vger.kernel.org>
+List-Subscribe: <mailto:devicetree+subscribe@vger.kernel.org>
+List-Unsubscribe: <mailto:devicetree+unsubscribe@vger.kernel.org>
+List-Owner: <mailto:devicetree+owner@vger.kernel.org>
+Precedence: list
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+On Wed, Nov 25, 2026 at 02:23:32PM +0000, Alexey Klimov wrote:
+> This small series adds support for the ADC block found in the Samsung
+> Exynos850 SoC and enables the Murata NTC thermistor on the WinLink E850-96
+> development board.
+
+I tested patches 1-3 on a Samsung Galaxy XCover5 (SM-G525F, Exynos850),
+with an ADC node equivalent to patch 4 (same reg, interrupt and clock)
+and the board's three NTC channels.
+Readings match what I get with the vendor-style sequence (re-init around
+every conversion, SOFT_NON_RESET after reset) to 1-2 LSB on the static
+channels, the NTC channels follow the temperature, and 200 back-to-back
+reads per channel show no stale values. So initialising once at probe
+works fine here.
+
+One small thing: channels 8 and 9 always read 0. The downstream driver
+uses 8 channels for this SoC, so MAX_ADC_V2_CHANNELS (10) may expose two
+channels that don't exist.
+
+For patches 1-3:
+Tested-by: Adil Hüsrev Tepe <tadilhusrev@gmail.com>
+
+Adil
+
+From mboxrd@z Thu Jan  1 00:00:00 1970
+Authentication-Results: smtp.subspace.kernel.org; arc=none smtp.remote-ip=100.103.45.18
+ARC-Seal: i=1; d=subspace.kernel.org; s=arc20261015; a=rsa-sha256; cv=none;
+	t=1795657287;
+	b=O9V+eZoC9DpXLLWHtZncOci3fXk/QdlxvJZ0vTDI2hgom4u4t+bwbRSfrsblhhSJStqz
+	 4vFPMSRyplfzzXYL27tBP54Q1JWno+W9h2bwc+tmwAiEKLIajMIrSCk5l//wM45JGf7aB
+	 Fpkt4NzbG+xUfAyaEshgvdA6eEnwgOKrJfLJKwAxFQeYj1dn2udKBTSjFsGvQcx/hdjSC
+	 NNRVnU1BqIEYdtRpfOGUIHxprbVO568LfA25O5FIXC1LraXMrmAC5DhWffzAAJuRoIiGz
+	 0B5mTJmaKKQqWeFcfHyksfRWZAmaQ/Z3p7Z9vV5+39Q4Owd5LVVKS3aqKBx6qilXg/w==
+ARC-Message-Signature: i=1; d=subspace.kernel.org; s=arc20261015;
+	a=rsa-sha256; c=relaxed/relaxed; t=1795657287;
+	h=Received:DKIM-Signature:Date:From:To:Cc:Subject:Message-ID:
+	 In-Reply-To:References:X-Mailer:MIME-Version:Content-Type:
+	 Content-Transfer-Encoding;
+	bh=HbyBlYoSc4oQNkMHH7+GzwCjpt+AsrusHMpyq+R+lm8=;
+	b=zuStBusbgqQw0TwNYEUutWk+wfc8BBl+/QnyTgW5t4mVRx30rpu90Bbrj4YcIHHgir0Y
+	 HEBIj29ySg4VRtLle3AOFqhhz0pBPesHAiogpBO0NlnUkGL5Nu7ViomG99pOso31q9OpU
+	 h01lwYX2flm7SOizN1HuI19qZcJ3HwgmR9J73j87giAzdizO39Nrxj/xrRy++/1/Gk0tT
+	 55VmqpphPO+WEHXVQHhfEFbKAXNzowTuPzPGB+C+aaa9h5rRszGXyUm54/d511xnJZVay
+	 /tOO9cko1ZOjy8mfC2vZAhFTONKxVuLguo1gDgP+fTSexLBtMIQ+5TV7ep76GtjTH4w==
+ARC-Authentication-Results: i=1; smtp.subspace.kernel.org; 
+	dkim=pass header.d=kernel.org header.i=@kernel.org header.a=rsa-sha256 header.s=k20260515 header.b=fGZMx2+9;
+	arc=none smtp.remote-ip=100.103.45.18
+Received: from smtp.kernel.org (quasi.space.kernel.org [100.103.45.18])
+	(using TLSv1.3 with cipher TLS_AES_256_GCM_SHA384 (256/256 bits)
+	 key-exchange X25519 server-signature ECDSA (prime256v1))
+	(No client certificate requested)
+	by smtp.subspace.kernel.org (Postfix) with ESMTPS id BD743606A321;
+	Thu, 26 Nov 2026 01:41:27 +0000 (UTC)
+Authentication-Results: smtp.subspace.kernel.org;
+	dkim=pass (2048-bit key) header.d=kernel.org header.i=@kernel.org header.a=rsa-sha256 header.s=k20260515 header.b=fGZMx2+9
+Received: by smtp.kernel.org (Postfix) with ESMTPSA id 4FDD71F000C4;
+	Thu, 26 Nov 2026 01:41:22 +0000 (UTC)
+DKIM-Signature: v=1; a=rsa-sha256; c=relaxed/relaxed; d=kernel.org;
+	s=k20260515; t=1795657287;
+	bh=HbyBlYoSc4oQNkMHH7+GzwCjpt+AsrusHMpyq+R+lm8=;
+	h=Date:From:To:Cc:Subject:In-Reply-To:References;
+	b=fGZMx2+9wN474RbdEH0dBdNmm7KD9n4vNxooWNmcLHTHs3/RU1zISmcGg1x8d9+Aw
+	 YeaOGlasmDT9e6xuUjxYcuE6nfNA2mW0OzePjygEI8QcSmZmQmbE66Nt7oIjI9YUVh
+	 xOsCrlzUvfw7kRo+1iZJMFRCu9eg68QjgUa/BVxNK5sTqwrZrEXbkNePnYN5+9aZOd
+	 GNwryei3TmXwO3sAUf70Z+R4Uubi9Ja5tNTXjKzfmqyYIwNfWMYlN62h3eYi2ERVJM
+	 6OZI5DN5qVUOOZXcx1MWQaJ8NjN1j6FtzjFJD06okBp48/DMH6QcCjQvBcK/ZeWr/p
+	 ddF6eTdhZ8Gyw==
+Date: Thu, 26 Nov 2026 01:41:18 +0000
+From: Jonathan Cameron <jic23@kernel.org>
+To: Adil =?UTF-8?B?SMO8c3Jldg==?= Tepe <tadilhusrev@gmail.com>
+Cc: Alexey Klimov <alexey.klimov@linaro.org>, David Lechner
+ <dlechner@baylibre.com>, Nuno =?UTF-8?B?U8Oh?= <nuno.sa@analog.com>, Andy
+ Shevchenko <andy@kernel.org>, Rob Herring <robh@kernel.org>, Krzysztof
+ Kozlowski <krzk+dt@kernel.org>, Conor Dooley <conor+dt@kernel.org>, Peter
+ Griffin <peter.griffin@linaro.org>, Alim Akhtar <alim.akhtar@samsung.com>,
+ Sam Protsenko <semen.protsenko@linaro.org>, Krzysztof Kozlowski
+ <krzk@kernel.org>, linux-iio@vger.kernel.org, devicetree@vger.kernel.org,
+ linux-arm-kernel@lists.infradead.org, linux-samsung-soc@vger.kernel.org
+Subject: Re: [PATCH v2 0/5] Exynos850 ADC support and soc thermistor
+Message-ID: <20261126014118.6eb12fea@jic23-hlaptop>
+In-Reply-To: <20261125193122.747908-2-tadilhusrev@gmail.com>
+References: <20261125-exynos850_adc-v2-0-26de1c6f1717@linaro.org>
+	<20261125193122.747908-2-tadilhusrev@gmail.com>
+X-Mailer: Claws Mail 4.4.0 (GTK 3.24.52; x86_64-pc-linux-gnu)
+X-Mailing-List: devicetree@vger.kernel.org
+List-Id: <devicetree.vger.kernel.org>
+List-Post: <mailto:devicetree@vger.kernel.org>
+List-Help: <mailto:devicetree+help@vger.kernel.org>
+List-Subscribe: <mailto:devicetree+subscribe@vger.kernel.org>
+List-Unsubscribe: <mailto:devicetree+unsubscribe@vger.kernel.org>
+List-Owner: <mailto:devicetree+owner@vger.kernel.org>
+Precedence: list
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: quoted-printable
+
+On Wed, 25 Nov 2026 22:31:23 +0300
+Adil H=C3=BCsrev Tepe <tadilhusrev@gmail.com> wrote:
+
+> On Wed, Nov 25, 2026 at 02:23:32PM +0000, Alexey Klimov wrote:
+> > This small series adds support for the ADC block found in the Samsung
+> > Exynos850 SoC and enables the Murata NTC thermistor on the WinLink E850=
+-96
+> > development board. =20
+>=20
+> I tested patches 1-3 on a Samsung Galaxy XCover5 (SM-G525F, Exynos850),
+> with an ADC node equivalent to patch 4 (same reg, interrupt and clock)
+> and the board's three NTC channels.
+> Readings match what I get with the vendor-style sequence (re-init around
+> every conversion, SOFT_NON_RESET after reset) to 1-2 LSB on the static
+> channels, the NTC channels follow the temperature, and 200 back-to-back
+> reads per channel show no stale values. So initialising once at probe
+> works fine here.
+>=20
+> One small thing: channels 8 and 9 always read 0. The downstream driver
+> uses 8 channels for this SoC, so MAX_ADC_V2_CHANNELS (10) may expose two
+> channels that don't exist.
+
+Other than that thing to chase down this looks fine to me.  So I'll wait
+for Alexey to confirm if the magic channel pair exist before picking it up =
+;)
+
+Thanks for testing!
+
+Jonathan
+
+>=20
+> For patches 1-3:
+> Tested-by: Adil H=C3=BCsrev Tepe <tadilhusrev@gmail.com>
+>=20
+> Adil
+>=20
+
+
+From mboxrd@z Thu Jan  1 00:00:00 1970
+Authentication-Results: smtp.subspace.kernel.org; arc=none smtp.remote-ip=209.85.128.47
+ARC-Seal: i=1; d=subspace.kernel.org; s=arc20261015; a=rsa-sha256; cv=none;
+	t=1795710199;
+	b=FSferCmWtaVVDcOtPhPc7oWHUqNkLdgOPVAYaHrdogmQpU8lhKJxGeBMZSIDMiyuMKmj
+	 j/2+DCFBq3LJqfOPZAmDjGTMm38cLP+UXghhWYU1l2u3/Gm+pSOo98ZES5CWHiDtgRCch
+	 sAm6b7aKoqgwRmKeyIzvvePz3Lv3zEv4+5/SJ+tNHgMdWqbFTdVpgSsD7lFBR0Esiqg2E
+	 hNi8PCLG5aVzHUK9ibPvjoHkMYjcEyjbWVpdtf+PDYaQAw4tXAuJhELz8NIsem3Uky7cO
+	 GWbc1nR8mHE5BI2M0x7Fbit6ZaO63aQT6CPjZefxEHgB5XSAr1JnhVqMpHPEZ7QiCpQ==
+ARC-Message-Signature: i=1; d=subspace.kernel.org; s=arc20261015;
+	a=rsa-sha256; c=relaxed/relaxed; t=1795710199;
+	h=DMARC-Filter:Received:DKIM-Signature:X-Google-DKIM-Signature:
+	 X-Forwarded-Encrypted:X-Gm-Message-State:X-Gm-Gg:X-Received:Received:
+	 Mime-Version:Content-Transfer-Encoding:Content-Type:Date:Message-Id:
+	 From:To:Cc:Subject:X-Mailer:References:In-Reply-To;
+	bh=Pg1T9Dulq0nwdntFgrBA2i597/7t38j7zfu/CiMvEbE=;
+	b=P0Nj9qvKvJf5CSRZRpo7cgax9vEJa5Mw8S8nWEjDh0Wi0mBKadi5xixG2jmE1cTXR2lq
+	 8wQLwzdphGAKrJcHLP0Yk7vyTRfZj5CU7upedKBGp5WPTl26e0urceAwpmoJrSt0/7lJO
+	 VEwSIyHAmMGCQ2s9Kf9/0ZCzh8H9p6Q+ikWe6YmLSS2nwwNA4hoQRxsd7YFijejavsDHl
+	 NoItCdLPWBdIuJiSd2WwJCuetSpxefGW/tvnvaXD2If6RXb9sqzR5vUNGeCu2j8UaOZrZ
+	 PIqqJP6N3J/eIpnclf/JxucgA1Qnqu74loi6DFu7bqBilG9GZv/fwn7kKk+lbd+qNsA==
+ARC-Authentication-Results: i=1; smtp.subspace.kernel.org; 
+	dmarc=pass header.from=linaro.org;
+	spf=pass smtp.mailfrom=linaro.org;
+	dkim=pass header.d=linaro.org header.i=@linaro.org header.a=rsa-sha256 header.s=google header.b=za0tUy5b;
+	arc=none smtp.remote-ip=209.85.128.47
+Received: from mail-wm1-f47.google.com (mail-wm1-f47.google.com [209.85.128.47])
+	(using TLSv1.3 with cipher TLS_AES_128_GCM_SHA256 (128/128 bits)
+	 key-exchange X25519 server-signature ECDSA (prime256v1) server-digest SHA256)
+	(No client certificate requested)
+	by smtp.subspace.kernel.org (Postfix) with ESMTPS id E29B5606A326
+	for <devicetree@vger.kernel.org>; Thu, 26 Nov 2026 16:23:18 +0000 (UTC)
+DMARC-Filter: OpenDMARC Filter v1.4.2 smtp.subspace.kernel.org E29B5606A326
+Authentication-Results: smtp.subspace.kernel.org; dmarc=pass (p=none dis=none) header.from=linaro.org
+Authentication-Results: smtp.subspace.kernel.org; spf=pass smtp.mailfrom=linaro.org
+Authentication-Results: smtp.subspace.kernel.org;
+	dkim=pass (2048-bit key) header.d=linaro.org header.i=@linaro.org header.a=rsa-sha256 header.s=google header.b=za0tUy5b
+Received: by mail-wm1-f47.google.com with SMTP id 5b1f17b1804b1-4bb72b44a97so61807725e9.0
+        for <devicetree@vger.kernel.org>; Thu, 26 Nov 2026 08:23:18 -0800 (PST)
+DKIM-Signature: v=1; a=rsa-sha256; c=relaxed/relaxed;
+        d=linaro.org; s=google; t=1795710197; x=1796314997; darn=vger.kernel.org;
+        h=in-reply-to:references:subject:cc:to:from:message-id:date
+         :content-type:content-transfer-encoding:mime-version:from:to:cc
+         :subject:date:message-id:reply-to:content-type;
+        bh=Pg1T9Dulq0nwdntFgrBA2i597/7t38j7zfu/CiMvEbE=;
+        b=za0tUy5bDG6DeUVR8UOXXFv4wekZtvi6jD1JMYNdlmu6vgxWoOIVdG40c4k0jCsCkK
+         0xrpNS2Gr246iS5McYjs/kKq5cJoMhAKBpSuABY3v4SjI0/Bw2qPrI5ctzZU6zA5gz7A
+         T1eJ/jaQVTaete8XKxHl8kQ5iVOUahGjaAHEOo9RlkBpDqg3bxGiwUsSn044wn1G2WOc
+         YVYwc8ct7Y72VqPk/7/lDtZJ3TKMRQw6TrJWogVwJ1i1H1/3Gba2Nv7Hgp+GJLr+NlNe
+         V9ulQozkpE7KCSuOnrg86Fea1O+9JN+xkj6y/9EMeALFZwDYDF+Rgu5Hs1XuN+k6C0Bw
+         BTGg==
+X-Google-DKIM-Signature: v=1; a=rsa-sha256; c=relaxed/relaxed;
+        d=1e100.net; s=20260707; t=1795710197; x=1796314997;
+        h=in-reply-to:references:subject:cc:to:from:message-id:date
+         :content-type:content-transfer-encoding:mime-version:x-gm-gg
+         :x-gm-message-state:from:to:cc:subject:date:message-id:reply-to
+         :content-type;
+        bh=Pg1T9Dulq0nwdntFgrBA2i597/7t38j7zfu/CiMvEbE=;
+        b=yEewzuWdDLohrSeZS4UjdUUxkNjRlooW8liooR8KLTme7o8evVrrY8RMNxYQffy7U/
+         Yg26nIGUKIYbSRE9/c+/pdekUTHgILD2ACxdaptci9o8tAbWTJecIB0HkLEUPgAZB1b/
+         XeXfHodKklADLHGyCUHFmeiWaZPPhr4pMJol1T1RMRCTXS4MGqWbIEVDV445ue/4DlgA
+         PLei5JRLkIhAh6TUucyOH8+B9JUm4hHaMT0hpohvBgDPzc86TTT7Y4OcGRlreY/zRXQ/
+         vVfi9EMEsHZf/TtwLIM2yd1rPPOcGQpCW+H6E9WPCewfXmtjHo5y75BumDpX3JCrFMkU
+         9Lhg==
+X-Forwarded-Encrypted: i=1; AL+hErE/dgCm1njjvaSAxfhKZ5cMEoNJgqRON3xzmtfeXS0A2oSowgeg+DYajyQb6n/gHXWk8wYTCMJfcx0o@vger.kernel.org
+X-Gm-Message-State: APuU4Z+aF3Pn98jCsY0EeXbar7WmCGrXUzRq/jY+ZnV693BIWRQszil8
+	JELGLEfbUYhNp384BWa8WRLprgEUZl+w3eVvbJJ4WehrR5OvCbU7a+t6vZyrLpsgG9c=
+X-Gm-Gg: AZFdTZd5/x9isGBOwVqxvS4WUMTRk6B90AeQlllSbCwtTzV3ylam1uY9p5U3Mf9gFpL
+	7y/WapG4LdbaQcRkvmB+oXxwPiPFYLlkI0YftGhnikCP/4BNhZ1xtlrXu7fokSIpQENIztkJsgo
+	zgSV1fRvgW44xIkUsGUHPYyclZHSIRPKd1+fz/auKAWLzmuLmZyergqbS82Q7Wo+QuQ4F2gq0Mt
+	Tbg0tcRhLcFJorHpCkFM1ymuMxaL4vvCdou9k7zB+bfy2FtXpzwZT/8EIERb3UP+tj0OhA6nvnJ
+	r7ahqNEgKd5VZkeo1TbxJm+HJjsc3Yh/nF+mlMHSB8CUe54Duu/wr/IlkYbB+g4mLrfKHohBCk3
+	GWyc2T95pGd3UITGiMzrPSg1vXyU6RoGQ3qo6me8+a8Jss7dbymdICjABgp06A2gv+Tmsl/cpbP
+	62iMk1rzuDzvlem0oRxxIkb6S3B18++lsfqqLbdKbN8xdItCP/YgkVY0F8iI8WKZKW3p+meuYWu
+	S3gS98KQYFUbVlZl2IHRZtoyHUd0GGqg7y7met5vWPSdl+EcAV+hiTAHzDMAJg0RVq6/wyD8quS
+	YPI2IXpJjVjRVTzjaVU/Mhh3ivwwq0rQrZjadtGWxrzFYXru+L56s13Lp6u0HUKuomm4bdhBhT4
+	G1qHAzHzlrcHkd4pI85c=
+X-Received: by 2002:a05:600c:a55:b0:49f:ce78:356d with SMTP id 5b1f17b1804b1-4bb88827db0mr461737765e9.30.1795710197214;
+        Thu, 26 Nov 2026 08:23:17 -0800 (PST)
+Received: from localhost ([2a00:2381:fd67:101:11a1:dfac:b1c2:1000])
+        by smtp.gmail.com with ESMTPSA id ffacd0b85a97d-4ab6b110ba3sm34026626f8f.35.2026.11.26.08.23.16
+        (version=TLS1_3 cipher=TLS_AES_128_GCM_SHA256 bits=128/128);
+        Thu, 26 Nov 2026 08:23:16 -0800 (PST)
+X-Mailing-List: devicetree@vger.kernel.org
+List-Id: <devicetree.vger.kernel.org>
+List-Post: <mailto:devicetree@vger.kernel.org>
+List-Help: <mailto:devicetree+help@vger.kernel.org>
+List-Subscribe: <mailto:devicetree+subscribe@vger.kernel.org>
+List-Unsubscribe: <mailto:devicetree+unsubscribe@vger.kernel.org>
+List-Owner: <mailto:devicetree+owner@vger.kernel.org>
+Precedence: list
+Mime-Version: 1.0
+Content-Transfer-Encoding: quoted-printable
+Content-Type: text/plain; charset=UTF-8
+Date: Thu, 26 Nov 2026 16:23:15 +0000
+Message-Id: <DN5A4ZMSEDUO.FUSGQTLBRYFN@linaro.org>
+From: "Alexey Klimov" <alexey.klimov@linaro.org>
+To: =?utf-8?q?Adil_H=C3=BCsrev_Tepe?= <tadilhusrev@gmail.com>
+Cc: "Jonathan Cameron" <jic23@kernel.org>, "David Lechner"
+ <dlechner@baylibre.com>, =?utf-8?q?Nuno_S=C3=A1?= <nuno.sa@analog.com>,
+ "Andy Shevchenko" <andy@kernel.org>, "Rob Herring" <robh@kernel.org>,
+ "Krzysztof Kozlowski" <krzk+dt@kernel.org>, "Conor Dooley"
+ <conor+dt@kernel.org>, "Peter Griffin" <peter.griffin@linaro.org>, "Alim
+ Akhtar" <alim.akhtar@samsung.com>, "Sam Protsenko"
+ <semen.protsenko@linaro.org>, "Krzysztof Kozlowski" <krzk@kernel.org>,
+ <linux-iio@vger.kernel.org>, <devicetree@vger.kernel.org>,
+ <linux-arm-kernel@lists.infradead.org>, <linux-samsung-soc@vger.kernel.org>
+Subject: Re: [PATCH v2 0/5] Exynos850 ADC support and soc thermistor
+X-Mailer: aerc 0.20.0
+References: <20261125-exynos850_adc-v2-0-26de1c6f1717@linaro.org>
+ <20261125193122.747908-2-tadilhusrev@gmail.com>
+In-Reply-To: <20261125193122.747908-2-tadilhusrev@gmail.com>
+
+Hi Adil,
+
+On Wed Nov 25, 2026 at 7:31 PM GMT, Adil H=C3=BCsrev Tepe wrote:
+> On Wed, Nov 25, 2026 at 02:23:32PM +0000, Alexey Klimov wrote:
+>> This small series adds support for the ADC block found in the Samsung
+>> Exynos850 SoC and enables the Murata NTC thermistor on the WinLink E850-=
+96
+>> development board.
+>
+> I tested patches 1-3 on a Samsung Galaxy XCover5 (SM-G525F, Exynos850),
+> with an ADC node equivalent to patch 4 (same reg, interrupt and clock)
+> and the board's three NTC channels.
+> Readings match what I get with the vendor-style sequence (re-init around
+> every conversion, SOFT_NON_RESET after reset) to 1-2 LSB on the static
+> channels, the NTC channels follow the temperature, and 200 back-to-back
+> reads per channel show no stale values. So initialising once at probe
+> works fine here.
+>
+> One small thing: channels 8 and 9 always read 0. The downstream driver
+> uses 8 channels for this SoC, so MAX_ADC_V2_CHANNELS (10) may expose two
+> channels that don't exist.
+>
+> For patches 1-3:
+> Tested-by: Adil H=C3=BCsrev Tepe <tadilhusrev@gmail.com>
+
+Thank you for the testing!
+
+Regarding number of channels. The Exynos850 spec says that ADC has 10
+channels and, looking at the registers, the ADC_CON2 register (offset 0x4)
+lists 10 channels as acceptable ones.
+ACH_SEL bits [3:0] field in this register wants to see numbers from 0b0000
+to 0b1001 (from 0 to 9) and lists numbers 1010 to 1111 as "Reserved".
+
+So, I tend to say it is fine to have it set to 10 if it doesn't trigger
+any hw issues.
+
+Best regards,
+Alexey
+
+From mboxrd@z Thu Jan  1 00:00:00 1970
+Authentication-Results: smtp.subspace.kernel.org; arc=none smtp.remote-ip=209.85.221.49
+ARC-Seal: i=1; d=subspace.kernel.org; s=arc20261015; a=rsa-sha256; cv=none;
+	t=1795818740;
+	b=3ihWjOU2vVQG4H3rHdnqimiNyJu0qhJPFQzRAh3ADVKTfcJ0qlybPhZGJMbzrHKZIvLV
+	 sL5GjCFRNuJJNcGfc/d5RHvBl6ZCN0rnUYP0xtKN3Zy07Y6mIZnurJy83bJ9GInJUIYoU
+	 EKSyh4UckRMx7c09MjAUIIwhbCwh5sIgFpY3dydn75zPOgRs/yMb/syjevfE+UCZvwvS+
+	 jlsH6oh90X48P0+/zIQBCPUFsx85mLAu9xJ773CQsQkLuQaqLNAQhvdPPGCYv+hRLskyn
+	 /T451CtlxOLNklJVB69tl32NYKOymOKiEtsqi7Llbqjw7I9vx1tzAwxxvm/vA6w3Nvg==
+ARC-Message-Signature: i=1; d=subspace.kernel.org; s=arc20261015;
+	a=rsa-sha256; c=relaxed/relaxed; t=1795818740;
+	h=DMARC-Filter:Received:DKIM-Signature:X-Google-DKIM-Signature:
+	 X-Forwarded-Encrypted:X-Gm-Message-State:X-Gm-Gg:X-Received:Received:
+	 From:To:Cc:Subject:Date:Message-ID:X-Mailer:In-Reply-To:References:
+	 MIME-Version:Content-Type:Content-Transfer-Encoding;
+	bh=0i1G/+YpV4sZoXtvA5HG/1gUD16tCeL0tcOTZF5OSg4=;
+	b=1/e96Jjzjy8oY08BYnXnmDKNDGC4PdOtcfWiiwv3zKWFgWJX9G+HuptNH924e+QtBtIR
+	 26ZaRciY2teG1NJ4BtFuz9xCI+FG/AupP13L8rX4eJ5YVWIF1BadHEF8+VGdtSJFYh/r9
+	 I/UgnHmCLYgoH+JSI/QnajyS4ysz8jwgYsj1mwphCMKwLA+dW0iywYaq8+ykk+UGRIJSE
+	 /USqaSplcTMJQlJvsTAnMWdZPoHmlb+f+GdmvVhfycTLZdMlJSqemj+CpwGrHkw+8Kuxi
+	 5lMyQzkvnD3Vx/oVit9N7EDonsqxgrX00PmEQEB3TF13gnmWMcvpCqFirV8ViXdIOkA==
+ARC-Authentication-Results: i=1; smtp.subspace.kernel.org; 
+	dmarc=pass header.from=gmail.com;
+	spf=pass smtp.mailfrom=gmail.com;
+	dkim=pass header.d=gmail.com header.i=@gmail.com header.a=rsa-sha256 header.s=20260707 header.b=AH0UC1Ja;
+	arc=none smtp.remote-ip=209.85.221.49
+Received: from mail-wr1-f49.google.com (mail-wr1-f49.google.com [209.85.221.49])
+	(using TLSv1.3 with cipher TLS_AES_128_GCM_SHA256 (128/128 bits)
+	 key-exchange X25519 server-signature ECDSA (prime256v1) server-digest SHA256)
+	(No client certificate requested)
+	by smtp.subspace.kernel.org (Postfix) with ESMTPS id BD50D606A331
+	for <devicetree@vger.kernel.org>; Fri, 27 Nov 2026 22:32:19 +0000 (UTC)
+DMARC-Filter: OpenDMARC Filter v1.4.2 smtp.subspace.kernel.org BD50D606A331
+Authentication-Results: smtp.subspace.kernel.org; dmarc=pass (p=none dis=none) header.from=gmail.com
+Authentication-Results: smtp.subspace.kernel.org; spf=pass smtp.mailfrom=gmail.com
+Authentication-Results: smtp.subspace.kernel.org;
+	dkim=pass (2048-bit key) header.d=gmail.com header.i=@gmail.com header.a=rsa-sha256 header.s=20260707 header.b=AH0UC1Ja
+Received: by mail-wr1-f49.google.com with SMTP id ffacd0b85a97d-48e20ed3b9dso7570477f8f.2
+        for <devicetree@vger.kernel.org>; Fri, 27 Nov 2026 14:32:19 -0800 (PST)
+DKIM-Signature: v=1; a=rsa-sha256; c=relaxed/relaxed;
+        d=gmail.com; s=20260707; t=1795818738; x=1796423538; darn=vger.kernel.org;
+        h=content-transfer-encoding:content-type:mime-version:references
+         :in-reply-to:message-id:date:subject:cc:to:from:from:to:cc:subject
+         :date:message-id:reply-to:content-type;
+        bh=0i1G/+YpV4sZoXtvA5HG/1gUD16tCeL0tcOTZF5OSg4=;
+        b=AH0UC1JaXTdM1K4oaYPHTi9yx537Mf0QnZ6//35H1UjhlmcoPR+ROTsEPP7PYipi5f
+         aEiLTiSntKha77pfMTEnwB5lu8RM5pW56Qg8SmxAluxiW3RVNLBCW1ltI4GYMY/MT+fQ
+         vHhOfr26GTL7STS3wJ7FmAKeMelcRh9JWSAZXg3vfBM+shGpPwxxCFGYOvsBQDGF9A5b
+         5iOC/RQ3Axju/x4Uh95KF3FIsPX0qwgq6r4Mc8oEWvL0gSDiuvvRzzE20/uzR253uSI/
+         SEbSgfNAhmNZPfHEtIjd3Fpd4pxCtGz293JYyVbHhbzcIO03neFYkZCQUm7v6iGUMGdL
+         5wXg==
+X-Google-DKIM-Signature: v=1; a=rsa-sha256; c=relaxed/relaxed;
+        d=1e100.net; s=20260707; t=1795818738; x=1796423538;
+        h=content-transfer-encoding:content-type:mime-version:references
+         :in-reply-to:message-id:date:subject:cc:to:from:x-gm-gg
+         :x-gm-message-state:from:to:cc:subject:date:message-id:reply-to
+         :content-type;
+        bh=0i1G/+YpV4sZoXtvA5HG/1gUD16tCeL0tcOTZF5OSg4=;
+        b=iVsnIezkv5tHb2DHA8/NheIaQe+X1/MruOTLnusjzHzJTke2DlSd6pUhNRv6zY7byI
+         WExSusLY4/mbva+ssGOW20VzIUEKNatW4Tohidnx4TtmOREgf5WSmVauoreCEWtSrVs0
+         BhzjGwnFYOtjlvEgVQpTPbyclw0YSA1hc9tei6kRzo/D/zEESMuMbWBKCj+r5aDtdYDj
+         c1P6kLIrulnd2GmhtxZC5Uphvl48/h/RS6p9UGUwLLqZdVFnd/qSJWHtKEeTfODnYeJS
+         FHpxed004kXzvw4MFrnNQxhu5H0bUsdYuf7o3510I2ldCiHyzbv5DuWmYmeXCPt2FRjv
+         UpOw==
+X-Forwarded-Encrypted: i=1; AL+hErGAYKrN1m1DyCOc8sWDFxEky36aXUzcRZoG+eSr6YTvZH/+fLorfGZv07l6s+JOYSrKzQ1q3y/5182n@vger.kernel.org
+X-Gm-Message-State: APuU4Z9EneDP5O46UqPt6vSCeFSANbMW0kHPkC5FjZl87mJRIWKXmIYQ
+	9m0/txamLf0rhYzqVqkR8IYrzEyFk2vdZnHzN6vbuRuurkVVL1JBh7IC
+X-Gm-Gg: AZFdTZet2eaxovsD+JK6DrdQytL6kZemxYB6n7JhKC9UqTfHmMVET11RbfYgE6GgV08
+	yCAEbUQDM3xncQR33puvXiwpYI5LPSXQJcpT3NZJls19AaclbkmRR03cXlJemf7NNQrYp1yvf+C
+	r/aoJFUyqb2XFvJbPJFFhkPYJ6n14g0dsyIiPb8b+cu+gOOxtUDfOO3/f4wRAkzvl4RaOZSC/K9
+	ZPTIEqTYJL8B8Yiaz19TuTVNMtoyzmEAnPSAxoQatSFCdH6mECNbU05UIRVc9Y3R68MVHJJXmbl
+	PxSzNnciI8rOFIE32InPkGUUc9jSO4g7J8wlVteoqWIFkU74SCoe+yygTbMbeCkvc/0XB4TXKBd
+	vbX5SqarM241UkuWAMqeFdg/S8y6bNrC1KLPQDUF4yQUs8Liq5w5mknkqUaW+ycgd4xerTZYUgA
+	zoYA4+zQ0TP3E/5k+5sZpzb3BK6Pm16fXUCh45IJQBjffq6Bvf0tI2TkPIlVRVXqhLxhFAMm0fj
+	6YtJ+QVdsXfDE9ragYzBG5iJ/gIu33f1yV2gXQOzymlCQfn0yHQ3+TofEuJTESYhVwCc7H9pcPB
+	2aEFfIMQmMNaCb2c+HFihMbaqwlLgaHBwvv55WACwhXAKng=
+X-Received: by 2002:a05:6000:288d:b0:490:a3e7:8af3 with SMTP id ffacd0b85a97d-4abb73b516amr57641981f8f.35.1795818737759;
+        Fri, 27 Nov 2026 14:32:17 -0800 (PST)
+Received: from localhost.localdomain ([130.61.107.245])
+        by smtp.gmail.com with ESMTPSA id ffacd0b85a97d-4ab6bb989b3sm49465507f8f.51.2026.11.27.14.32.14
+        (version=TLS1_3 cipher=TLS_AES_256_GCM_SHA384 bits=256/256);
+        Fri, 27 Nov 2026 14:32:17 -0800 (PST)
+From: =?UTF-8?q?Adil=20H=C3=BCsrev=20Tepe?= <tadilhusrev@gmail.com>
+To: Alexey Klimov <alexey.klimov@linaro.org>
+Cc: Jonathan Cameron <jic23@kernel.org>,
+	David Lechner <dlechner@baylibre.com>,
+	=?UTF-8?q?Nuno=20S=C3=A1?= <nuno.sa@analog.com>,
+	Andy Shevchenko <andy@kernel.org>,
+	Rob Herring <robh@kernel.org>,
+	Krzysztof Kozlowski <krzk+dt@kernel.org>,
+	Conor Dooley <conor+dt@kernel.org>,
+	Peter Griffin <peter.griffin@linaro.org>,
+	Alim Akhtar <alim.akhtar@samsung.com>,
+	Sam Protsenko <joe.skb7@gmail.com>,
+	Krzysztof Kozlowski <krzk@kernel.org>,
+	linux-iio@vger.kernel.org,
+	devicetree@vger.kernel.org,
+	linux-arm-kernel@lists.infradead.org,
+	linux-samsung-soc@vger.kernel.org
+Subject: Re: [PATCH v2 0/5] Exynos850 ADC support and soc thermistor
+Date: Sat, 28 Nov 2026 01:32:14 +0300
+Message-ID: <20261127223213.2481987-2-tadilhusrev@gmail.com>
+X-Mailer: git-send-email 2.53.0
+In-Reply-To: <DN5A4ZMSEDUO.FUSGQTLBRYFN@linaro.org>
+References: <20261125-exynos850_adc-v2-0-26de1c6f1717@linaro.org> <DN5A4ZMSEDUO.FUSGQTLBRYFN@linaro.org>
+X-Mailing-List: devicetree@vger.kernel.org
+List-Id: <devicetree.vger.kernel.org>
+List-Post: <mailto:devicetree@vger.kernel.org>
+List-Help: <mailto:devicetree+help@vger.kernel.org>
+List-Subscribe: <mailto:devicetree+subscribe@vger.kernel.org>
+List-Unsubscribe: <mailto:devicetree+unsubscribe@vger.kernel.org>
+List-Owner: <mailto:devicetree+owner@vger.kernel.org>
+Precedence: list
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+On Thu, Nov 26, 2026 at 04:23:15PM +0000, Alexey Klimov wrote:
+> Regarding number of channels. The Exynos850 spec says that ADC has 10
+> channels and, looking at the registers, the ADC_CON2 register (offset 0x4)
+> lists 10 channels as acceptable ones.
+> ACH_SEL bits [3:0] field in this register wants to see numbers from 0b0000
+> to 0b1001 (from 0 to 9) and lists numbers 1010 to 1111 as "Reserved".
+>
+> So, I tend to say it is fine to have it set to 10 if it doesn't trigger
+> any hw issues.
+
+Thanks for checking the spec. Then 10 is right, and channels 8 and 9 are
+probably just not connected on the XCover5. Reading them caused no
+problems here, so no objection from me.
+
+Adil
+
+From mboxrd@z Thu Jan  1 00:00:00 1970
+Authentication-Results: smtp.subspace.kernel.org; arc=none smtp.remote-ip=100.103.45.18
+ARC-Seal: i=1; d=subspace.kernel.org; s=arc20261015; a=rsa-sha256; cv=none;
+	t=1795839831;
+	b=LzY4SR+c+U9VOaLJYhBL5jLT/gaLqO4DkDzu8IMSvd94FNBbWVnrNjdUAWIWOalQ7Cgt
+	 C7C28pfQ1sk8BsH3KdefutAcRwp0DLUtaVcFdR/IRoflsDsQt7jFC4KlpExC4dsvxM44o
+	 r2e2cI6tHqr+FY907sB1z4yBtA/CLuYzeyXCRDUNpTG+Xh93aoC451bNGgJWcvSqGoPbU
+	 v7T26IwanLNVJNw6a7aCNPYxzAZTl22E9TwVClN2uhNbXWHZ0prlF03Awupotw2N8y5CU
+	 40pETLDZQP8hrs6nuPpHBvndjYAaDVPDMi+JJmYyo46w4yMgTpkk4a9/e78TU0zgLmw==
+ARC-Message-Signature: i=1; d=subspace.kernel.org; s=arc20261015;
+	a=rsa-sha256; c=relaxed/relaxed; t=1795839831;
+	h=Received:DKIM-Signature:Date:From:To:Cc:Subject:Message-ID:
+	 In-Reply-To:References:X-Mailer:MIME-Version:Content-Type:
+	 Content-Transfer-Encoding;
+	bh=ZoHJQSosCyvIzVC9AlQobWPkr57eSEqy4IgYAS/z+IQ=;
+	b=JXhGGUMQ5GXe+TeOjOjxdSe8oSvhnuHkBjDKtxF1P39913QFJiPJ1cy6P25E1Q2jxvlC
+	 l5ieyKNDMVevinU1Dn3ik0OIOKUzQfcNOqj2IbGVNPXfot8iGkgKLDQnaZhHXwVt46Nyo
+	 YEHFJ2ALzzkT93ECz5VKtEuEiHEzolbEMwGbzlSrtvtsmk4P1kXSBtTKHelrI1aLM5mtb
+	 ySBVI04np9vtY1SvaantPhjZmx2CuAy6q0PdN/pGIipnyg0+uAT4sYLYShzNR2Yz15yRX
+	 yzpezB18IU72DnOltOEA7mxl2/CZa+DlqCia0HW51GYXX0FPby7UaCK5arqxE2pSaag==
+ARC-Authentication-Results: i=1; smtp.subspace.kernel.org; 
+	dkim=pass header.d=kernel.org header.i=@kernel.org header.a=rsa-sha256 header.s=k20260515 header.b=D1AlqW4e;
+	arc=none smtp.remote-ip=100.103.45.18
+Received: from smtp.kernel.org (quasi.space.kernel.org [100.103.45.18])
+	(using TLSv1.3 with cipher TLS_AES_256_GCM_SHA384 (256/256 bits)
+	 key-exchange X25519 server-signature ECDSA (prime256v1))
+	(No client certificate requested)
+	by smtp.subspace.kernel.org (Postfix) with ESMTPS id F29A0606A31C;
+	Sat, 28 Nov 2026 04:23:50 +0000 (UTC)
+Authentication-Results: smtp.subspace.kernel.org;
+	dkim=pass (2048-bit key, unprotected) header.d=kernel.org header.i=@kernel.org header.a=rsa-sha256 header.s=k20260515 header.b=D1AlqW4e
+Received: by smtp.kernel.org (Postfix) with ESMTPSA id 95CA81F000C1;
+	Sat, 28 Nov 2026 04:23:49 +0000 (UTC)
+DKIM-Signature: v=1; a=rsa-sha256; c=relaxed/relaxed; d=kernel.org;
+	s=k20260515; t=1795839830;
+	bh=ZoHJQSosCyvIzVC9AlQobWPkr57eSEqy4IgYAS/z+IQ=;
+	h=Date:From:To:Cc:Subject:In-Reply-To:References;
+	b=D1AlqW4eeDJW30Apa5/NHcVGCQXfSXCFz7glQ2ll6icKWlmKQtYIQK8V5NbIwegCW
+	 s2OxLZgdcqeFkPBn89arIZanFBq0rffYJcDkznw5JT5wD/yiJeeGUPgl3gAO5BYgWn
+	 c8UJuk2y+3VoN/lOilk9vLW6Cuah+Kzx5U1lUTF2mygrSDv1ilBN391+dT4l7O3wfc
+	 D4Y/MifzfcPfCH6YVB5nyfXzhPbBeA/+HoKe0x09UcA7Nyygr1iWB1jiP+JsggDHrp
+	 HPin99kQkiOSwZUVdBKZtMhtXnVF8b853oxeI4/3aSebSBz/1SJf+k+VrzaCgklEXa
+	 yocE1TODeLuqQ==
+Date: Sat, 28 Nov 2026 04:23:45 +0000
+From: Jonathan Cameron <jic23@kernel.org>
+To: Adil =?UTF-8?B?SMO8c3Jldg==?= Tepe <tadilhusrev@gmail.com>
+Cc: Alexey Klimov <alexey.klimov@linaro.org>, David Lechner
+ <dlechner@baylibre.com>, Nuno =?UTF-8?B?U8Oh?= <nuno.sa@analog.com>, Andy
+ Shevchenko <andy@kernel.org>, Rob Herring <robh@kernel.org>, Krzysztof
+ Kozlowski <krzk+dt@kernel.org>, Conor Dooley <conor+dt@kernel.org>, Peter
+ Griffin <peter.griffin@linaro.org>, Alim Akhtar <alim.akhtar@samsung.com>,
+ Sam Protsenko <joe.skb7@gmail.com>, Krzysztof Kozlowski <krzk@kernel.org>,
+ linux-iio@vger.kernel.org, devicetree@vger.kernel.org,
+ linux-arm-kernel@lists.infradead.org, linux-samsung-soc@vger.kernel.org
+Subject: Re: [PATCH v2 0/5] Exynos850 ADC support and soc thermistor
+Message-ID: <20261128042345.42419711@jic23-hlaptop>
+In-Reply-To: <20261127223213.2481987-2-tadilhusrev@gmail.com>
+References: <20261125-exynos850_adc-v2-0-26de1c6f1717@linaro.org>
+	<DN5A4ZMSEDUO.FUSGQTLBRYFN@linaro.org>
+	<20261127223213.2481987-2-tadilhusrev@gmail.com>
+X-Mailer: Claws Mail 4.4.0 (GTK 3.24.52; x86_64-pc-linux-gnu)
+X-Mailing-List: devicetree@vger.kernel.org
+List-Id: <devicetree.vger.kernel.org>
+List-Post: <mailto:devicetree@vger.kernel.org>
+List-Help: <mailto:devicetree+help@vger.kernel.org>
+List-Subscribe: <mailto:devicetree+subscribe@vger.kernel.org>
+List-Unsubscribe: <mailto:devicetree+unsubscribe@vger.kernel.org>
+List-Owner: <mailto:devicetree+owner@vger.kernel.org>
+Precedence: list
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: quoted-printable
+
+On Sat, 28 Nov 2026 01:32:14 +0300
+Adil H=C3=BCsrev Tepe <tadilhusrev@gmail.com> wrote:
+
+> On Thu, Nov 26, 2026 at 04:23:15PM +0000, Alexey Klimov wrote:
+> > Regarding number of channels. The Exynos850 spec says that ADC has 10
+> > channels and, looking at the registers, the ADC_CON2 register (offset 0=
+x4)
+> > lists 10 channels as acceptable ones.
+> > ACH_SEL bits [3:0] field in this register wants to see numbers from 0b0=
+000
+> > to 0b1001 (from 0 to 9) and lists numbers 1010 to 1111 as "Reserved".
+> >
+> > So, I tend to say it is fine to have it set to 10 if it doesn't trigger
+> > any hw issues. =20
+>=20
+> Thanks for checking the spec. Then 10 is right, and channels 8 and 9 are
+> probably just not connected on the XCover5. Reading them caused no
+> problems here, so no objection from me.
+>=20
+> Adil
+>=20
+
+Thanks. Applied patches 1-3 to the testing branch of iio.git so they
+are lined up for the next merge window.
+
+Jonathan
+
+From mboxrd@z Thu Jan  1 00:00:00 1970
+Authentication-Results: smtp.subspace.kernel.org; arc=none smtp.remote-ip=100.103.45.18
+ARC-Seal: i=1; d=subspace.kernel.org; s=arc20261015; a=rsa-sha256; cv=none;
+	t=1795948156;
+	b=kNyDzCiGLZ6Ndz6SSUHk7z7BY0kv6UMd1ikAU0d3jy8umAwAic63Ry87q4T01SU/1QLq
+	 LmfrNGIJsynlnxNKMc+ijqlpkoKQ7sFSTLsKJAOXnUt9NVwAGuTrE/bAPE07K0bnsi0Tq
+	 ustdDajaer+V0bnhyssnoG148Z3Rjl02d4xoh3/Hc2xV2sQsmkKbkHWTmCqJH62aqT5E1
+	 +yHt+ssoyJMuwqLPAuO3xNnd5piU34M7Ycx8SSAENjQt8kEAyRC0uBsuKyVbI8mXpkYO+
+	 uu2vrE60NRJVuadDxdAfoge5LhKSmUfRVk9RgAbeNRQ6n5xkkrLAG9Y3lg+xQoSM3ng==
+ARC-Message-Signature: i=1; d=subspace.kernel.org; s=arc20261015;
+	a=rsa-sha256; c=relaxed/relaxed; t=1795948156;
+	h=Received:DKIM-Signature:From:To:Cc:In-Reply-To:References:Subject:
+	 Message-Id:Date:MIME-Version:Content-Type:Content-Transfer-Encoding:
+	 X-Mailer;
+	bh=6kGltWNivrGdyKwKqUng45L2HKi42o+1vSg/GI+xRjc=;
+	b=hJ4Vkdxe6e2mVODc8ONKaMfVLlRU5b0GyDvrybpPUI8AxbZkyfyaP6SDnvJJoc/SAzP4
+	 wVEcgLmRn3hdbgOfBXjDNlPxS4Ym55uDCFTQ+IO2RJ3WkC0p/uUTIlK/TqS4M/l4zrMfw
+	 52TfM8eyXnX+NsMsLRoYdigtjuuB9qFVIA9uhAjTA7ZiGnjSh5h2Zu6DxAVPIifCb11K+
+	 KzVAhPvY9Gx7UJsgeScMOxdWXXiJ8UShBE7U21Iu8P0wtJd4MeCgxmmIe8D2aBRGwzYlR
+	 1o9RoFjgspL1VIbu2PgiHOVHPpjudzwxgLzJrjZhmpLK0fa2PATnhSJVtRR9GVOABmQ==
+ARC-Authentication-Results: i=1; smtp.subspace.kernel.org; 
+	dkim=pass header.d=kernel.org header.i=@kernel.org header.a=rsa-sha256 header.s=k20260515 header.b=kqYnhoOF;
+	arc=none smtp.remote-ip=100.103.45.18
+Received: from smtp.kernel.org (quasi.space.kernel.org [100.103.45.18])
+	(using TLSv1.3 with cipher TLS_AES_256_GCM_SHA384 (256/256 bits)
+	 key-exchange X25519 server-signature ECDSA (prime256v1))
+	(No client certificate requested)
+	by smtp.subspace.kernel.org (Postfix) with ESMTPS id BD495606A31C;
+	Sun, 29 Nov 2026 10:29:16 +0000 (UTC)
+Authentication-Results: smtp.subspace.kernel.org;
+	dkim=pass (2048-bit key) header.d=kernel.org header.i=@kernel.org header.a=rsa-sha256 header.s=k20260515 header.b=kqYnhoOF
+Received: by smtp.kernel.org (Postfix) with ESMTPSA id 293F51F00896;
+	Sun, 29 Nov 2026 10:29:14 +0000 (UTC)
+DKIM-Signature: v=1; a=rsa-sha256; c=relaxed/relaxed; d=kernel.org;
+	s=k20260515; t=1795948156;
+	bh=6kGltWNivrGdyKwKqUng45L2HKi42o+1vSg/GI+xRjc=;
+	h=From:To:Cc:In-Reply-To:References:Subject:Date;
+	b=kqYnhoOFZph5tNNN/apKDTjTTI3q0uec1crTLONwiCOkRccfXfJ2oH4YgqMwMq4CU
+	 hMNTRS5Lc/Y6gmDRQe5jUiethXrkA984nbygVd6k+hja2PKXBKkyHx3SW4GMHtPUGc
+	 o+rop/HaC1lxxrViAOQ2A7hOEFLc4/Jp5sIdqw65EJjlFa00c1rKmEvb0JMaLoiGHu
+	 Y08UZTLD/Ff9X8UaxhAFHFTltCfi+N43F7qTTMQsMAPMq9k3+L3U8LNxQttuZaDTwF
+	 YgiN0+Hd1ZUpGGA9OpyuqBbFAzhvjUGbd39EJcP8mB4HDxipT/T36WFc0FJrrEIcVK
+	 odmgQc89s/ErQ==
+From: Krzysztof Kozlowski <krzk@kernel.org>
+To: Jonathan Cameron <jic23@kernel.org>, 
+ David Lechner <dlechner@baylibre.com>, 
+ =?utf-8?q?Nuno_S=C3=A1?= <nuno.sa@analog.com>, 
+ Andy Shevchenko <andy@kernel.org>, Rob Herring <robh@kernel.org>, 
+ Krzysztof Kozlowski <krzk+dt@kernel.org>, 
+ Conor Dooley <conor+dt@kernel.org>, 
+ Peter Griffin <peter.griffin@linaro.org>, 
+ Alim Akhtar <alim.akhtar@samsung.com>, 
+ Alexey Klimov <alexey.klimov@linaro.org>
+Cc: Sam Protsenko <semen.protsenko@linaro.org>, 
+ Sam Protsenko <joe.skb7@gmail.com>, linux-iio@vger.kernel.org, 
+ devicetree@vger.kernel.org, linux-arm-kernel@lists.infradead.org, 
+ linux-samsung-soc@vger.kernel.org, 
+ Conor Dooley <conor.dooley@microchip.com>
+In-Reply-To: <20261125-exynos850_adc-v2-0-26de1c6f1717@linaro.org>
+References: <20261125-exynos850_adc-v2-0-26de1c6f1717@linaro.org>
+Subject: Re: (subset) [PATCH v2 0/5] Exynos850 ADC support and soc
+ thermistor
+Message-Id: <179594815018.59682.5425501804553681124.b4-ty@b4>
+Date: Sun, 29 Nov 2026 11:29:10 +0100
+X-Mailing-List: devicetree@vger.kernel.org
+List-Id: <devicetree.vger.kernel.org>
+List-Post: <mailto:devicetree@vger.kernel.org>
+List-Help: <mailto:devicetree+help@vger.kernel.org>
+List-Subscribe: <mailto:devicetree+subscribe@vger.kernel.org>
+List-Unsubscribe: <mailto:devicetree+unsubscribe@vger.kernel.org>
+List-Owner: <mailto:devicetree+owner@vger.kernel.org>
+Precedence: list
+MIME-Version: 1.0
+Content-Type: text/plain; charset="utf-8"
+Content-Transfer-Encoding: 7bit
+X-Mailer: b4 0.17-dev
+
+
+On Wed, 25 Nov 2026 14:23:32 +0000, Alexey Klimov wrote:
+> Exynos850 ADC support and soc thermistor
+> 
+> Hi all,
+> 
+> This small series adds support for the ADC block found in the Samsung
+> Exynos850 SoC and enables the Murata NTC thermistor on the WinLink E850-96
+> development board.
+> 
+> [...]
+
+Applied, thanks!
+
+[4/5] arm64: dts: exynos850: add ADC node
+      https://git.kernel.org/krzk/linux/c/1102ea95e82f4ad17cf914d46f3f7e2bdaee1a68
+[5/5] arm64: dts: exynos850-e850-96: add soc thermistor node
+      https://git.kernel.org/krzk/linux/c/68c4a393036c37619420d77eb17888f68205e1e6
+
+Best regards,
+-- 
+Krzysztof Kozlowski <krzk@kernel.org>
+
+
+

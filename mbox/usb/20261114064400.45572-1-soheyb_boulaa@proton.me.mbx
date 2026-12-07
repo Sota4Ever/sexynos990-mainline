@@ -1,0 +1,862 @@
+From mboxrd@z Thu Jan  1 00:00:00 1970
+Authentication-Results: smtp.subspace.kernel.org; arc=none smtp.remote-ip=109.224.244.121
+ARC-Seal: i=1; d=subspace.kernel.org; s=arc20261015; a=rsa-sha256; cv=none;
+	t=1794638662;
+	b=ODG8nXToOQdjlHfqgTLxrY7l5YJqY9Vffm5CmZ39RnkKo5sDRmyhXdYfonzjKSHmLB2K
+	 3qC1yHkIjHDzivb+as2xrxgemBUQO+p2t82beXkWadYh03Bju9AT+z0NPlPniSsESDknQ
+	 OSs4kdI0+0VkLhSRD1yK3M+53FemdrT/HebJp5U6Y+x8JiyF26Vy58Jt98dox2Yvsj91e
+	 1j/KfbXcbUCr08cAlsqRAlmun1rqleT2Ddytd3JX8vGXitJ234+XohOUqJzth/fJ3xeTb
+	 nSOwLUnrx/QMDwhYK7wzMI/xthdP9lnBcPAEj9P6JbFNy0Vfs63pIZLuNJWKC9qzfGg==
+ARC-Message-Signature: i=1; d=subspace.kernel.org; s=arc20261015;
+	a=rsa-sha256; c=relaxed/relaxed; t=1794638662;
+	h=DMARC-Filter:DKIM-Signature:Date:To:From:Cc:Subject:Message-ID:
+	 Feedback-ID:X-Pm-Message-ID:MIME-Version:Content-Type:
+	 Content-Transfer-Encoding;
+	bh=9lockZfiZPq35Rqgx+UZNXxzny62IZytp1+NEi8Zxc8=;
+	b=FpLtr1lFzziJJO/U0hOwlVzwPGbwraBzbzSU6bx28JnXcLLJRQk9KfeQtTM04i20B4oj
+	 9XPVx81176xlJyk8cQA1vR8J/e6Wg0dOUyLk9/fmPnyxeacuFnc9SdgLzY+giKmUDXWiI
+	 GnbBYTwSquGR6zycZKFzU9iciwSlaPdBneKckVlb3j9r3ScoLSSAoLCsumttMErDytHnF
+	 bOCwtpo+m38UcsF28mIqVObafOjRlupVr+9x/aSBDwcJsSvg7wY/FVf1flRro+2Xk68C7
+	 gXP4XJzq4SrmpfZ5y27YiNJJadoGFU3pFXLH+JOZZYb13ZU0VWnvyDQtcQVt4UvFJzg==
+ARC-Authentication-Results: i=1; smtp.subspace.kernel.org; 
+	dmarc=pass header.from=proton.me;
+	spf=pass smtp.mailfrom=proton.me;
+	dkim=pass header.d=proton.me header.i=@proton.me header.a=rsa-sha256 header.s=w4s3brv45bb4vpv2oglioynaxe.protonmail2 header.b=LOMHU3ID;
+	arc=none smtp.remote-ip=109.224.244.121
+Received: from mail-244121.protonmail.ch (mail-244121.protonmail.ch [109.224.244.121])
+	(using TLSv1.3 with cipher TLS_AES_256_GCM_SHA384 (256/256 bits)
+	 key-exchange X25519 server-signature ECDSA (prime256v1) server-digest SHA256)
+	(No client certificate requested)
+	by smtp.subspace.kernel.org (Postfix) with ESMTPS id 54B91606A32D;
+	Sat, 14 Nov 2026 06:44:21 +0000 (UTC)
+DMARC-Filter: OpenDMARC Filter v1.4.2 smtp.subspace.kernel.org 54B91606A32D
+Authentication-Results: smtp.subspace.kernel.org; dmarc=pass (p=quarantine dis=none) header.from=proton.me
+Authentication-Results: smtp.subspace.kernel.org; spf=pass smtp.mailfrom=proton.me
+Authentication-Results: smtp.subspace.kernel.org;
+	dkim=pass (2048-bit key, unprotected) header.d=proton.me header.i=@proton.me header.a=rsa-sha256 header.s=w4s3brv45bb4vpv2oglioynaxe.protonmail2 header.b=LOMHU3ID
+DKIM-Signature: v=1; a=rsa-sha256; c=relaxed/relaxed; d=proton.me;
+	s=w4s3brv45bb4vpv2oglioynaxe.protonmail2; t=1794638659;
+	x=1794897859; bh=9lockZfiZPq35Rqgx+UZNXxzny62IZytp1+NEi8Zxc8=;
+	h=Date:To:From:Cc:Subject:Message-ID:Feedback-ID:From:To:Cc:Date:
+	 Subject:Reply-To:Feedback-ID:Message-ID:BIMI-Selector;
+	b=LOMHU3ID8CgrIuaL3663yRwaNLjXWrQYpeoryiXWfQh2ZVAsL1nWT7pSoIa9CTWBM
+	 fKqPlKPztZFTCJENrmViYsAYp9J/8iI26r5LWDP6akb8OlukY+wHIpuMwA6q8d8yUc
+	 D/ueb540JUpgEjAZEiH85/IueldzC+h95SyfOECG9XuDaKM230L3e5aK6NiHOSryjM
+	 /UGTwaLpjUz6WuDhsP2sDxWsbnLRpE2m/WQyHCgo64n+yAN+tkZkXkvbeZWOjlDmzw
+	 wpTyD4gc5BBItlWLyXjRDXCEyPrBlyaB84K3xcSChQ1OxecdXGSuLDSwzWxn9ypzac
+	 UdBUzESzDdtLg==
+Date: Sat, 14 Nov 2026 06:44:15 +0000
+To: Vinod Koul <vkoul@kernel.org>, Krzysztof Kozlowski <krzk@kernel.org>
+From: Soheyb Boulaa <soheyb_boulaa@proton.me>
+Cc: Neil Armstrong <neil.armstrong@linaro.org>, Manivannan Sadhasivam <mani@kernel.org>, Peter Griffin <peter.griffin@linaro.org>, Alim Akhtar <alim.akhtar@samsung.com>, Ivaylo Ivanov <ivo.ivanov.ivanov1@gmail.com>, linux-phy@lists.infradead.org, linux-arm-kernel@lists.infradead.org, linux-samsung-soc@vger.kernel.org, linux-kernel@vger.kernel.org, Soheyb Boulaa <soheyb_boulaa@proton.me>
+Subject: [PATCH v3 0/3] phy: exynos5-usbdrd: fix HS phy init count on Exynos2200
+Message-ID: <20261114064400.45572-1-soheyb_boulaa@proton.me>
+Feedback-ID: 140697376:user:proton
+X-Pm-Message-ID: 1c2bb9a36e534ba52fb78d90e0df16364b079c84
+X-Mailing-List: linux-samsung-soc@vger.kernel.org
+List-Id: <linux-samsung-soc.vger.kernel.org>
+List-Post: <mailto:linux-samsung-soc@vger.kernel.org>
+List-Help: <mailto:linux-samsung-soc+help@vger.kernel.org>
+List-Subscribe: <mailto:linux-samsung-soc+subscribe@vger.kernel.org>
+List-Unsubscribe: <mailto:linux-samsung-soc+unsubscribe@vger.kernel.org>
+List-Owner: <mailto:linux-samsung-soc+owner@vger.kernel.org>
+Precedence: list
+MIME-Version: 1.0
+Content-Type: text/plain; charset=utf-8
+Content-Transfer-Encoding: quoted-printable
+
+The UTMI phy of Exynos2200 initializes the high-speed (eUSB2) phy but
+never exits it, so the high-speed phy is not set up again after it lost
+power in system sleep (patch 3, v1 [1]).
+
+Sashiko's review of v1 [2] found two error paths that v1 leaves wrong: a
+failed init of the high-speed phy is ignored, so the exit that follows
+takes its init count below zero; and the high-speed phy exits before
+the steps of the UTMI exit that can fail, so a failed exit leaves the
+UTMI phy initialized and the high-speed phy not. Patch 2 returns the
+init error, and patch 3 exits the high-speed phy last. Patch 1 undoes
+the UTMI init when it fails, which its clocks path already lacks and
+which patch 2 makes reachable from the high-speed phy.
+
+Changes in v3:
+- full name in From and Signed-off-by, as Vinod asked [3]; no code
+  change
+- Link to v2: https://lore.kernel.org/all/20261111032309.3365794-1-soheyb_b=
+oulaa@proton.me/
+
+Changes in v2:
+- patch 1, new: undo the init on failure
+- patch 2, new: return the init error of the high-speed phy
+- patch 3: exit the high-speed phy last, once the rest of the exit has
+  succeeded; drop the comment (Ivaylo); his Acked-by of v1 is left
+  out, since the exit has moved
+
+Tested on a Google Pixel 9 (Tensor G4), an out-of-tree port on 7.3-rc7
+that uses the Exynos2200 phy ops and powers USB off in system sleep:
+USB comes back after each sleep, and with each error path forced by a
+test-only switch, both init counts stay balanced. Not tested on
+Exynos2200 hardware, nor built in linux-phy next as a whole.
+
+[1] https://lore.kernel.org/all/20261109221522.2796426-1-soheyb_boulaa@prot=
+on.me/
+[2] https://lore.kernel.org/linux-phy/sashiko-outbox-205724@kernel.org/
+[3] https://lore.kernel.org/linux-phy/avcPwEEAfCstmORh@parshuram/
+
+Soheyb Boulaa (3):
+  phy: exynos5-usbdrd: power the Exynos2200 phy down when its init fails
+  phy: exynos5-usbdrd: return the Exynos2200 high-speed phy init error
+  phy: exynos5-usbdrd: fix HS phy init count imbalance on Exynos2200
+
+ drivers/phy/samsung/phy-exynos5-usbdrd.c | 28 +++++++++++++++++++-----
+ 1 file changed, 22 insertions(+), 6 deletions(-)
+
+base-commit: 6bdfbe223ed4735073c299a6645ebd3faac3f51f
+
+--=20
+2.56.0
+
+
+From mboxrd@z Thu Jan  1 00:00:00 1970
+Authentication-Results: smtp.subspace.kernel.org; arc=none smtp.remote-ip=185.70.43.16
+ARC-Seal: i=1; d=subspace.kernel.org; s=arc20261015; a=rsa-sha256; cv=none;
+	t=1794638671;
+	b=LiMisQoZGn83fsISUCDvO9h3LkhjD5MKsNqZUISU3ZAQ0Ze9UecD2BLpGBy3e42uWWHB
+	 l5domQdTWrRHCoKWAZ69q9QkHbop0XFyK9KwubIIpkNNgCpryoj3CZbUKxvliydrlb9Sv
+	 EIcC19w3qGz7SM6o/0VUzab8n3fsr4cWktBjQ2jfEVL/Bs6ilCTklu2IUMUcKUSgvwW98
+	 TLQvTD2M5KfdHv6j1afmxMQbRil+wV+qSsumRtqVL33nD7TfmGu2TTUDWXz1VtRD1mCcV
+	 +wszVju6yL0pxV+GW1DRzTUasp9vBIU5vCWgftfFprCZly23jt+xGHwP2Ijb0iKaGdQ==
+ARC-Message-Signature: i=1; d=subspace.kernel.org; s=arc20261015;
+	a=rsa-sha256; c=relaxed/relaxed; t=1794638671;
+	h=DMARC-Filter:DKIM-Signature:Date:To:From:Cc:Subject:Message-ID:
+	 In-Reply-To:References:Feedback-ID:X-Pm-Message-ID:MIME-Version:
+	 Content-Type:Content-Transfer-Encoding;
+	bh=GQtdBeiFOXP728SD4q3k0TWUdrvTTTXxrXqVYnu7l4k=;
+	b=Q/Ear70bdVCW1vLAANxrm//WFsyR4N1NQdTWTpIaZiTqoDdutE5eBPykgDqfho2YGgYT
+	 pSPF28IpJjo9tzeEQX3Zes8rKRRhkBFp+1j+lBwzZK1oogl27bioAM0cGcgK0eBmbHvCJ
+	 xJIlqY3oGSoDhXt9iMM181cfgSseiVFup5PbqsnT3jugBONQCBYBDk60SuncKS4AAsD4j
+	 wAfQx/pPnvWVtxSEoyM+Yi5oJsE3StZqm5OA0z+1xdjHDZvPhQJByf26slcaVyR6wWo5o
+	 TYKZwWQ9j7fk2pfbvgz0liQF2nerbbKRDHTHrdj+lKt+muyGXh5944/S9qcVBv16Pjg==
+ARC-Authentication-Results: i=1; smtp.subspace.kernel.org; 
+	dmarc=pass header.from=proton.me;
+	spf=pass smtp.mailfrom=proton.me;
+	dkim=pass header.d=proton.me header.i=@proton.me header.a=rsa-sha256 header.s=protonmail2 header.b=mVxvbNwo;
+	arc=none smtp.remote-ip=185.70.43.16
+Received: from mail-4316.protonmail.ch (mail-4316.protonmail.ch [185.70.43.16])
+	(using TLSv1.3 with cipher TLS_AES_256_GCM_SHA384 (256/256 bits)
+	 key-exchange X25519 server-signature ECDSA (prime256v1) server-digest SHA256)
+	(No client certificate requested)
+	by smtp.subspace.kernel.org (Postfix) with ESMTPS id B2D23606A323;
+	Sat, 14 Nov 2026 06:44:29 +0000 (UTC)
+DMARC-Filter: OpenDMARC Filter v1.4.2 smtp.subspace.kernel.org B2D23606A323
+Authentication-Results: smtp.subspace.kernel.org; dmarc=pass (p=quarantine dis=none) header.from=proton.me
+Authentication-Results: smtp.subspace.kernel.org; spf=pass smtp.mailfrom=proton.me
+Authentication-Results: smtp.subspace.kernel.org;
+	dkim=pass (2048-bit key, unprotected) header.d=proton.me header.i=@proton.me header.a=rsa-sha256 header.s=protonmail2 header.b=mVxvbNwo
+DKIM-Signature: v=1; a=rsa-sha256; c=relaxed/relaxed; d=proton.me;
+	s=protonmail2; t=1794638667; x=1794897867;
+	bh=GQtdBeiFOXP728SD4q3k0TWUdrvTTTXxrXqVYnu7l4k=;
+	h=Date:To:From:Cc:Subject:Message-ID:In-Reply-To:References:
+	 Feedback-ID:From:To:Cc:Date:Subject:Reply-To:Feedback-ID:
+	 Message-ID:BIMI-Selector;
+	b=mVxvbNwoQ2fLHFpZy8VDIpt7Sfr0JRryBGhX2h6oZlv2edn/kMNqa17j+XRJUQsLZ
+	 LJ0cBxT9ZumVd5w59stkhKSM7R5MakEL2+o2KXpYPmn3/cmUGy5yAUHqqLyfcCH7H/
+	 ToRp8BaJa5nqbHBLtgAIUExqeQznjJCC988tfWzVKqPAHL9l/+EZHtevivBh6Js2z1
+	 YSwodNAiUpbngiMQ2L9VFzjx6kg+saq8zcgTCjmtcvxop98mCOpY83R16OohTx65yi
+	 W7ElhL/GGvWC8+2rnsjUADndrmsAIKQc4dWM2sWzFj6V5MHaXQFfToOlD2eHX1y1zj
+	 07fBwsNX8Z8JA==
+Date: Sat, 14 Nov 2026 06:44:23 +0000
+To: Vinod Koul <vkoul@kernel.org>, Krzysztof Kozlowski <krzk@kernel.org>
+From: Soheyb Boulaa <soheyb_boulaa@proton.me>
+Cc: Neil Armstrong <neil.armstrong@linaro.org>, Manivannan Sadhasivam <mani@kernel.org>, Peter Griffin <peter.griffin@linaro.org>, Alim Akhtar <alim.akhtar@samsung.com>, Ivaylo Ivanov <ivo.ivanov.ivanov1@gmail.com>, linux-phy@lists.infradead.org, linux-arm-kernel@lists.infradead.org, linux-samsung-soc@vger.kernel.org, linux-kernel@vger.kernel.org, Soheyb Boulaa <soheyb_boulaa@proton.me>, stable@vger.kernel.org
+Subject: [PATCH v3 1/3] phy: exynos5-usbdrd: power the Exynos2200 phy down when its init fails
+Message-ID: <20261114064400.45572-2-soheyb_boulaa@proton.me>
+In-Reply-To: <20261114064400.45572-1-soheyb_boulaa@proton.me>
+References: <20261114064400.45572-1-soheyb_boulaa@proton.me>
+Feedback-ID: 140697376:user:proton
+X-Pm-Message-ID: b61ff92e42010bfa9a4b2839dd5c983310e9ecf9
+X-Mailing-List: stable@vger.kernel.org
+List-Id: <stable.vger.kernel.org>
+List-Post: <mailto:stable@vger.kernel.org>
+List-Help: <mailto:stable+help@vger.kernel.org>
+List-Subscribe: <mailto:stable+subscribe@vger.kernel.org>
+List-Unsubscribe: <mailto:stable+unsubscribe@vger.kernel.org>
+List-Owner: <mailto:stable+owner@vger.kernel.org>
+Precedence: list
+MIME-Version: 1.0
+Content-Type: text/plain; charset=utf-8
+Content-Transfer-Encoding: quoted-printable
+
+exynos2200_usbdrd_phy_init() enables the regulators of the UTMI phy and
+takes the phy out of isolation in the PMU before it enables the clocks.
+When clk_bulk_prepare_enable() fails, it returns without undoing
+either. The phy core does not count a failed init, so no exit undoes
+them later: the phy stays out of isolation, and its supplies stay
+enabled, until an init and an exit succeed.
+
+Isolate the phy again and disable the UTMI regulators when the clocks
+or the phy-specific init fail. The phy-specific init does not fail yet;
+the next patch makes the UTMI init return the result of the init of the
+high-speed phy.
+
+Fixes: cc52a697f87e ("phy: exynos5-usbdrd: support Exynos USBDRD 3.2 4nm co=
+ntroller")
+Cc: stable@vger.kernel.org
+Signed-off-by: Soheyb Boulaa <soheyb_boulaa@proton.me>
+---
+v3: full name in From and Signed-off-by.
+v2: new patch.
+
+ drivers/phy/samsung/phy-exynos5-usbdrd.c | 13 ++++++++++++-
+ 1 file changed, 12 insertions(+), 1 deletion(-)
+
+diff --git a/drivers/phy/samsung/phy-exynos5-usbdrd.c b/drivers/phy/samsung=
+/phy-exynos5-usbdrd.c
+index 087d552..a6fe779 100644
+--- a/drivers/phy/samsung/phy-exynos5-usbdrd.c
++++ b/drivers/phy/samsung/phy-exynos5-usbdrd.c
+@@ -1462,7 +1462,7 @@ static int exynos2200_usbdrd_phy_init(struct phy *phy=
+)
+=20
+ =09ret =3D clk_bulk_prepare_enable(phy_drd->drv_data->n_clks, phy_drd->clk=
+s);
+ =09if (ret)
+-=09=09return ret;
++=09=09goto power_down;
+=20
+ =09/* Set up the link controller */
+ =09exynos2200_usbdrd_link_init(phy_drd);
+@@ -1475,6 +1475,17 @@ static int exynos2200_usbdrd_phy_init(struct phy *ph=
+y)
+=20
+ =09clk_bulk_disable_unprepare(phy_drd->drv_data->n_clks, phy_drd->clks);
+=20
++=09if (ret)
++=09=09goto power_down;
++
++=09return 0;
++
++power_down:
++=09exynos5_usbdrd_phy_isol(inst, true);
++=09if (inst->phy_cfg->id =3D=3D EXYNOS5_DRDPHY_UTMI)
++=09=09regulator_bulk_disable(phy_drd->drv_data->n_regulators,
++=09=09=09=09       phy_drd->regulators);
++
+ =09return ret;
+ }
+=20
+--=20
+2.56.0
+
+
+
+From mboxrd@z Thu Jan  1 00:00:00 1970
+Authentication-Results: smtp.subspace.kernel.org; arc=none smtp.remote-ip=185.70.43.16
+ARC-Seal: i=1; d=subspace.kernel.org; s=arc20261015; a=rsa-sha256; cv=none;
+	t=1794638680;
+	b=CVCbMSuxWcOZbeNZ0H+5kMEC3fABzsMcR5qgRwvX97UpHIejQ3Yem1F1H8qfe58bi6qT
+	 P/+AKlro6pW+8P16dJEOGgLM/c4at3g61y6JwuiFb2quJ07gJ/41SXP7Vt8nCvbSGaTkG
+	 2rfwYc/RgAQdgLzkwth2AdQFwn1KsyB79epar1DiIpdXHRfEZ2Ooe+B+bvhP6xQGOAjfQ
+	 bKQvFWpRjva8T+vXGbsxUB2JCFcfB2pG2zSIH5iuHUD4ihIwzBSliFMtEjlYTANAjZaxZ
+	 3jfwlkPfrcUxkUJ+0uMD1XtulBnK9nchZmyrvgLcObVhmYUtkGU1Sd/FcaOJianEBHg==
+ARC-Message-Signature: i=1; d=subspace.kernel.org; s=arc20261015;
+	a=rsa-sha256; c=relaxed/relaxed; t=1794638680;
+	h=DMARC-Filter:DKIM-Signature:Date:To:From:Cc:Subject:Message-ID:
+	 In-Reply-To:References:Feedback-ID:X-Pm-Message-ID:MIME-Version:
+	 Content-Type:Content-Transfer-Encoding;
+	bh=ZpIIK3dqxKsFZUnNSQhKVfovtKH1SOLlQ24EdB4Z7pw=;
+	b=Eoj9epMdA4xFpIw3S0Q2sgWzhAMi3DFkKliokNltoor443U4DyCwJkHAPRkol/8ETiqw
+	 jTqQLjjq9BSXjgxpBsufX5X5GA804eGIKw1L9Lz4LyJa943amZghp3LqHkmaGrpMSiluB
+	 TRoOTBucIj/gh5ToyzdStgfNDZ46qKWi4ILO7h5dKP4XBf/12024Q938rOKaMAeG0iugX
+	 8O/5mPqscoQJrt6Otzo/vqd4pGMbjqcFsUkUoteG7Ci95NrCH///n7FmaOY3z/dU/QsEs
+	 0la+tBl4Qqv2Ij9eu/CImeHYOG97bGgGWENHvehb6gjQqn2la8IDvDCDQewHseQZOuA==
+ARC-Authentication-Results: i=1; smtp.subspace.kernel.org; 
+	dmarc=pass header.from=proton.me;
+	spf=pass smtp.mailfrom=proton.me;
+	dkim=pass header.d=proton.me header.i=@proton.me header.a=rsa-sha256 header.s=protonmail2 header.b=yS6dwJEU;
+	arc=none smtp.remote-ip=185.70.43.16
+Received: from mail-4316.protonmail.ch (mail-4316.protonmail.ch [185.70.43.16])
+	(using TLSv1.3 with cipher TLS_AES_256_GCM_SHA384 (256/256 bits)
+	 key-exchange X25519 server-signature ECDSA (prime256v1))
+	(No client certificate requested)
+	by smtp.subspace.kernel.org (Postfix) with ESMTPS id 986F4606A323
+	for <stable@vger.kernel.org>; Sat, 14 Nov 2026 06:44:39 +0000 (UTC)
+DMARC-Filter: OpenDMARC Filter v1.4.2 smtp.subspace.kernel.org 986F4606A323
+Authentication-Results: smtp.subspace.kernel.org; dmarc=pass (p=quarantine dis=none) header.from=proton.me
+Authentication-Results: smtp.subspace.kernel.org; spf=pass smtp.mailfrom=proton.me
+Authentication-Results: smtp.subspace.kernel.org;
+	dkim=pass (2048-bit key, unprotected) header.d=proton.me header.i=@proton.me header.a=rsa-sha256 header.s=protonmail2 header.b=yS6dwJEU
+DKIM-Signature: v=1; a=rsa-sha256; c=relaxed/relaxed; d=proton.me;
+	s=protonmail2; t=1794638677; x=1794897877;
+	bh=ZpIIK3dqxKsFZUnNSQhKVfovtKH1SOLlQ24EdB4Z7pw=;
+	h=Date:To:From:Cc:Subject:Message-ID:In-Reply-To:References:
+	 Feedback-ID:From:To:Cc:Date:Subject:Reply-To:Feedback-ID:
+	 Message-ID:BIMI-Selector;
+	b=yS6dwJEUnYBic0svj0PG82ZGSOpm/4MnUh5DLYoDnroUVgjOHcNFE1hA1ffxsE/Pi
+	 qTub8YWh7t0NVDVU2Lt9WnZci2oBPbvX3H/KuPnS2OSxLL0/BloiGRDtNkx93HgvLq
+	 1uK/287WZrNakicQttKOEamInSUG5tYLqBhh5TSjZetASO4ulJ2BdrHF+7kcu22d9U
+	 708eK6hQFMQI9PtqjuWR1YSrrnL5ocEa7BWU1/hqT0l80gtr7iBagItuB102EbLRvp
+	 PWvcpsYyt1fJuL9lQr8J2/BJvce62QYRyfeBQkyuH7ZEgE5iz4gXtLyhpkChflC6Uk
+	 uiaT4/XEATDEw==
+Date: Sat, 14 Nov 2026 06:44:33 +0000
+To: Vinod Koul <vkoul@kernel.org>, Krzysztof Kozlowski <krzk@kernel.org>
+From: Soheyb Boulaa <soheyb_boulaa@proton.me>
+Cc: Neil Armstrong <neil.armstrong@linaro.org>, Manivannan Sadhasivam <mani@kernel.org>, Peter Griffin <peter.griffin@linaro.org>, Alim Akhtar <alim.akhtar@samsung.com>, Ivaylo Ivanov <ivo.ivanov.ivanov1@gmail.com>, linux-phy@lists.infradead.org, linux-arm-kernel@lists.infradead.org, linux-samsung-soc@vger.kernel.org, linux-kernel@vger.kernel.org, Soheyb Boulaa <soheyb_boulaa@proton.me>, Sashiko <sashiko-bot@kernel.org>, stable@vger.kernel.org
+Subject: [PATCH v3 2/3] phy: exynos5-usbdrd: return the Exynos2200 high-speed phy init error
+Message-ID: <20261114064400.45572-3-soheyb_boulaa@proton.me>
+In-Reply-To: <20261114064400.45572-1-soheyb_boulaa@proton.me>
+References: <20261114064400.45572-1-soheyb_boulaa@proton.me>
+Feedback-ID: 140697376:user:proton
+X-Pm-Message-ID: edf1f5acecabee915d33b18b7ffcd701489f56d5
+X-Mailing-List: stable@vger.kernel.org
+List-Id: <stable.vger.kernel.org>
+List-Post: <mailto:stable@vger.kernel.org>
+List-Help: <mailto:stable+help@vger.kernel.org>
+List-Subscribe: <mailto:stable+subscribe@vger.kernel.org>
+List-Unsubscribe: <mailto:stable+unsubscribe@vger.kernel.org>
+List-Owner: <mailto:stable+owner@vger.kernel.org>
+Precedence: list
+MIME-Version: 1.0
+Content-Type: text/plain; charset=utf-8
+Content-Transfer-Encoding: quoted-printable
+
+exynos2200_usbdrd_utmi_init() ignores the result of phy_init() on the
+high-speed phy and returns 0. When the high-speed phy fails to
+initialize, the UTMI phy thus counts as initialized, and the controller
+goes on with a high-speed phy that is not set up.
+
+Return the result of phy_init(), so that a failed init of the
+high-speed phy fails the init of the UTMI phy. The next patch, which
+exits the high-speed phy with the UTMI phy, relies on it: an exit after
+a failed init would otherwise take the init count of the high-speed
+phy below zero.
+
+Fixes: cc52a697f87e ("phy: exynos5-usbdrd: support Exynos USBDRD 3.2 4nm co=
+ntroller")
+Reported-by: Sashiko <sashiko-bot@kernel.org>
+Closes: https://lore.kernel.org/linux-phy/sashiko-outbox-205724@kernel.org/
+Cc: stable@vger.kernel.org
+Signed-off-by: Soheyb Boulaa <soheyb_boulaa@proton.me>
+---
+v3: full name in From and Signed-off-by.
+v2: new patch, after Sashiko's review of v1.
+
+ drivers/phy/samsung/phy-exynos5-usbdrd.c | 4 +---
+ 1 file changed, 1 insertion(+), 3 deletions(-)
+
+diff --git a/drivers/phy/samsung/phy-exynos5-usbdrd.c b/drivers/phy/samsung=
+/phy-exynos5-usbdrd.c
+index a6fe779..cf0597a 100644
+--- a/drivers/phy/samsung/phy-exynos5-usbdrd.c
++++ b/drivers/phy/samsung/phy-exynos5-usbdrd.c
+@@ -1369,9 +1369,7 @@ static const struct phy_ops exynos7870_usbdrd_phy_ops=
+ =3D {
+ static int exynos2200_usbdrd_utmi_init(struct exynos5_usbdrd_phy *phy_drd)
+ {
+ =09/* Configure non-Samsung IP PHY, responsible for UTMI */
+-=09phy_init(phy_drd->hs_phy);
+-
+-=09return 0;
++=09return phy_init(phy_drd->hs_phy);
+ }
+=20
+ static void exynos2200_usbdrd_link_init(struct exynos5_usbdrd_phy *phy_drd=
+)
+--=20
+2.56.0
+
+
+
+From mboxrd@z Thu Jan  1 00:00:00 1970
+Authentication-Results: smtp.subspace.kernel.org; arc=none smtp.remote-ip=185.70.43.103
+ARC-Seal: i=1; d=subspace.kernel.org; s=arc20261015; a=rsa-sha256; cv=none;
+	t=1794638687;
+	b=2rEzB8tRWKwA04IYtfSODRp8qObUX86fWos/aAemL3eW/CoOGwuaJLoPLNRKneDZSwG4
+	 w3hP1ED7pdoFg7b3WCjsaayaeXocXKnLWbyD6g8OGlK+0AUcfs7EM84g5jPl+YV/jl0l5
+	 FkvqovtoCNR+COsPFZKaBHF6T8KLlp5DXQ7bnv16yBxf75giobe7FQP35RwyMwazn5XLA
+	 LMIbPZf8jymhwFztANMZkCkqu8OvcST/GCVrxib/8zOly6a7TwEF6xh0NkMR6cS4DY6G5
+	 gVbUvjuMj0zRruBopVd7i7hxE2yv7NGmG07+c6RKifG0buxVTCo39RjHEMZ2BL7MwOw==
+ARC-Message-Signature: i=1; d=subspace.kernel.org; s=arc20261015;
+	a=rsa-sha256; c=relaxed/relaxed; t=1794638687;
+	h=DMARC-Filter:DKIM-Signature:Date:To:From:Cc:Subject:Message-ID:
+	 In-Reply-To:References:Feedback-ID:X-Pm-Message-ID:MIME-Version:
+	 Content-Type:Content-Transfer-Encoding;
+	bh=1uDuxo1+312DZu4wP1WaNsqpNH1ZgoDA4y25yIziRQ0=;
+	b=H36rjKmSfjz4LwMBP7Ql0JwkkGIRr/vaQy5pMvh535WgCmsTLtU5Yy4jkcICsNLkZg73
+	 aaqXDI4haOgo6ZMCv72VR8dBZNJDhAXoxxLMcOTb7TWwT1pz2ehCWgpPU0miyoYRtLXw0
+	 uzDQrQPZ+1DeK1ihhppwCaYL6PnKm0VuDly9n3izr0v3hH0TtfmnIkgDCmYYfFhH7DJjJ
+	 tJ41tdHlBOingO901CftTmyEcNpfwStML27tpXCQEAEwlywnIEziYBj/hjYXeqo0+k86h
+	 tSOvFB2upr8Gee5l/wQyq+5CQENVT18HbLdgX92ZRJm0S6IIxPyhBIqTRViYDIM/7Uw==
+ARC-Authentication-Results: i=1; smtp.subspace.kernel.org; 
+	dmarc=pass header.from=proton.me;
+	spf=pass smtp.mailfrom=proton.me;
+	dkim=pass header.d=proton.me header.i=@proton.me header.a=rsa-sha256 header.s=protonmail2 header.b=g83ilvhJ;
+	arc=none smtp.remote-ip=185.70.43.103
+Received: from mail-43103.protonmail.ch (mail-43103.protonmail.ch [185.70.43.103])
+	(using TLSv1.3 with cipher TLS_AES_256_GCM_SHA384 (256/256 bits)
+	 key-exchange X25519 server-signature ECDSA (prime256v1) server-digest SHA256)
+	(No client certificate requested)
+	by smtp.subspace.kernel.org (Postfix) with ESMTPS id E9445606A887
+	for <stable@vger.kernel.org>; Sat, 14 Nov 2026 06:44:46 +0000 (UTC)
+DMARC-Filter: OpenDMARC Filter v1.4.2 smtp.subspace.kernel.org E9445606A887
+Authentication-Results: smtp.subspace.kernel.org; dmarc=pass (p=quarantine dis=none) header.from=proton.me
+Authentication-Results: smtp.subspace.kernel.org; spf=pass smtp.mailfrom=proton.me
+Authentication-Results: smtp.subspace.kernel.org;
+	dkim=pass (2048-bit key, unprotected) header.d=proton.me header.i=@proton.me header.a=rsa-sha256 header.s=protonmail2 header.b=g83ilvhJ
+DKIM-Signature: v=1; a=rsa-sha256; c=relaxed/relaxed; d=proton.me;
+	s=protonmail2; t=1794638685; x=1794897885;
+	bh=1uDuxo1+312DZu4wP1WaNsqpNH1ZgoDA4y25yIziRQ0=;
+	h=Date:To:From:Cc:Subject:Message-ID:In-Reply-To:References:
+	 Feedback-ID:From:To:Cc:Date:Subject:Reply-To:Feedback-ID:
+	 Message-ID:BIMI-Selector;
+	b=g83ilvhJAMVenwUKV+PYJzqUOE3TSAhJMmJo8a/vKqzIh8HVBUMA0Tp63gsJuoAM/
+	 l835+Er3lSrslaJdPnrE38x18ChkZ3PkJXR79PECQdKIjJGUrK8hqS9NvoGJKcSQ6b
+	 f1iPzdp5n18yfhNc2vKgPUO2bKLRp/WJevZ02k/bZ/CvLziV84LqExx5DORc0KsdZ5
+	 wjQ47qpvLIgwFGnCIYPh9T+dcPBBMSdwR8Bpazk688jc3qyOgwRYnLie/YyF9ONfCz
+	 fir48sa2g4YQP35fkMejt+sQ7RFO+v7JpezObwwobZPtYFdfjgf/Ixrd9PlUO4ad35
+	 KRid9U0+1vlXA==
+Date: Sat, 14 Nov 2026 06:44:41 +0000
+To: Vinod Koul <vkoul@kernel.org>, Krzysztof Kozlowski <krzk@kernel.org>
+From: Soheyb Boulaa <soheyb_boulaa@proton.me>
+Cc: Neil Armstrong <neil.armstrong@linaro.org>, Manivannan Sadhasivam <mani@kernel.org>, Peter Griffin <peter.griffin@linaro.org>, Alim Akhtar <alim.akhtar@samsung.com>, Ivaylo Ivanov <ivo.ivanov.ivanov1@gmail.com>, linux-phy@lists.infradead.org, linux-arm-kernel@lists.infradead.org, linux-samsung-soc@vger.kernel.org, linux-kernel@vger.kernel.org, Soheyb Boulaa <soheyb_boulaa@proton.me>, stable@vger.kernel.org
+Subject: [PATCH v3 3/3] phy: exynos5-usbdrd: fix HS phy init count imbalance on Exynos2200
+Message-ID: <20261114064400.45572-4-soheyb_boulaa@proton.me>
+In-Reply-To: <20261114064400.45572-1-soheyb_boulaa@proton.me>
+References: <20261114064400.45572-1-soheyb_boulaa@proton.me>
+Feedback-ID: 140697376:user:proton
+X-Pm-Message-ID: 626748be6b44fdafbe364f3603ef7f1b9ca684d1
+X-Mailing-List: stable@vger.kernel.org
+List-Id: <stable.vger.kernel.org>
+List-Post: <mailto:stable@vger.kernel.org>
+List-Help: <mailto:stable+help@vger.kernel.org>
+List-Subscribe: <mailto:stable+subscribe@vger.kernel.org>
+List-Unsubscribe: <mailto:stable+unsubscribe@vger.kernel.org>
+List-Owner: <mailto:stable+owner@vger.kernel.org>
+Precedence: list
+MIME-Version: 1.0
+Content-Type: text/plain; charset=utf-8
+Content-Transfer-Encoding: quoted-printable
+
+exynos2200_usbdrd_utmi_init() calls phy_init() on the high-speed phy,
+but exynos2200_usbdrd_phy_exit() never calls phy_exit() on it. The init
+count of the high-speed phy therefore never drops back to zero: after
+the first init, every later phy_init() of it returns early, and its
+clocks and supplies stay enabled across an exit of the UTMI phy.
+
+When the high-speed phy loses power while the controller is suspended,
+it is thus not set up again on resume, and the DWC3 core soft reset
+times out:
+
+  dwc3 11210000.usb: DWC3 controller soft reset failed
+
+Exit the high-speed phy when the UTMI phy exits, last, once the rest of
+the exit has succeeded: the phy core counts a failed exit as no exit,
+so the high-speed phy has to stay initialized along with the UTMI phy.
+
+Fixes: cc52a697f87e ("phy: exynos5-usbdrd: support Exynos USBDRD 3.2 4nm co=
+ntroller")
+Cc: stable@vger.kernel.org
+Signed-off-by: Soheyb Boulaa <soheyb_boulaa@proton.me>
+---
+v3: full name in From and Signed-off-by.
+v2: the high-speed phy exits last, once the rest of the exit has
+succeeded, after Sashiko's review of v1; v1 exited it first. The comment
+is dropped, after Ivaylo's review of v1. His Acked-by of v1 is left
+out, since the exit has moved.
+
+ drivers/phy/samsung/phy-exynos5-usbdrd.c | 11 +++++++++--
+ 1 file changed, 9 insertions(+), 2 deletions(-)
+
+diff --git a/drivers/phy/samsung/phy-exynos5-usbdrd.c b/drivers/phy/samsung=
+/phy-exynos5-usbdrd.c
+index cf0597a..041a555 100644
+--- a/drivers/phy/samsung/phy-exynos5-usbdrd.c
++++ b/drivers/phy/samsung/phy-exynos5-usbdrd.c
+@@ -1510,8 +1510,15 @@ static int exynos2200_usbdrd_phy_exit(struct phy *ph=
+y)
+ =09clk_bulk_disable_unprepare(phy_drd->drv_data->n_clks, phy_drd->clks);
+=20
+ =09exynos5_usbdrd_phy_isol(inst, true);
+-=09return regulator_bulk_disable(phy_drd->drv_data->n_regulators,
+-=09=09=09=09      phy_drd->regulators);
++=09ret =3D regulator_bulk_disable(phy_drd->drv_data->n_regulators,
++=09=09=09=09     phy_drd->regulators);
++=09if (ret)
++=09=09return ret;
++
++=09if (inst->phy_cfg->id =3D=3D EXYNOS5_DRDPHY_UTMI)
++=09=09return phy_exit(phy_drd->hs_phy);
++
++=09return 0;
+ }
+=20
+ static const struct phy_ops exynos2200_usbdrd_phy_ops =3D {
+--=20
+2.56.0
+
+
+
+From mboxrd@z Thu Jan  1 00:00:00 1970
+Authentication-Results: smtp.subspace.kernel.org; arc=none smtp.remote-ip=100.103.45.18
+ARC-Seal: i=1; d=subspace.kernel.org; s=arc20261015; a=rsa-sha256; cv=none;
+	t=1795787488;
+	b=a0crTBhzLtxK71gE3w/fWzUa0m4oOFm0od33H7x2sZd60lGxTSAzg3TQaMgjYSKAjN5Q
+	 wPOASPpaCs+V9Ywtg8sGgF9hm3uyZhyFleJIBek2VvI8A4z7UH62ZY42VsIeo4JiKuBMI
+	 y7M8wP3rC5JOsukxIjK2w2nu6jm3MyJBDCmGrbDpHT1Wcuke5jNrMhL9BUteZ1YRPU70S
+	 8X1pe5rhkSXQeyeEzHsc4S5iRjf1gE8mVBB42AnwRV/D23PI3q12Qryt4/gJf+lnSq8Gx
+	 dNpgyRIibrb029N+kVTv5VkZLbyaMoxe2jE9Mp9chhNwJoTW0voK0XMPDKnwDZdRl6Q==
+ARC-Message-Signature: i=1; d=subspace.kernel.org; s=arc20261015;
+	a=rsa-sha256; c=relaxed/relaxed; t=1795787488;
+	h=Received:DKIM-Signature:MIME-Version:Content-Type:
+	 Content-Transfer-Encoding:Subject:From:To:Cc:In-Reply-To:References:
+	 Date:Message-Id:X-Mailer:X-Developer-Signature:X-Developer-Key;
+	bh=inTnf+Q34pUSjRjN0/bRffuqg4k3UYdgRQOAcuP05Nc=;
+	b=EnV3juDRRyYcG9oWK0cP4nqJKe1fSUS2vY61D/XQ+O8KhUnXXzfR2qv6H0sglnow3Mi5
+	 gB+iEHq1JPkHiqqEcQKPbi+ZxoYdyEvs7LIsylt4HLi8jxCNK8gzPeocxTfkeGUdm/N5t
+	 pcnK1T1omus+NvNOTeIuB4OjLn7R/96/06JIIAS/PUa6LLk1Bhk4rEwjtDs6ZErTeNK7q
+	 qwI5AcRxLCXOp8wwIUxHncMFjo3FhTQqwSZLu8xORRncXopmMDh5x40W9aax0/nJ2+8vI
+	 /3slds5irEhOMCRkjoMJLvFHl6wzx2F9NoirQeZII497UhzNPL8If+wgamkYMfuBSUQ==
+ARC-Authentication-Results: i=1; smtp.subspace.kernel.org; 
+	dkim=pass header.d=kernel.org header.i=@kernel.org header.a=rsa-sha256 header.s=k20260515 header.b="iat+Xno/";
+	arc=none smtp.remote-ip=100.103.45.18
+Received: from smtp.kernel.org (quasi.space.kernel.org [100.103.45.18])
+	(using TLSv1.3 with cipher TLS_AES_256_GCM_SHA384 (256/256 bits)
+	 key-exchange X25519 server-signature ECDSA (prime256v1))
+	(No client certificate requested)
+	by smtp.subspace.kernel.org (Postfix) with ESMTPS id E48D4606A31F;
+	Fri, 27 Nov 2026 13:51:27 +0000 (UTC)
+Authentication-Results: smtp.subspace.kernel.org;
+	dkim=pass (2048-bit key) header.d=kernel.org header.i=@kernel.org header.a=rsa-sha256 header.s=k20260515 header.b=iat+Xno/
+Received: by smtp.kernel.org (Postfix) with ESMTPSA id 3C7BB1F00898;
+	Fri, 27 Nov 2026 13:51:22 +0000 (UTC)
+DKIM-Signature: v=1; a=rsa-sha256; c=relaxed/relaxed; d=kernel.org;
+	s=k20260515; t=1795787487;
+	bh=inTnf+Q34pUSjRjN0/bRffuqg4k3UYdgRQOAcuP05Nc=;
+	h=Subject:From:To:Cc:In-Reply-To:References:Date;
+	b=iat+Xno/N5+fAY9YoK2WJsJE3KGKGnizpgIC8PftubKTRBMJHA8PrMVzlYtFll5ct
+	 qzbY6vkyhiu3wagXjHo7jvWHjgTbuO2vZnJsdzfOF+qsuMUtdbqDXxUtBsQ6K8HoEp
+	 y22DVyLrcpl5rqGhic8lmnphj37PQ1qcxZtHraRK2YcS9B39JhRLFQ1ngG6H4Th7tV
+	 M88aj/DQUMVQnXIq7evw3PXNUdRUYodh++TGZKQNXOfAuzAZ8FY/IFSUB6Lrwjp0Th
+	 L4tOjM2ZUhXMjOyAZZhSZfV09KUfUfbzV7Gin1YIVUMHfz6TLYdWHN3lQB974/3L6u
+	 aAEXJx7E3QoIA==
+X-Mailing-List: stable@vger.kernel.org
+List-Id: <stable.vger.kernel.org>
+List-Post: <mailto:stable@vger.kernel.org>
+List-Help: <mailto:stable+help@vger.kernel.org>
+List-Subscribe: <mailto:stable+subscribe@vger.kernel.org>
+List-Unsubscribe: <mailto:stable+unsubscribe@vger.kernel.org>
+List-Owner: <mailto:stable+owner@vger.kernel.org>
+Precedence: list
+MIME-Version: 1.0
+Content-Type: text/plain; charset="utf-8"
+Content-Transfer-Encoding: 7bit
+Subject: Re: [PATCH v3 1/3] phy: exynos5-usbdrd: power the Exynos2200 phy
+ down when its init fails
+From: Manivannan Sadhasivam <mani@kernel.org>
+To: Soheyb Boulaa <soheyb_boulaa@proton.me>
+Cc: Vinod Koul <vkoul@kernel.org>, Krzysztof Kozlowski <krzk@kernel.org>, 
+ Neil Armstrong <neil.armstrong@linaro.org>, 
+ Manivannan Sadhasivam <mani@kernel.org>, 
+ Peter Griffin <peter.griffin@linaro.org>, 
+ Alim Akhtar <alim.akhtar@samsung.com>, 
+ Ivaylo Ivanov <ivo.ivanov.ivanov1@gmail.com>, linux-phy@lists.infradead.org, 
+ linux-arm-kernel@lists.infradead.org, linux-samsung-soc@vger.kernel.org, 
+ linux-kernel@vger.kernel.org, stable@vger.kernel.org
+In-Reply-To: <20261114064400.45572-2-soheyb_boulaa@proton.me>
+References: <20261114064400.45572-1-soheyb_boulaa@proton.me>
+ <20261114064400.45572-2-soheyb_boulaa@proton.me>
+Date: Fri, 27 Nov 2026 19:21:18 +0530
+Message-Id: <179578747867.13164.15624215435732669514.b4-reply@b4>
+X-Mailer: b4 0.16.0
+X-Developer-Signature: v=1; a=openpgp-sha256; l=1998; i=mani@kernel.org;
+ h=from:subject:message-id; bh=R8SRN494D4jpipxtGO5grm+w57kGjbS8PQiAMPpE6C8=;
+ b=owEBbQGS/pANAwAKAVWfEeb+kc71AcsmYgBrCYraAw+t8X0IxxX7b+nPChNSwk6fjRFbHtPkj
+ ps93BZnp3uJATMEAAEKAB0WIQRnpUMqgUjL2KRYJ5dVnxHm/pHO9QUCawmK2gAKCRBVnxHm/pHO
+ 9Vp0B/9gna1D4jO2PEQBPgOW+lrwfFKksO63xG1FVuRcRlSCyMFA1aPT5phyBgKITaMqRdJOpgr
+ e7m/x/GcpQwuFioVqphyXXyzN6+/E5F4ecCPrcZ7sJri0/RsIZeLfdFN7xc2xw8SsmhhhZ8PILr
+ 5h3jAdM0FobikQQtZgLDBgy4Om5Bk8efZf3obXhAkzQQQ2LxpI12YzHWFHpuOEFH1OMm6QtZLJ7
+ mbJaIxgBUpstkCc5PxjfJlTyk1oaDozbbHQ6NXvceJhq45t8/MD3sg0qsc+Z1IyCR0UtgjLQn+I
+ WxsPfxiVODg+3yBG0KJNSEKfUqR60di3qo9LGi4TtGyP8lk8
+X-Developer-Key: i=mani@kernel.org; a=openpgp;
+ fpr=C668AEC3C3188E4C611465E7488550E901166008
+
+On 2026-11-14 06:44 +0000, Soheyb Boulaa wrote:
+> exynos2200_usbdrd_phy_init() enables the regulators of the UTMI phy and
+> takes the phy out of isolation in the PMU before it enables the clocks.
+> When clk_bulk_prepare_enable() fails, it returns without undoing
+> either. The phy core does not count a failed init, so no exit undoes
+> them later: the phy stays out of isolation, and its supplies stay
+> enabled, until an init and an exit succeed.
+> 
+> Isolate the phy again and disable the UTMI regulators when the clocks
+> or the phy-specific init fail. The phy-specific init does not fail yet;
+> the next patch makes the UTMI init return the result of the init of the
+
+Then add the error handling in next patch.
+
+> high-speed phy.
+> 
+> Fixes: cc52a697f87e ("phy: exynos5-usbdrd: support Exynos USBDRD 3.2 4nm controller")
+> Cc: stable@vger.kernel.org
+
+This patch is not a critical fix to backport. Please drop the tag.
+
+> Signed-off-by: Soheyb Boulaa <soheyb_boulaa@proton.me>
+
+> ---
+> v3: full name in From and Signed-off-by.
+> v2: new patch.
+> 
+>  drivers/phy/samsung/phy-exynos5-usbdrd.c | 13 ++++++++++++-
+>  1 file changed, 12 insertions(+), 1 deletion(-)
+> 
+> diff --git a/drivers/phy/samsung/phy-exynos5-usbdrd.c b/drivers/phy/samsung/phy-exynos5-usbdrd.c
+> index 087d552..a6fe779 100644
+> --- a/drivers/phy/samsung/phy-exynos5-usbdrd.c
+> +++ b/drivers/phy/samsung/phy-exynos5-usbdrd.c
+> @@ -1462,7 +1462,7 @@ static int exynos2200_usbdrd_phy_init(struct phy *phy)
+>  
+>  	ret = clk_bulk_prepare_enable(phy_drd->drv_data->n_clks, phy_drd->clks);
+>  	if (ret)
+> -		return ret;
+> +		goto power_down;
+>  
+>  	/* Set up the link controller */
+>  	exynos2200_usbdrd_link_init(phy_drd);
+> @@ -1475,6 +1475,17 @@ static int exynos2200_usbdrd_phy_init(struct phy *phy)
+>  
+>  	clk_bulk_disable_unprepare(phy_drd->drv_data->n_clks, phy_drd->clks);
+>  
+> +	if (ret)
+> +		goto power_down;
+
+Is there a logic in doing the error check here?
+
+- Mani
+
+
+
+From mboxrd@z Thu Jan  1 00:00:00 1970
+Authentication-Results: smtp.subspace.kernel.org; arc=none smtp.remote-ip=100.103.45.18
+ARC-Seal: i=1; d=subspace.kernel.org; s=arc20261015; a=rsa-sha256; cv=none;
+	t=1795787554;
+	b=0VD5zBjPfCPUcUkByGHSNUnDLR6cutsCuyprPObJpBfGFc0bGLEtmqq7xS+3k3W8LNPp
+	 Yscf2jDgf9raS4D5dmd69e9HdVhOaOFXzBzJIR8w6pgJM9e717P9E3eebrlxTkJ7wUo1b
+	 ttotF5wuaHPXqjuXpId4OvOokVbsiHN6PZBHyi08qHGz3ewcjEvtP4n5wbFjvQZ7SF0od
+	 aMem95MEM7i3F0bq03b7pv0D81hSupohQBLDPPVeI1xSo49FtpOCsYXWJxwdgL1WMjAfd
+	 Thb/sdg88RmtfswVLyRPUjKiAkb9I7T8LLl5MFqmOWpX8tm9jSwdSb+BLBBFqdOUq7g==
+ARC-Message-Signature: i=1; d=subspace.kernel.org; s=arc20261015;
+	a=rsa-sha256; c=relaxed/relaxed; t=1795787554;
+	h=Received:DKIM-Signature:MIME-Version:Content-Type:
+	 Content-Transfer-Encoding:Subject:From:To:Cc:In-Reply-To:References:
+	 Date:Message-Id:X-Mailer:X-Developer-Signature:X-Developer-Key;
+	bh=nbfDLkQInsfA1IHCEvKdeWx/1DsneQC2nd/T70CuECc=;
+	b=PTp7F6hWCim/1xt0WZow6O9dlVz41F+PKvSaDtb0sRbbWuYIugEMbieEGkyutjgMGVzm
+	 G7tMxpQmOmPhClQWJ2cBOqCq6iDjCjodF9Ucdj4UE7GeZGgaRdqhNvyfBPl6o7uCA8R5v
+	 KTY6SaU2WXppnei23lEG2BaNfnAGFy1ctnfrDhGTqtKWli5hAKsEX9EA4pMXW2oXfXBUL
+	 zbEkKMV6Du2t+15jI0wdavruNnMosz7mPVjqg/WhScZIDSH0Qr12U+PlAyX3U8QEgFMe7
+	 ENREEvlGm0HjjtMDt9uWhyipmRGLMyvkzSfeQHFInbe/rRfqKmog7MzEI3rukgPs4xA==
+ARC-Authentication-Results: i=1; smtp.subspace.kernel.org; 
+	dkim=pass header.d=kernel.org header.i=@kernel.org header.a=rsa-sha256 header.s=k20260515 header.b=fqdjKXtn;
+	arc=none smtp.remote-ip=100.103.45.18
+Received: from smtp.kernel.org (quasi.space.kernel.org [100.103.45.18])
+	(using TLSv1.3 with cipher TLS_AES_256_GCM_SHA384 (256/256 bits)
+	 key-exchange X25519 server-signature ECDSA (prime256v1))
+	(No client certificate requested)
+	by smtp.subspace.kernel.org (Postfix) with ESMTPS id AAAAE606A321;
+	Fri, 27 Nov 2026 13:52:34 +0000 (UTC)
+Authentication-Results: smtp.subspace.kernel.org;
+	dkim=pass (2048-bit key) header.d=kernel.org header.i=@kernel.org header.a=rsa-sha256 header.s=k20260515 header.b=fqdjKXtn
+Received: by smtp.kernel.org (Postfix) with ESMTPSA id 61DCD1F00919;
+	Fri, 27 Nov 2026 13:52:29 +0000 (UTC)
+DKIM-Signature: v=1; a=rsa-sha256; c=relaxed/relaxed; d=kernel.org;
+	s=k20260515; t=1795787554;
+	bh=nbfDLkQInsfA1IHCEvKdeWx/1DsneQC2nd/T70CuECc=;
+	h=Subject:From:To:Cc:In-Reply-To:References:Date;
+	b=fqdjKXtnxsPzwEun/XtC8U80ZnUo3i5anNTLRddpwxDrFy3ZC1No5srHiyVpOFpho
+	 pJ7BAq/+6K0/I9kwETk/jbldSFOVX3CbyRLbdXB4TWr8+Q8a+NMlxBm6KzGMkbFxT1
+	 nFgeGxRIaiQXggtfrUZDbxhL6Lf4cZEOcJAu7OCFYeEnMa3w9ZaJIpn2rodgVP/b7E
+	 Zx+rjrhDZavLNCChGDJEdbi445bx1CVUYzdQATsbTjhmJEZq4eL162bln+FctpmNlm
+	 tDx1oP98oOvwvmKZKOY8nGjMFcwG3WgwVxBrcrKY5Pu8pxFNxO3xPPnyEUNL5Ww3G7
+	 aycTN63Q6uMKQ==
+X-Mailing-List: stable@vger.kernel.org
+List-Id: <stable.vger.kernel.org>
+List-Post: <mailto:stable@vger.kernel.org>
+List-Help: <mailto:stable+help@vger.kernel.org>
+List-Subscribe: <mailto:stable+subscribe@vger.kernel.org>
+List-Unsubscribe: <mailto:stable+unsubscribe@vger.kernel.org>
+List-Owner: <mailto:stable+owner@vger.kernel.org>
+Precedence: list
+MIME-Version: 1.0
+Content-Type: text/plain; charset="utf-8"
+Content-Transfer-Encoding: 7bit
+Subject: Re: [PATCH v3 2/3] phy: exynos5-usbdrd: return the Exynos2200
+ high-speed phy init error
+From: Manivannan Sadhasivam <mani@kernel.org>
+To: Soheyb Boulaa <soheyb_boulaa@proton.me>
+Cc: Vinod Koul <vkoul@kernel.org>, Krzysztof Kozlowski <krzk@kernel.org>, 
+ Neil Armstrong <neil.armstrong@linaro.org>, 
+ Manivannan Sadhasivam <mani@kernel.org>, 
+ Peter Griffin <peter.griffin@linaro.org>, 
+ Alim Akhtar <alim.akhtar@samsung.com>, 
+ Ivaylo Ivanov <ivo.ivanov.ivanov1@gmail.com>, linux-phy@lists.infradead.org, 
+ linux-arm-kernel@lists.infradead.org, linux-samsung-soc@vger.kernel.org, 
+ linux-kernel@vger.kernel.org, Sashiko <sashiko-bot@kernel.org>, 
+ stable@vger.kernel.org
+In-Reply-To: <20261114064400.45572-3-soheyb_boulaa@proton.me>
+References: <20261114064400.45572-1-soheyb_boulaa@proton.me>
+ <20261114064400.45572-3-soheyb_boulaa@proton.me>
+Date: Fri, 27 Nov 2026 19:22:25 +0530
+Message-Id: <179578754564.13164.705776957228110174.b4-reply@b4>
+X-Mailer: b4 0.16.0
+X-Developer-Signature: v=1; a=openpgp-sha256; l=1067; i=mani@kernel.org;
+ h=from:subject:message-id; bh=elvZh/n5AbSfHdAwMngQCW+FoiVHt6RbiZU57XJW9s4=;
+ b=owEBbQGS/pANAwAKAVWfEeb+kc71AcsmYgBrCYscDiUsjJdO4wJHJUYgxKKxeSu5mO+mfR918
+ FApd7jSIsOJATMEAAEKAB0WIQRnpUMqgUjL2KRYJ5dVnxHm/pHO9QUCawmLHAAKCRBVnxHm/pHO
+ 9UudB/0SFlnl0zp4ide23j0GiR1TYrxM5vkeEzD8JB8Sd2mSD9S/H9QKug+J27y22IF32ODX2LD
+ rMm3oA/075zLamZl+mCoSFRDslxcMwyHPUNx7LoG0ivX+twErJ++HUCI5WnondrkmoM77TzqesI
+ +NVu/cIppSJeeLIkJyhVRrMO8Cdy9CDHd5xszerOlO+5sNZkY0daEuKZZTiHZEosqhqcll22rEB
+ GAvLDkxLrx3afCI5m9d8JqoS8fvCNww+Ing6dNRigWzALhm4DAqisOvEKflNjxyctEX3rPHcCKU
+ 3X3kUP+C5unZgulHgNvlwEz7ssJIsCIci/q37LnNkUxAm1rv
+X-Developer-Key: i=mani@kernel.org; a=openpgp;
+ fpr=C668AEC3C3188E4C611465E7488550E901166008
+
+On 2026-11-14 06:44 +0000, Soheyb Boulaa wrote:
+> exynos2200_usbdrd_utmi_init() ignores the result of phy_init() on the
+> high-speed phy and returns 0. When the high-speed phy fails to
+> initialize, the UTMI phy thus counts as initialized, and the controller
+> goes on with a high-speed phy that is not set up.
+> 
+> Return the result of phy_init(), so that a failed init of the
+> high-speed phy fails the init of the UTMI phy. The next patch, which
+> exits the high-speed phy with the UTMI phy, relies on it: an exit after
+> a failed init would otherwise take the init count of the high-speed
+> phy below zero.
+> 
+> Fixes: cc52a697f87e ("phy: exynos5-usbdrd: support Exynos USBDRD 3.2 4nm controller")
+> Reported-by: Sashiko <sashiko-bot@kernel.org>
+> Closes: https://lore.kernel.org/linux-phy/sashiko-outbox-205724@kernel.org/
+> Cc: stable@vger.kernel.org
+
+Drop the tag please.
+
+> Signed-off-by: Soheyb Boulaa <soheyb_boulaa@proton.me>
+
+With tag dropped,
+
+Reviewed-by: Manivannan Sadhasivam <manivannan.sadhasivam@oss.qualcomm.com>
+
+- Mani
+
+
+
+From mboxrd@z Thu Jan  1 00:00:00 1970
+Authentication-Results: smtp.subspace.kernel.org; arc=none smtp.remote-ip=100.103.45.18
+ARC-Seal: i=1; d=subspace.kernel.org; s=arc20261015; a=rsa-sha256; cv=none;
+	t=1795787687;
+	b=BE8CkqgSIh4TASwfBXcIrrM6G2YFMgWzjr3nlnSWVbDZrzIZnVx+FjnRI+rZLncvFFAD
+	 BVYBT1QZBXvr38EFqsU7Kcj9Bkm0pSJF2X/7KYvWFR554YLXeQqERk1U/QC+r3KHnKtb1
+	 8psKa8uHu7HsD6ti2x1tcD21zEz4II1shUEOi2GdlWQKpIIKPaic1gPWHbGnhkEVoJAUv
+	 JFp+zIxPcE1aLJmRZw7v5D5UpMKjbrywZKJhuZGgn/6ASVBiJnNW5V7B1jGoq6BmOk18y
+	 eVHrp4wSPGl8ZyUVsH1sWeB9SdgjdgPrKQfAwi6B6iGNm0HhW+M28k/hBvhiyXUD77Q==
+ARC-Message-Signature: i=1; d=subspace.kernel.org; s=arc20261015;
+	a=rsa-sha256; c=relaxed/relaxed; t=1795787687;
+	h=Received:DKIM-Signature:MIME-Version:Content-Type:
+	 Content-Transfer-Encoding:Subject:From:To:Cc:In-Reply-To:References:
+	 Date:Message-Id:X-Mailer:X-Developer-Signature:X-Developer-Key;
+	bh=ihaNk17hqENSXbY9COGf+8Q0e2XiJjXPQdUUyev7UHk=;
+	b=oNBartppeLGdQaIUGRo9PnwKtEQFV0djdE4eaWqdyJaMu+ETTk+myHpS74FTBC++9hae
+	 Q46NGPuOlJkoDHSjiLze9+pm/rJhiUYtf4/z9iKXRFEhPHKmRqHV5PwqIeVc9heQvXwbm
+	 7Ke6454acL/S8yJjojCs7aP/GzHx/5mjMe+p0jJLnM2uC51To4IhfBdaacrsN0s35TN9Y
+	 8hYxda6slgJkd2Ij+o/EUMU1F+6X7bffPN3ACbI16CKcVjxASZ8cx7SOjtadZGamCT9jh
+	 k87xl1x5oXFbicJkBfNQwvBQjQ8YUUVjHrL9Zee23VZIG4wnCvjl4GA2vukiveZPhTA==
+ARC-Authentication-Results: i=1; smtp.subspace.kernel.org; 
+	dkim=pass header.d=kernel.org header.i=@kernel.org header.a=rsa-sha256 header.s=k20260515 header.b=EBrzati9;
+	arc=none smtp.remote-ip=100.103.45.18
+Received: from smtp.kernel.org (quasi.space.kernel.org [100.103.45.18])
+	(using TLSv1.3 with cipher TLS_AES_256_GCM_SHA384 (256/256 bits)
+	 key-exchange X25519 server-signature ECDSA (prime256v1))
+	(No client certificate requested)
+	by smtp.subspace.kernel.org (Postfix) with ESMTPS id 0684E606A32C;
+	Fri, 27 Nov 2026 13:54:46 +0000 (UTC)
+Authentication-Results: smtp.subspace.kernel.org;
+	dkim=pass (2048-bit key) header.d=kernel.org header.i=@kernel.org header.a=rsa-sha256 header.s=k20260515 header.b=EBrzati9
+Received: by smtp.kernel.org (Postfix) with ESMTPSA id 1B21D1F00893;
+	Fri, 27 Nov 2026 13:54:41 +0000 (UTC)
+DKIM-Signature: v=1; a=rsa-sha256; c=relaxed/relaxed; d=kernel.org;
+	s=k20260515; t=1795787686;
+	bh=ihaNk17hqENSXbY9COGf+8Q0e2XiJjXPQdUUyev7UHk=;
+	h=Subject:From:To:Cc:In-Reply-To:References:Date;
+	b=EBrzati9JhcbB2R9MVAsDvs/3N6Vf1bh0Aooa1tg26NApbNA1dZUlgFy7q9FHDcxF
+	 pZTMotJWV+a6HtIPzZKNausCBV6Fg6CNo60U8ojPUYPIe62LoyXKaPshYUZKu1c0VN
+	 8bSRRe7DUvAJyO+wSnJRAA2S+Ph57kUimsl5vIy8YkkxJmepEq/UPFwqQzWbrYJmNl
+	 XuBFLMPPA26+L7aSjqmru2GCE0/rFUezd9LcOFx6xmlAW4AQDwLsAS+UCSXfvLrpF8
+	 CL3thFbuTn1DG17yeQ+wrRIpy6fPt+4dQ2P3d5vta4sqYiZB8q/EW8q6ZpQbcZP5MY
+	 NtTzH8tclBZbQ==
+X-Mailing-List: stable@vger.kernel.org
+List-Id: <stable.vger.kernel.org>
+List-Post: <mailto:stable@vger.kernel.org>
+List-Help: <mailto:stable+help@vger.kernel.org>
+List-Subscribe: <mailto:stable+subscribe@vger.kernel.org>
+List-Unsubscribe: <mailto:stable+unsubscribe@vger.kernel.org>
+List-Owner: <mailto:stable+owner@vger.kernel.org>
+Precedence: list
+MIME-Version: 1.0
+Content-Type: text/plain; charset="utf-8"
+Content-Transfer-Encoding: 7bit
+Subject: Re: [PATCH v3 3/3] phy: exynos5-usbdrd: fix HS phy init count
+ imbalance on Exynos2200
+From: Manivannan Sadhasivam <mani@kernel.org>
+To: Soheyb Boulaa <soheyb_boulaa@proton.me>
+Cc: Vinod Koul <vkoul@kernel.org>, Krzysztof Kozlowski <krzk@kernel.org>, 
+ Neil Armstrong <neil.armstrong@linaro.org>, 
+ Manivannan Sadhasivam <mani@kernel.org>, 
+ Peter Griffin <peter.griffin@linaro.org>, 
+ Alim Akhtar <alim.akhtar@samsung.com>, 
+ Ivaylo Ivanov <ivo.ivanov.ivanov1@gmail.com>, linux-phy@lists.infradead.org, 
+ linux-arm-kernel@lists.infradead.org, linux-samsung-soc@vger.kernel.org, 
+ linux-kernel@vger.kernel.org, stable@vger.kernel.org
+In-Reply-To: <20261114064400.45572-4-soheyb_boulaa@proton.me>
+References: <20261114064400.45572-1-soheyb_boulaa@proton.me>
+ <20261114064400.45572-4-soheyb_boulaa@proton.me>
+Date: Fri, 27 Nov 2026 19:24:38 +0530
+Message-Id: <179578767823.13164.4595964054834995547.b4-reply@b4>
+X-Mailer: b4 0.16.0
+X-Developer-Signature: v=1; a=openpgp-sha256; l=1130; i=mani@kernel.org;
+ h=from:subject:message-id; bh=moU+LPCi/fmXx4hUo8rYp5XjV9/dvpjSZdoJhSaoZnI=;
+ b=owEBbQGS/pANAwAKAVWfEeb+kc71AcsmYgBrCYuhDHABi5d4RO5C0tclXwG3gZMS18Mt9rZYQ
+ xgayjpt5FSJATMEAAEKAB0WIQRnpUMqgUjL2KRYJ5dVnxHm/pHO9QUCawmLoQAKCRBVnxHm/pHO
+ 9UYYB/44Ifkb6x2lMRRwQqwm8z+PFDfp/Kd7Y7xK7P65lr4oG7LHKgHYysohIcfbkDRH7FGkR1f
+ ecofjz7Fz18DVur6zlCgp9s19198l0YjtM5PpS8U3CWrfNCOWUg6dwH+VvO7lUifvZMlF2L9Tgw
+ 2GtLfpsQ1q59Q4KuUbS6q9bVpWdUdYQX9aCn+osfepYzVxrfQbMyp5zObPdMOxYrv4Lhml4QfvP
+ USFMxBhpc5RVplx0MurolHM9hgDG1V4l75Qr5tIR43aJUpnLEKIhMwj+4Ce/Hu59io8vCzaCs2c
+ w7AVM5hiWTvDqdW+4My0Ii35ijvNrWu7CYG+DmUUpSq9Y6gp
+X-Developer-Key: i=mani@kernel.org; a=openpgp;
+ fpr=C668AEC3C3188E4C611465E7488550E901166008
+
+On 2026-11-14 06:44 +0000, Soheyb Boulaa wrote:
+> exynos2200_usbdrd_utmi_init() calls phy_init() on the high-speed phy,
+> but exynos2200_usbdrd_phy_exit() never calls phy_exit() on it. The init
+> count of the high-speed phy therefore never drops back to zero: after
+> the first init, every later phy_init() of it returns early, and its
+> clocks and supplies stay enabled across an exit of the UTMI phy.
+> 
+> When the high-speed phy loses power while the controller is suspended,
+> it is thus not set up again on resume, and the DWC3 core soft reset
+> times out:
+> 
+>   dwc3 11210000.usb: DWC3 controller soft reset failed
+> 
+> Exit the high-speed phy when the UTMI phy exits, last, once the rest of
+> the exit has succeeded: the phy core counts a failed exit as no exit,
+> so the high-speed phy has to stay initialized along with the UTMI phy.
+> 
+> Fixes: cc52a697f87e ("phy: exynos5-usbdrd: support Exynos USBDRD 3.2 4nm controller")
+> Cc: stable@vger.kernel.org
+> Signed-off-by: Soheyb Boulaa <soheyb_boulaa@proton.me>
+
+Reviewed-by: Manivannan Sadhasivam <manivannan.sadhasivam@oss.qualcomm.com>
+
+- Mani
+
+
+

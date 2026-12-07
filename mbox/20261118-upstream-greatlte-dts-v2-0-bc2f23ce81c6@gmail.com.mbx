@@ -1,0 +1,1015 @@
+From mboxrd@z Thu Jan  1 00:00:00 1970
+Authentication-Results: smtp.subspace.kernel.org; arc=none smtp.remote-ip=74.125.82.175
+ARC-Seal: i=1; d=subspace.kernel.org; s=arc20261015; a=rsa-sha256; cv=none;
+	t=1794991400;
+	b=jKfixhyfJpxBo6nVtjiHOcNGzDfdPUlUDFr+yorkCt+GGUONerKQCt8qznqRFSduSky3
+	 T3zCPVMpMNfVH+Go7wCl4yJpW3tKVyCrNYIEeJ5+ka+2UjDmo8maP1K6REGlxhRIZ42Xm
+	 CS+YZWxl9WLwyh+YBkWLGVsTdGaKDGY1lAoqTr45AFCKKSArxVGOdQNAiKETeizVA8JeB
+	 Ebegzke82CO/Birj0oOWrEECrpi+YkelTnE815rCI4riZ9l3VvVv17Pbdghf/FiBa2K7o
+	 q3uXLQ3S4Jb42GGJd7WhYBpB4Ci1lN8XsjNHOqL7PfLDz2Wcn7/SaKswD93vbsCg9rg==
+ARC-Message-Signature: i=1; d=subspace.kernel.org; s=arc20261015;
+	a=rsa-sha256; c=relaxed/relaxed; t=1794991400;
+	h=DMARC-Filter:Received:DKIM-Signature:X-Google-DKIM-Signature:
+	 X-Forwarded-Encrypted:X-Gm-Message-State:X-Gm-Gg:X-Received:Received:
+	 From:Subject:Date:Message-Id:MIME-Version:Content-Type:
+	 Content-Transfer-Encoding:X-B4-Tracking:X-Change-ID:To:Cc:X-Mailer;
+	bh=Uiee6y3a30eEadPyAu7iAt3Emmqc3Q1dcfvnGm6ZnP8=;
+	b=eYa2xTTaLmp1N19pDL2TGWtokD/6CGIcUajJxJ7YV1aObAF9yEeIawCyFg3LrrOGCLi7
+	 wxLVpsZHz37QXOZf+Q4ftNJw7bjhSti3UFBdmuTJc4nVBubq5u5UPgPA2uJ2WA8tfFR99
+	 ZZRQKNuj11L2obvTK0l9ZEd96Un3uUzmyyEMLkGo381ghL0zP+r6U1OPKF8UGBq1dJbjL
+	 y78lYqVdAkZxUB9/xi7NJ4+XZxK3SHr6d6pEU9u8UMNBU9HFdFrouHHFAubLVSE4PJkd3
+	 tl6R/Ag6TDscAVJi+k0pGMKiAz+X1uWYEIipzszyYRTGqf8hU0SupYbuRZSuLVsZ8AA==
+ARC-Authentication-Results: i=1; smtp.subspace.kernel.org; 
+	dmarc=pass header.from=gmail.com;
+	spf=pass smtp.mailfrom=gmail.com;
+	dkim=pass header.d=gmail.com header.i=@gmail.com header.a=rsa-sha256 header.s=20260707 header.b=FMQWgfg9;
+	arc=none smtp.remote-ip=74.125.82.175
+Received: from mail-dy1-f175.google.com (mail-dy1-f175.google.com [74.125.82.175])
+	(using TLSv1.3 with cipher TLS_AES_128_GCM_SHA256 (128/128 bits)
+	 key-exchange X25519 server-signature ECDSA (prime256v1) server-digest SHA256)
+	(No client certificate requested)
+	by smtp.subspace.kernel.org (Postfix) with ESMTPS id 6A04D606A330
+	for <devicetree@vger.kernel.org>; Wed, 18 Nov 2026 08:43:20 +0000 (UTC)
+DMARC-Filter: OpenDMARC Filter v1.4.2 smtp.subspace.kernel.org 6A04D606A330
+Authentication-Results: smtp.subspace.kernel.org; dmarc=pass (p=none dis=none) header.from=gmail.com
+Authentication-Results: smtp.subspace.kernel.org; spf=pass smtp.mailfrom=gmail.com
+Authentication-Results: smtp.subspace.kernel.org;
+	dkim=pass (2048-bit key) header.d=gmail.com header.i=@gmail.com header.a=rsa-sha256 header.s=20260707 header.b=FMQWgfg9
+Received: by mail-dy1-f175.google.com with SMTP id 5a478bee46e88-382c3c9671fso686790eec.0
+        for <devicetree@vger.kernel.org>; Wed, 18 Nov 2026 00:43:20 -0800 (PST)
+DKIM-Signature: v=1; a=rsa-sha256; c=relaxed/relaxed;
+        d=gmail.com; s=20260707; t=1794991399; x=1795596199; darn=vger.kernel.org;
+        h=cc:to:content-transfer-encoding:content-type:mime-version
+         :message-id:date:subject:from:from:to:cc:subject:date:message-id
+         :reply-to:content-type;
+        bh=Uiee6y3a30eEadPyAu7iAt3Emmqc3Q1dcfvnGm6ZnP8=;
+        b=FMQWgfg9Ufza5MksSVOXREguuk7fmboJ/mw1rb0xeAfGk8JHucrbWpuPRdq23IoQNR
+         4tQ4xLhMxoi3jWFiVvnxlOw8SrNIWr69OkE2BM8yC5bqik145XrhAZVOO3Hj+grM3llR
+         yOZpnt0dLgRkHpq8U6fqmjuC97zrVZEkFT15gLDtieJXxeO1tcrwc5m5iWf691g39ZV6
+         muUgqgVaDkUE3yDtm55RdRKQImQ2j0hB3krwOU8bQhfUNPRl+9KmMISkAMPPUyXikOU9
+         JW+PA/cIo8J5AW4MxU5HiT+hxG3H9ARpG0oOh6aSuoEdHRVPrk0lANMbG/9O/EATsve1
+         fEoA==
+X-Google-DKIM-Signature: v=1; a=rsa-sha256; c=relaxed/relaxed;
+        d=1e100.net; s=20260707; t=1794991399; x=1795596199;
+        h=cc:to:content-transfer-encoding:content-type:mime-version
+         :message-id:date:subject:from:x-gm-gg:x-gm-message-state:from:to:cc
+         :subject:date:message-id:reply-to:content-type;
+        bh=Uiee6y3a30eEadPyAu7iAt3Emmqc3Q1dcfvnGm6ZnP8=;
+        b=Sg3ofEW4hV1HsuaNyrk2g2CK/XC0Twiz6SWBj+8Dlksvzk3kESooiA1mh6358W/zso
+         u6N+AKcnEeEHb6cEI5sJY113CPHsz6p9DWZDPl1y0kz796+Cje/FL84flGSqK2es9C4v
+         mrFkXnn5pZH+lBVOvOKjENdGQ6DL1okLBI1M1vvWWP/StUcL17XVlP5KAMLnwdSUp2md
+         SAgTQdsdsGjZIhZ67oUmSWUYLGRG19YclgN2enuz8Sp5O/QTnhk4dhnsuFptkyT0TmTi
+         2v8dnyzqPl7EAHrjT/UMb7fwiAfV+5Sy+3znyUm61RuGU28brWHpHN+Km1ryNMAz2c1c
+         89tw==
+X-Forwarded-Encrypted: i=1; AL+hErFSoXNl1GdcDp/vbRbxjX5penTN56n+I3VtyxJtkgtn3Oh3zxYenNHAsoDTcdNQfKDCPO4ep567wpva@vger.kernel.org
+X-Gm-Message-State: APuU4Z//Jr9VS3KhDugskMBdGqJAaQhFsWCvM9j1zuMHhzxSxEitxU7h
+	rFXYwZ3obny5ibw3Vd1unxpjyExkVA3KiFLTfX/fqpgptkEtTaQqeeJ2
+X-Gm-Gg: AYBFou0DRd10fRa43so3HNFulZXP02UU3ss7+T8DTxGtRcmes5nI84x9zfIZc4A2Uyo
+	RDiihtOEoeFKNF7FdM2PgdlXfXd5bSMAO877ikbw5qdvaQywfPYMdR00wmJtVxsY7v9YyH1G8lC
+	CDkneEKwLIQ2B4dbq2qC99WCE7TEgk0n4qM9OLy/lnknKv0KgpgEdLw7kEO/qScdyEMuOROgaOp
+	ZX/1aBoFWpD5YaZnA4B+jzR45fnL5s+gsssGIleG0GufiK9Ks9JPAy9Rm/QX4cxRB+c6+6RAaku
+	KAGBsfwvY3RJS0jFblB/oB0iDb21O8BLAVv3pBF7uPNvBpcUsnqyj219pmZnKRrArqzQryb16Om
+	aPTbsvx8rRvaL44+sMg7LY9QtzEKAaZSlDr8liJsStSA8zwts37xZ6+/npo9GsRC5A+cnOVVNkX
+	4L0msr29zSR3Ti50Gditku92iSvDyW46/LwiBQIVMG/BT+VgH66MAw770+0BolnRpYX/DqsyYOH
+	16ePRQZTuqWP3I0VZ6Gn19B268zpkFvZbUq8i98DVGav5vbnUkyqQjPpW62thVzYrqNZ6csdJyY
+	LzclXTW0OB+pxSCmYpeXY82nP+aRZiyyCNqiHMv4OOgd3TCAWhvc/82Bjm+8METTyIq5yY2MYPU
+	3Q1HGhA==
+X-Received: by 2002:a05:7300:df0c:b0:36c:a42d:9bc9 with SMTP id 5a478bee46e88-38280d307f2mr2424732eec.25.1794991399408;
+        Wed, 18 Nov 2026 00:43:19 -0800 (PST)
+Received: from [0.0.0.1] ([1.54.0.190])
+        by smtp.gmail.com with ESMTPSA id 5a478bee46e88-382a75d8015sm5508771eec.21.2026.11.18.00.43.15
+        (version=TLS1_3 cipher=TLS_AES_256_GCM_SHA384 bits=256/256);
+        Wed, 18 Nov 2026 00:43:18 -0800 (PST)
+From: =?utf-8?q?Tr=E1=BA=A7n_Trung_Nh=C3=A2n?= <nhan.094.vn@gmail.com>
+Subject: [PATCH v2 0/2] Add support for Samsung Galaxy Note8 (SM-N950N)
+Date: Wed, 18 Nov 2026 15:42:58 +0700
+Message-Id: <20261118-upstream-greatlte-dts-v2-0-bc2f23ce81c6@gmail.com>
+X-Mailing-List: devicetree@vger.kernel.org
+List-Id: <devicetree.vger.kernel.org>
+List-Post: <mailto:devicetree@vger.kernel.org>
+List-Help: <mailto:devicetree+help@vger.kernel.org>
+List-Subscribe: <mailto:devicetree+subscribe@vger.kernel.org>
+List-Unsubscribe: <mailto:devicetree+unsubscribe@vger.kernel.org>
+List-Owner: <mailto:devicetree+owner@vger.kernel.org>
+Precedence: list
+MIME-Version: 1.0
+Content-Type: text/plain; charset="utf-8"
+Content-Transfer-Encoding: 8bit
+X-B4-Tracking: v=1; b=H4sIABJl/WoC/4WNTQqDMBCFryKz7hQT2mi68h7FRTSjTvGPJEqLe
+ PdGe4BuHnzw3vs28OSYPDySDRyt7HkaI8hLAnVnxpaQbWSQqVRCCIXL7IMjM2AbM/SB0AaPjdS
+ ZllaoXBuI29lRw+/z91n+2C/Vi+pwnB2Njn2Y3OcUr+Lo/XOsAlPMVG5vuqkym9+LdjDcX+tpg
+ HLf9y9bSRolzAAAAA==
+X-Change-ID: 20261116-upstream-greatlte-dts-f29792d1689a
+To: Krzysztof Kozlowski <krzk@kernel.org>, 
+ Peter Griffin <peter.griffin@linaro.org>, 
+ Alim Akhtar <alim.akhtar@samsung.com>, Rob Herring <robh@kernel.org>, 
+ Krzysztof Kozlowski <krzk+dt@kernel.org>, 
+ Conor Dooley <conor+dt@kernel.org>, Kees Cook <kees@kernel.org>, 
+ Tony Luck <tony.luck@intel.com>, 
+ "Guilherme G. Piccoli" <gpiccoli@igalia.com>
+Cc: linux-arm-kernel@lists.infradead.org, linux-samsung-soc@vger.kernel.org, 
+ devicetree@vger.kernel.org, linux-kernel@vger.kernel.org, 
+ phone-devel@vger.kernel.org, 
+ =?utf-8?q?Tr=E1=BA=A7n_Trung_Nh=C3=A2n?= <nhan.094.vn@gmail.com>
+X-Mailer: b4 0.16.0
+
+Hi,
+
+This series adds initial support for the Samsung Galaxy Note8
+(SM-N950N), codenamed greatlte. It uses the same Exynos 8895 SoC as the
+Galaxy S8 (dreamlte), which is already supported.
+
+The device tree enables:
+ * simple-framebuffer
+ * 6GB RAM
+ * pstore/ramoops
+ * gpio-keys
+
+This is enough to boot to a shell in an initramfs. More support will
+follow.
+
+The keys, framebuffer and ramoops region match dreamlte, but the board
+gets its own file instead of a dtsi shared with it. I only have this
+device, so I can't fully check how the bootloader lays out memory on
+the other 8895 phones.
+
+Like dreamlte, it boots through uniLoader [1], which sets the DECON
+trigger control so that the framebuffer keeps refreshing.
+
+dt_binding_check, dtbs_check W=1 and dt-check-style in strict and
+stricter mode report nothing. On the device I booted next/dt64 with the
+arm64 defconfig, plus ramoops, simpledrm and fbcon built in. All eight
+CPUs come up and the kernel sees all 6GB. The console runs on the
+framebuffer and all four keys report events. A panic triggered through
+sysrq was still in pstore after the reboot.
+
+The test image was flashed to the RECOVERY partition and booted from
+there, with this kernel command line:
+
+  console=tty0 fbcon=font:TER16x32 clk_ignore_unused pd_ignore_unused panic=15 rdinit=/init
+
+[1] https://github.com/ivoszbg/uniLoader
+
+---
+Changes in v2:
+- Sign off with my real name instead of a nickname.
+- Link to v1: https://patch.msgid.link/20261116-upstream-greatlte-dts-v1-0-768d49fb7d85@gmail.com
+
+---
+Trần Trung Nhân (2):
+      dt-bindings: arm: samsung: Document greatlte board binding
+      arm64: dts: exynos: Add initial support for Samsung Galaxy Note8
+
+ .../bindings/arm/samsung/samsung-boards.yaml       |   1 +
+ arch/arm64/boot/dts/exynos/Makefile                |   1 +
+ arch/arm64/boot/dts/exynos/exynos8895-greatlte.dts | 124 +++++++++++++++++++++
+ 3 files changed, 126 insertions(+)
+---
+base-commit: 65ffdae53a6d522519fbd66d3cabbb4622e3e5bc
+change-id: 20261116-upstream-greatlte-dts-f29792d1689a
+
+Best regards,
+--  
+Trần Trung Nhân <nhan.094.vn@gmail.com>
+
+
+From mboxrd@z Thu Jan  1 00:00:00 1970
+Authentication-Results: smtp.subspace.kernel.org; arc=none smtp.remote-ip=74.125.82.173
+ARC-Seal: i=1; d=subspace.kernel.org; s=arc20261015; a=rsa-sha256; cv=none;
+	t=1794991405;
+	b=NEM3ucQh3kC3j0xZ47HpkAf4Dn8m/VFPupQz5fJcfWiBmxI7ixjKa2IBPWKTCFZ6D044
+	 TYXwUotTEjwdYE70uIlOhSMZgJ7FDnahLaje0+tm1WH/4+U4P2mOl1PTDGM7EIZfVk9ep
+	 zXAnaUbAxGX12Jil7vHxlXXwbIe3sX48NjWOiVJz8RqT63XNNdOvdXOhzO8+ULnGs4sBa
+	 j499Vx1NeUHGEUfzSILMIuD3op86H80c8201oAEzzoDMRm1K/G4POZ6DtKEAe4f3rzgAU
+	 /Aw7+VVVzGhBDwQANcor2u4DADBexemhn9wWXYkkjXhwHsjeQUJvcMpH2Gy89Jn7k/A==
+ARC-Message-Signature: i=1; d=subspace.kernel.org; s=arc20261015;
+	a=rsa-sha256; c=relaxed/relaxed; t=1794991405;
+	h=DMARC-Filter:Received:DKIM-Signature:X-Google-DKIM-Signature:
+	 X-Forwarded-Encrypted:X-Gm-Message-State:X-Gm-Gg:X-Received:Received:
+	 From:Date:Subject:MIME-Version:Content-Type:Content-Transfer-Encoding:
+	 Message-Id:References:In-Reply-To:To:Cc:X-Mailer;
+	bh=5IRKp4iJN1WKUODGpMx2UOVXoN64/Wy7hUhFdDQsmKE=;
+	b=w07OKzb7sM7EUt+J2PRzcCITuJ1tP54PYlwm/XFo/1+RoJeOUmEccr8FL5s6RmYyyS2d
+	 6OcygHO6e23MIdjcK3iIp1FlS6S//wLKSG7WKGMBcGyBMsV5trMDO3cg6BCEuA0hsNg4Y
+	 DyI/yWeVJTIFr+5RBc77WArER4+j3Z0LyuU2oEGMImCjmR7gN/pOSISeJol88EMeGhlR8
+	 h9HpO5/oBdEXrYxaB0E8WX+dUoAjNsJuRfx8SMfAj182wgYek6hU76ZAOyqQTQo+YM0yL
+	 qRN1WriuXRxXbUNLyOSrbwRXnvM7bH4We5pwXpt7/8bVewQ/OSUlzPsj26Up9FMsIiQ==
+ARC-Authentication-Results: i=1; smtp.subspace.kernel.org; 
+	dmarc=pass header.from=gmail.com;
+	spf=pass smtp.mailfrom=gmail.com;
+	dkim=pass header.d=gmail.com header.i=@gmail.com header.a=rsa-sha256 header.s=20260707 header.b=RjW9wJMx;
+	arc=none smtp.remote-ip=74.125.82.173
+Received: from mail-dy1-f173.google.com (mail-dy1-f173.google.com [74.125.82.173])
+	(using TLSv1.3 with cipher TLS_AES_128_GCM_SHA256 (128/128 bits)
+	 key-exchange X25519 server-signature ECDSA (prime256v1) server-digest SHA256)
+	(No client certificate requested)
+	by smtp.subspace.kernel.org (Postfix) with ESMTPS id BFB59606A330
+	for <devicetree@vger.kernel.org>; Wed, 18 Nov 2026 08:43:24 +0000 (UTC)
+DMARC-Filter: OpenDMARC Filter v1.4.2 smtp.subspace.kernel.org BFB59606A330
+Authentication-Results: smtp.subspace.kernel.org; dmarc=pass (p=none dis=none) header.from=gmail.com
+Authentication-Results: smtp.subspace.kernel.org; spf=pass smtp.mailfrom=gmail.com
+Authentication-Results: smtp.subspace.kernel.org;
+	dkim=pass (2048-bit key) header.d=gmail.com header.i=@gmail.com header.a=rsa-sha256 header.s=20260707 header.b=RjW9wJMx
+Received: by mail-dy1-f173.google.com with SMTP id 5a478bee46e88-36e99cf7bb3so1096153eec.0
+        for <devicetree@vger.kernel.org>; Wed, 18 Nov 2026 00:43:24 -0800 (PST)
+DKIM-Signature: v=1; a=rsa-sha256; c=relaxed/relaxed;
+        d=gmail.com; s=20260707; t=1794991404; x=1795596204; darn=vger.kernel.org;
+        h=cc:to:in-reply-to:references:message-id:content-transfer-encoding
+         :content-type:mime-version:subject:date:from:from:to:cc:subject:date
+         :message-id:reply-to:content-type;
+        bh=5IRKp4iJN1WKUODGpMx2UOVXoN64/Wy7hUhFdDQsmKE=;
+        b=RjW9wJMxBIaMicc98otnJOiMl0a1Yu3BFmOqdcpDp9B5AkZJr5Hox6m/x2IrOo4xHC
+         IF+3eFwuS0Ymf+BE1X1VGW9jHnvT56gUg4zmnV3298ZZ1IVExtqDffg5jaOEm2bDowfz
+         rvxkclyiwP1y54h2htM4Q0SCk5iW3rt5klpywKPH7QLiqw1jx+W6Y+i1qVMH6pHekANs
+         FCGXtZ0H9OA29PD0YAKTCCgWoWQZgM63xd2OwswLmRypebAUWriQ34XKT82JzXRE+yPx
+         /ZnSEtE7WPP9lUPOWdknOLhpbrA561rFilQla9YLThJMPlmjDo5JT3VRx2V85Udt9PBC
+         QfFQ==
+X-Google-DKIM-Signature: v=1; a=rsa-sha256; c=relaxed/relaxed;
+        d=1e100.net; s=20260707; t=1794991404; x=1795596204;
+        h=cc:to:in-reply-to:references:message-id:content-transfer-encoding
+         :content-type:mime-version:subject:date:from:x-gm-gg
+         :x-gm-message-state:from:to:cc:subject:date:message-id:reply-to
+         :content-type;
+        bh=5IRKp4iJN1WKUODGpMx2UOVXoN64/Wy7hUhFdDQsmKE=;
+        b=seSk+wYtN0+RNnPQaGN9lOG9VubVntaMfhBMCPs2n+GCjUZ+HN8J2UJ5P2QMzoKUqA
+         Zq3cSGi/oBA7/IJI8iKoRCU25O4Rq0WI+N+XFw3vfcZ1OedMT83r1aeGYEjS7JN2Ue8I
+         ZYGuZooB3Xxjrpyuo53e5AP/jDTQHsM6Jl75SV7xQIcNWpkJXixJJ/LMgwwOyHaBandM
+         TTv17Rdy+msBzjYM6ymTnUNViksoMVh8YVQkzFKHQi7HcHVdzAaKt0sYa5eQCVbJ5svr
+         +UJQPDaHd6AbSSuWt0SNIA4egtfSEay3+eXjwVRdAqu1earxLrfuLaSC1MifftVFnJOy
+         BAHw==
+X-Forwarded-Encrypted: i=1; AL+hErFQEdzeE+gtt45QRQGKLlvK2KAMUpfGnzSy49t+QOpQ9vti2n5evhBAcsw4E82kTVtTDy6sKY3gOz3T@vger.kernel.org
+X-Gm-Message-State: APuU4Z9AyRBwUdBEHQ9lJS+kx1A/RI+uftEAwz6u7dLf6AD2HjWtXPog
+	bSA9QUulPS4HpxDPDHoN5UHngrWFOE3JTnbSkQEMhiKYJctuGPP3L0Hr
+X-Gm-Gg: AZFdTZeB7C1/81hs26VUOskxLP1TDOCir1IkYvLKAtml81v7I3OzBH7XgtJg1qm48C2
+	OHibZ5Yxo2q/RtvDa/3TiSO/gafdVDE6mi6nwgbLfrKmBFeECt7UTG2HvRhXa4EesfeCCCA4Lwp
+	2cg3lkrLW34KFXqJl9LkN3kCKKRy6NIJE4Z3isOIasAEOcu18Ig7KebcNxpRxW7us9CvTvlxeQ0
+	Z7oC4zpN1HshDE3u87FaFSRVWdvb33V1y4Ql1Y3yE3ewjrli6vLIOg60F1Mi10mzM1YfN6ObA3I
+	V6skDE8Nhf2V7IFQXTfu7oPWmhydbeeiqU83HqBbZGg562yVGOLpNscDulLZI14bxbYc9j8wAsk
+	HDIr+jyDXjxk3PMXeV6Xmx6+Lc4ow7IT7xWRnoYk7laOgBZanOnhs5AwwB08LSLNYxX3V06fG74
+	5C0W7qYbTEW5QkXxvSvJq+/2vp+0FfIHrGLOpyzQ7uEh16ak75z5QfuGUwXcLQ3F4er2OMbmZcr
+	D93MOB3mEWyblqRv67Q6JMbVb5HNwFCvqR8AkMkwasGuefWgTGevJOTc8cyYhKSzokeqgo9lB7b
+	/Zj6L/oL2Alm55OGJrqZhpg06G1GdbS+3Jl8tRX8006LOgJHGruqvYq3TO0wFQy1K+DdrIQJi82
+	jxuTzwA==
+X-Received: by 2002:a05:7301:6f0b:b0:36f:f3b7:6dee with SMTP id 5a478bee46e88-3828101fb1fmr2002654eec.7.1794991403757;
+        Wed, 18 Nov 2026 00:43:23 -0800 (PST)
+Received: from [0.0.0.1] ([1.54.0.190])
+        by smtp.gmail.com with ESMTPSA id 5a478bee46e88-382a75d8015sm5508771eec.21.2026.11.18.00.43.19
+        (version=TLS1_3 cipher=TLS_AES_256_GCM_SHA384 bits=256/256);
+        Wed, 18 Nov 2026 00:43:23 -0800 (PST)
+From: =?utf-8?q?Tr=E1=BA=A7n_Trung_Nh=C3=A2n?= <nhan.094.vn@gmail.com>
+Date: Wed, 18 Nov 2026 15:42:59 +0700
+Subject: [PATCH v2 1/2] dt-bindings: arm: samsung: Document greatlte board
+ binding
+X-Mailing-List: devicetree@vger.kernel.org
+List-Id: <devicetree.vger.kernel.org>
+List-Post: <mailto:devicetree@vger.kernel.org>
+List-Help: <mailto:devicetree+help@vger.kernel.org>
+List-Subscribe: <mailto:devicetree+subscribe@vger.kernel.org>
+List-Unsubscribe: <mailto:devicetree+unsubscribe@vger.kernel.org>
+List-Owner: <mailto:devicetree+owner@vger.kernel.org>
+Precedence: list
+MIME-Version: 1.0
+Content-Type: text/plain; charset="utf-8"
+Content-Transfer-Encoding: 8bit
+Message-Id: <20261118-upstream-greatlte-dts-v2-1-bc2f23ce81c6@gmail.com>
+References: <20261118-upstream-greatlte-dts-v2-0-bc2f23ce81c6@gmail.com>
+In-Reply-To: <20261118-upstream-greatlte-dts-v2-0-bc2f23ce81c6@gmail.com>
+To: Krzysztof Kozlowski <krzk@kernel.org>, 
+ Peter Griffin <peter.griffin@linaro.org>, 
+ Alim Akhtar <alim.akhtar@samsung.com>, Rob Herring <robh@kernel.org>, 
+ Krzysztof Kozlowski <krzk+dt@kernel.org>, 
+ Conor Dooley <conor+dt@kernel.org>, Kees Cook <kees@kernel.org>, 
+ Tony Luck <tony.luck@intel.com>, 
+ "Guilherme G. Piccoli" <gpiccoli@igalia.com>
+Cc: linux-arm-kernel@lists.infradead.org, linux-samsung-soc@vger.kernel.org, 
+ devicetree@vger.kernel.org, linux-kernel@vger.kernel.org, 
+ phone-devel@vger.kernel.org, 
+ =?utf-8?q?Tr=E1=BA=A7n_Trung_Nh=C3=A2n?= <nhan.094.vn@gmail.com>
+X-Mailer: b4 0.16.0
+
+Add a compatible for the Samsung Galaxy Note8 (SM-N950N), codenamed
+greatlte, which is based on the Exynos 8895 SoC.
+
+Signed-off-by: Trần Trung Nhân <nhan.094.vn@gmail.com>
+---
+ Documentation/devicetree/bindings/arm/samsung/samsung-boards.yaml | 1 +
+ 1 file changed, 1 insertion(+)
+
+diff --git a/Documentation/devicetree/bindings/arm/samsung/samsung-boards.yaml b/Documentation/devicetree/bindings/arm/samsung/samsung-boards.yaml
+index 6ac7f895351e..088995a32a03 100644
+--- a/Documentation/devicetree/bindings/arm/samsung/samsung-boards.yaml
++++ b/Documentation/devicetree/bindings/arm/samsung/samsung-boards.yaml
+@@ -247,6 +247,7 @@ properties:
+         items:
+           - enum:
+               - samsung,dreamlte                # Samsung Galaxy S8 (SM-G950F)
++              - samsung,greatlte                # Samsung Galaxy Note8 (SM-N950N)
+           - const: samsung,exynos8895
+ 
+       - description: Exynos9810 based boards
+
+-- 
+2.43.0
+
+
+From mboxrd@z Thu Jan  1 00:00:00 1970
+Authentication-Results: smtp.subspace.kernel.org; arc=none smtp.remote-ip=74.125.82.179
+ARC-Seal: i=1; d=subspace.kernel.org; s=arc20261015; a=rsa-sha256; cv=none;
+	t=1794991408;
+	b=XHXrKb5kBPesyxCHCav0Foj+/ZkcDp+jkIgEmYJmWC6Qjfy12UGJepLae6DlEvkNFP3T
+	 JbHV3C8IoiW6SxhcE/zkpY0nfoxDyfIOO5hEIL1sMqvK0cGnjvGYE1ioh45+lyBev1/Ay
+	 v+S2RUKEtB5lT/caGupZLocNbugpv8VgcoasiQDVwDfl6SXmGiUvKHb8b9UqXCvLb0El9
+	 kNW2V9fX+HkLN05vjleHaN+588Hdxb6/qzzGLrxXqAybkSeChTizNRPIiM4VczzJX5P+5
+	 DP0Ssxoy+kEo8TSg4zTeVGOiy1AuH7csjes0j7wkvIXKLufjNxTnE1mvjf0P7RNpjCg==
+ARC-Message-Signature: i=1; d=subspace.kernel.org; s=arc20261015;
+	a=rsa-sha256; c=relaxed/relaxed; t=1794991408;
+	h=DMARC-Filter:Received:DKIM-Signature:X-Google-DKIM-Signature:
+	 X-Forwarded-Encrypted:X-Gm-Message-State:X-Gm-Gg:X-Received:Received:
+	 From:Date:Subject:MIME-Version:Content-Type:Content-Transfer-Encoding:
+	 Message-Id:References:In-Reply-To:To:Cc:X-Mailer;
+	bh=WtXMK7nafDq4nF/muvbhyZHVq1+wfpdpFg6fV8GOli8=;
+	b=c/9IA+sUP/C3Ckpyq6Q097EHQ5UIGdys9bYAQ+MKfBuwi+Qms/2XSb6iExcfUcr1OZeW
+	 MI63rRtqRFLm6vdkedtKikn7vmRFTXXHAVBa+XuOgFkw8IHCM4YVdNk/2GwMjQvn7srpH
+	 2vctZVMgiwDMlLMkfSzKzG4l24/A2zr1rZxmKIaTQPm3Prljk/vLvvr52gZZeh1QMYGZ2
+	 T76oH9pe4C8G4p2Q/fTxinoYScZM+b2iSwdZzJuMObtO1MpjIR2fdc7Yqv6GlH6ZaVv2J
+	 VaKhXWVnYEETCGvZ8Gom/rtDS6nxP40sbRhmXP1qywpkpUO0mJ2XHWltVA3nIZeUrAw==
+ARC-Authentication-Results: i=1; smtp.subspace.kernel.org; 
+	dmarc=pass header.from=gmail.com;
+	spf=pass smtp.mailfrom=gmail.com;
+	dkim=pass header.d=gmail.com header.i=@gmail.com header.a=rsa-sha256 header.s=20260707 header.b=VROO+ogq;
+	arc=none smtp.remote-ip=74.125.82.179
+Received: from mail-dy1-f179.google.com (mail-dy1-f179.google.com [74.125.82.179])
+	(using TLSv1.3 with cipher TLS_AES_128_GCM_SHA256 (128/128 bits)
+	 key-exchange X25519 server-signature ECDSA (prime256v1) server-digest SHA256)
+	(No client certificate requested)
+	by smtp.subspace.kernel.org (Postfix) with ESMTPS id 8EAA0606A32F
+	for <devicetree@vger.kernel.org>; Wed, 18 Nov 2026 08:43:28 +0000 (UTC)
+DMARC-Filter: OpenDMARC Filter v1.4.2 smtp.subspace.kernel.org 8EAA0606A32F
+Authentication-Results: smtp.subspace.kernel.org; dmarc=pass (p=none dis=none) header.from=gmail.com
+Authentication-Results: smtp.subspace.kernel.org; spf=pass smtp.mailfrom=gmail.com
+Authentication-Results: smtp.subspace.kernel.org;
+	dkim=pass (2048-bit key) header.d=gmail.com header.i=@gmail.com header.a=rsa-sha256 header.s=20260707 header.b=VROO+ogq
+Received: by mail-dy1-f179.google.com with SMTP id 5a478bee46e88-36e99cf7bb3so1096218eec.0
+        for <devicetree@vger.kernel.org>; Wed, 18 Nov 2026 00:43:28 -0800 (PST)
+DKIM-Signature: v=1; a=rsa-sha256; c=relaxed/relaxed;
+        d=gmail.com; s=20260707; t=1794991408; x=1795596208; darn=vger.kernel.org;
+        h=cc:to:in-reply-to:references:message-id:content-transfer-encoding
+         :content-type:mime-version:subject:date:from:from:to:cc:subject:date
+         :message-id:reply-to:content-type;
+        bh=WtXMK7nafDq4nF/muvbhyZHVq1+wfpdpFg6fV8GOli8=;
+        b=VROO+ogqJns+EnDqW36fjRmBhLzkWPI/HFbzhAxc/QY7ljuFYEmKvs8XqVIstQk80I
+         fDoDHKYm5Up2k3Drer8iyhxSI6shDDVDBfmeu04gbICfE5mnOVgcIn5GPtMMo7C7A0uL
+         ZuvoT+LuFzbjL7cBRKInQd/+X4cX0LOxoRhK+iqVdaqTONd4qF/hT404TL4MVGZznlqc
+         jxsZLbCWIxJfbdSC7+1u1QyhhN8r+CcQY5IrrjofoZV0+Awf5O5H8xX23/ZknNFMVscB
+         /Mr1yf3Fdu7B5P16Gm9aG+opsZmJheOvizwbnYWFDwMEVmbvnEEZOZRX3F5mzOMw+8bT
+         SrMA==
+X-Google-DKIM-Signature: v=1; a=rsa-sha256; c=relaxed/relaxed;
+        d=1e100.net; s=20260707; t=1794991408; x=1795596208;
+        h=cc:to:in-reply-to:references:message-id:content-transfer-encoding
+         :content-type:mime-version:subject:date:from:x-gm-gg
+         :x-gm-message-state:from:to:cc:subject:date:message-id:reply-to
+         :content-type;
+        bh=WtXMK7nafDq4nF/muvbhyZHVq1+wfpdpFg6fV8GOli8=;
+        b=wy4DdePIhiepl4Sb0K1HWrPC3Riw7cchcdPPjf6F5WKcm918JAHmwwgPKdG5azzVPu
+         SMMl6NDSz1746cE2RRtHVyGfkdgic1XzwTdflb5BG5tZjMa6R76wjl4mHrdUvomxS9LI
+         Rhda1RKzSrLMAeDPvJ40qXNyfTPs7rPmgYS7WZtbfSpdY8LfBjodAZycaH2c7xPFaAB9
+         VXIUJyn9LfQHKNbG3NRgrDXGLMu/1/7MAJarQbBFz6+bByhSSpcXlGUT1tnuC1T51G2K
+         Aa5aJ00VClVDKEA6vNbhKV4F5YyE3abImX5pMjF9hDy7INSlqvohDg9yK4+73oL57ptn
+         ebgA==
+X-Forwarded-Encrypted: i=1; AL+hErG1UOVcj9ccxnqTEAXe2/0/tmLZoc5EOsX0BSLPUCjV/AE6K1nwQbyHQDH26uuQyGn25PzZlrn3HbMS@vger.kernel.org
+X-Gm-Message-State: APuU4Z/0TFzX4RYZIsop++xrIuT5jvq1j8fn65nJJA+hsP7ZdQyI8FYt
+	lSwV4WaJSlD8k+7FKgt76Vv9oXRwOkGEdUkQjUI7VtHhFP1l1l8Cp4pL
+X-Gm-Gg: AZFdTZdEFQ+YnVxU7huei+MAgxEtGyozl6psvQZWr+URLDn0oM4mYYfaATgnt6ZsWvO
+	mIqLucXz0EqJsQ6Ky9eLEGjBuamuIDQTP8Wdc2wAzxeDn18kVaEk5fiZpvwyYflm6s3Z7xh2ANZ
+	ABMza957hdbbeTLQ61hxWRqSzosaliPTRkyeDVX5XtEVihwfgUUDKQBHdf+4Gv2/UDUkfLYVy41
+	l1fzTT6zW+pZmKecCnqg/d1aeYGr3Qx4G5wruaO7UYxCdx4/mP3U1oo21x2z79rhqUyYA6JY26a
+	w2II+8aE6ozX5YzfCuOVZ8VLACJE5WjnXcSBrvyk9krDnQpzOm7sJOFRPAchDnIKj46ZQyOp+Zy
+	9Oq/3ldSe5H49OJ7RssqtSnQCQuyJ54ydzDFFGvamVKDW1ARNoEeXexFrVrhNx6rdm3uhmqEPAF
+	ECyEP1laY9ZqQra/UsXw0hGfjM7NQl6pEZaFjYcboUaJJs0R26Fe1lpYa9X2CD47TI9LhTSc/pG
+	3dxo7bHT4TypURWErWhgJCrI8VZLT5tMRLxRoqaeM6oQm3u0tL04Di46Sti9FcYhE0kqorXsdmo
+	2c7dfB2RHK5CSNYXAU46r7NrJKBrTrU07Lo3fZTMK+XSlK0kIP8fmUauxnVK7Zt5zjAL98O9h7k
+	F3nEfLA==
+X-Received: by 2002:a05:7300:d214:b0:382:42a:d3ea with SMTP id 5a478bee46e88-382821d53edmr1784295eec.29.1794991407621;
+        Wed, 18 Nov 2026 00:43:27 -0800 (PST)
+Received: from [0.0.0.1] ([1.54.0.190])
+        by smtp.gmail.com with ESMTPSA id 5a478bee46e88-382a75d8015sm5508771eec.21.2026.11.18.00.43.24
+        (version=TLS1_3 cipher=TLS_AES_256_GCM_SHA384 bits=256/256);
+        Wed, 18 Nov 2026 00:43:27 -0800 (PST)
+From: =?utf-8?q?Tr=E1=BA=A7n_Trung_Nh=C3=A2n?= <nhan.094.vn@gmail.com>
+Date: Wed, 18 Nov 2026 15:43:00 +0700
+Subject: [PATCH v2 2/2] arm64: dts: exynos: Add initial support for Samsung
+ Galaxy Note8
+X-Mailing-List: devicetree@vger.kernel.org
+List-Id: <devicetree.vger.kernel.org>
+List-Post: <mailto:devicetree@vger.kernel.org>
+List-Help: <mailto:devicetree+help@vger.kernel.org>
+List-Subscribe: <mailto:devicetree+subscribe@vger.kernel.org>
+List-Unsubscribe: <mailto:devicetree+unsubscribe@vger.kernel.org>
+List-Owner: <mailto:devicetree+owner@vger.kernel.org>
+Precedence: list
+MIME-Version: 1.0
+Content-Type: text/plain; charset="utf-8"
+Content-Transfer-Encoding: 8bit
+Message-Id: <20261118-upstream-greatlte-dts-v2-2-bc2f23ce81c6@gmail.com>
+References: <20261118-upstream-greatlte-dts-v2-0-bc2f23ce81c6@gmail.com>
+In-Reply-To: <20261118-upstream-greatlte-dts-v2-0-bc2f23ce81c6@gmail.com>
+To: Krzysztof Kozlowski <krzk@kernel.org>, 
+ Peter Griffin <peter.griffin@linaro.org>, 
+ Alim Akhtar <alim.akhtar@samsung.com>, Rob Herring <robh@kernel.org>, 
+ Krzysztof Kozlowski <krzk+dt@kernel.org>, 
+ Conor Dooley <conor+dt@kernel.org>, Kees Cook <kees@kernel.org>, 
+ Tony Luck <tony.luck@intel.com>, 
+ "Guilherme G. Piccoli" <gpiccoli@igalia.com>
+Cc: linux-arm-kernel@lists.infradead.org, linux-samsung-soc@vger.kernel.org, 
+ devicetree@vger.kernel.org, linux-kernel@vger.kernel.org, 
+ phone-devel@vger.kernel.org, 
+ =?utf-8?q?Tr=E1=BA=A7n_Trung_Nh=C3=A2n?= <nhan.094.vn@gmail.com>
+X-Mailer: b4 0.16.0
+
+Samsung Galaxy Note8 (SM-N950N), codenamed greatlte, is a mobile phone
+from 2017. It features 6GB RAM, 64GB, 128GB or 256GB UFS 2.1, Exynos
+8895 SoC and a 1440x2960 Super AMOLED display.
+
+This initial device tree enables SimpleFB, PSTORE and GPIO keys.
+
+Signed-off-by: Trần Trung Nhân <nhan.094.vn@gmail.com>
+---
+ arch/arm64/boot/dts/exynos/Makefile                |   1 +
+ arch/arm64/boot/dts/exynos/exynos8895-greatlte.dts | 124 +++++++++++++++++++++
+ 2 files changed, 125 insertions(+)
+
+diff --git a/arch/arm64/boot/dts/exynos/Makefile b/arch/arm64/boot/dts/exynos/Makefile
+index f1946a95cb42..1faf01dab180 100644
+--- a/arch/arm64/boot/dts/exynos/Makefile
++++ b/arch/arm64/boot/dts/exynos/Makefile
+@@ -18,6 +18,7 @@ dtb-$(CONFIG_ARCH_EXYNOS) += \
+ 	exynos850-e850-96.dtb		\
+ 	exynos8855-smdk.dtb		\
+ 	exynos8895-dreamlte.dtb		\
++	exynos8895-greatlte.dtb		\
+ 	exynos9810-starlte.dtb		\
+ 	exynos990-c1s.dtb		\
+ 	exynos990-r8s.dtb               \
+diff --git a/arch/arm64/boot/dts/exynos/exynos8895-greatlte.dts b/arch/arm64/boot/dts/exynos/exynos8895-greatlte.dts
+new file mode 100644
+index 000000000000..a7cfccd59bf7
+--- /dev/null
++++ b/arch/arm64/boot/dts/exynos/exynos8895-greatlte.dts
+@@ -0,0 +1,124 @@
++// SPDX-License-Identifier: GPL-2.0 OR BSD-3-Clause
++/*
++ * Samsung Galaxy Note8 (greatlte/SM-N950N) device tree source
++ */
++
++/dts-v1/;
++#include "exynos8895.dtsi"
++#include <dt-bindings/gpio/gpio.h>
++#include <dt-bindings/input/input.h>
++
++/ {
++	model = "Samsung Galaxy Note8 (SM-N950N)";
++	compatible = "samsung,greatlte", "samsung,exynos8895";
++	chassis-type = "handset";
++
++	chosen {
++		ranges;
++		#address-cells = <2>;
++		#size-cells = <1>;
++
++		framebuffer@cc000000 {
++			compatible = "simple-framebuffer";
++			reg = <0 0xcc000000 (1440 * 2960 * 4)>;
++			width = <1440>;
++			height = <2960>;
++			stride = <(1440 * 4)>;
++			format = "a8r8g8b8";
++		};
++	};
++
++	gpio-keys {
++		compatible = "gpio-keys";
++
++		pinctrl-0 = <&key_power &key_voldown &key_volup &key_wink>;
++		pinctrl-names = "default";
++
++		power-key {
++			gpios = <&gpa2 4 GPIO_ACTIVE_LOW>;
++			label = "Power";
++			wakeup-source;
++			linux,code = <KEY_POWER>;
++		};
++
++		voldown-key {
++			gpios = <&gpa0 4 GPIO_ACTIVE_LOW>;
++			label = "Volume Down";
++			linux,code = <KEY_VOLUMEDOWN>;
++		};
++
++		volup-key {
++			gpios = <&gpa0 3 GPIO_ACTIVE_LOW>;
++			label = "Volume Up";
++			linux,code = <KEY_VOLUMEUP>;
++		};
++
++		/* Bixby key, mapped as a camera button for now */
++		wink-key {
++			gpios = <&gpa0 6 GPIO_ACTIVE_LOW>;
++			label = "Camera";
++			wakeup-source;
++			linux,code = <KEY_CAMERA>;
++		};
++	};
++
++	memory@80000000 {
++		device_type = "memory";
++		reg = <0x0 0x80000000 0x3c800000>,
++		      <0x0 0xc0000000 0x40000000>,
++		      <0x8 0x80000000 0x80000000>,
++		      <0x9 0x00000000 0x80000000>;
++	};
++
++	reserved-memory {
++		ranges;
++		#address-cells = <2>;
++		#size-cells = <1>;
++
++		ramoops@92000000 {
++			compatible = "ramoops";
++			reg = <0 0x92000000 0x8000>;
++			record-size = <0x4000>;
++			console-size = <0x4000>;
++		};
++
++		framebuffer@cc000000 {
++			reg = <0 0xcc000000 (1440 * 2960 * 4)>;
++			no-map;
++		};
++	};
++};
++
++&oscclk {
++	clock-frequency = <26000000>;
++};
++
++&pinctrl_alive {
++	key_power: key-power-pins {
++		samsung,pins = "gpa2-4";
++		samsung,pin-function = <EXYNOS_PIN_FUNC_EINT>;
++		samsung,pin-pud = <EXYNOS_PIN_PULL_NONE>;
++		samsung,pin-drv = <EXYNOS7_PIN_DRV_LV1>;
++	};
++
++	key_voldown: key-voldown-pins {
++		samsung,pins = "gpa0-4";
++		samsung,pin-function = <EXYNOS_PIN_FUNC_EINT>;
++		samsung,pin-pud = <EXYNOS_PIN_PULL_NONE>;
++		samsung,pin-drv = <EXYNOS7_PIN_DRV_LV1>;
++	};
++
++	key_volup: key-volup-pins {
++		samsung,pins = "gpa0-3";
++		samsung,pin-function = <EXYNOS_PIN_FUNC_EINT>;
++		samsung,pin-pud = <EXYNOS_PIN_PULL_NONE>;
++		samsung,pin-drv = <EXYNOS7_PIN_DRV_LV1>;
++	};
++
++	key_wink: key-wink-pins {
++		samsung,pins = "gpa0-6";
++		samsung,pin-function = <EXYNOS_PIN_FUNC_EINT>;
++		samsung,pin-pud = <EXYNOS_PIN_PULL_NONE>;
++		samsung,pin-drv = <EXYNOS7_PIN_DRV_LV1>;
++	};
++};
+
+-- 
+2.43.0
+
+
+From mboxrd@z Thu Jan  1 00:00:00 1970
+Authentication-Results: smtp.subspace.kernel.org; arc=pass header.oldest-pass=0 smtp.remote-ip=209.85.208.43
+ARC-Seal: i=2; d=subspace.kernel.org; s=arc20261015; a=rsa-sha256; cv=pass;
+	t=1794999082;
+	b=OFxTjmqF3pRzYaQRI4QHOcQr48KS+Y9kIG0Z6T1YS11jVsH52LRIjaWyQ+yY89FGFuXq
+	 Wn3UHJIIdCxFDzEQBG0O+UzNIoLgDD4DTTa/eeS8wTTEG3SxI1RvVSY7M0tebsbsp3MEm
+	 e9DARTwNqqnp//bgYsWlCwLL4rwJIdWl9iHFRvCX8SGEdDkog1f1552m+NcaityIfGDdw
+	 oOulPVfS8RCbhgfubdQM/OHX/JNUcxKdhUieRkWYAEkaOfJjAtv+laXkBTjBQy7AvQrKK
+	 LuotpYSGbUmI2EOGWeatfRABm7ilcSEM9BZO5BKHHlWTnI2MRc2XOljThemDsCrkkQA==
+ARC-Message-Signature: i=2; d=subspace.kernel.org; s=arc20261015;
+	a=rsa-sha256; c=relaxed/relaxed; t=1794999082;
+	h=DMARC-Filter:Received:DKIM-Signature:X-Google-DKIM-Signature:
+	 X-Forwarded-Encrypted:X-Gm-Message-State:X-Gm-Gg:X-Received:
+	 MIME-Version:References:In-Reply-To:From:Date:X-Gm-Features:
+	 Message-ID:Subject:To:Cc:Content-Type:Content-Transfer-Encoding;
+	bh=NxBauOBs5u/lRY3weFSh8Hak/XwuA3xMwWhu9MLIEUI=;
+	b=vV2EMfiF9OJO575PCNYPukWdIuiVdsvg8ljX5i+Sn9EFbQHI+fbHAewuu4zp+PbY5iC4
+	 1LgayDOtMuoFco7QPjidJvYPfHeO+6J39VxMNyJyljn/Jxt+SQjrVDKRXIcGnjkw9c66y
+	 S+YCXoFAR+zVwU4YEtOkeM4Os50QNuBDetwRvN1Ie+3pgiBQnvLh5dfr7F1F0fUYQz1pc
+	 SXUvrwMa4OTSYPAvHzDbcadNI+Am2hnr4lFo27foet2CazRWg9haxbBNQ0No8d64gi04n
+	 Gc+Yj48P3xZt/coXt/gtvMOX78XiZiz0+VpLdXx3euniUZl8994MgPUQmBAp0SW9TiA==
+ARC-Authentication-Results: i=2; smtp.subspace.kernel.org; 
+	dmarc=pass header.from=linaro.org;
+	spf=pass smtp.mailfrom=linaro.org;
+	dkim=pass header.d=linaro.org header.i=@linaro.org header.a=rsa-sha256 header.s=google header.b=uzGy7acL;
+	arc=pass header.oldest-pass=0 smtp.remote-ip=209.85.208.43
+Received: from mail-ed1-f43.google.com (mail-ed1-f43.google.com [209.85.208.43])
+	(using TLSv1.3 with cipher TLS_AES_128_GCM_SHA256 (128/128 bits)
+	 key-exchange X25519 server-signature ECDSA (prime256v1) server-digest SHA256)
+	(No client certificate requested)
+	by smtp.subspace.kernel.org (Postfix) with ESMTPS id 93833606A32C
+	for <devicetree@vger.kernel.org>; Wed, 18 Nov 2026 10:51:21 +0000 (UTC)
+DMARC-Filter: OpenDMARC Filter v1.4.2 smtp.subspace.kernel.org 93833606A32C
+Authentication-Results: smtp.subspace.kernel.org; dmarc=pass (p=none dis=none) header.from=linaro.org
+Authentication-Results: smtp.subspace.kernel.org; spf=pass smtp.mailfrom=linaro.org
+Authentication-Results: smtp.subspace.kernel.org;
+	dkim=pass (2048-bit key) header.d=linaro.org header.i=@linaro.org header.a=rsa-sha256 header.s=google header.b=uzGy7acL
+Received: by mail-ed1-f43.google.com with SMTP id 4fb4d7f45d1cf-6b87a1a2babso2270184a12.0
+        for <devicetree@vger.kernel.org>; Wed, 18 Nov 2026 02:51:21 -0800 (PST)
+ARC-Seal: i=1; a=rsa-sha256; t=1794999080; cv=none;
+        d=google.com; s=arc-20260327;
+        b=jaUN2ytbdyLl8bcblLnEcUO7GkpCQkzyY9O8a+H4459zLFlcem7BvYGNgIbi3lu+tL
+         7z97niwj0TwezmJhCJpRLWViZ2z9/4lsv2qRQjO0iq+A+XmG1vJrwkqVxFsyCa65xc8u
+         cD6/3FpUF4vBHvB8DbxM2h/AisEtYjKe2ewaxvs1c1Gt8fau4b5BI7j6/iThhBH3ZSgx
+         eKQ0DRs07lsvQdfREVRVhG54G5ZA+i1eAAFqtuckkrKQgQoNEscKYUYIRYioC4GVbcNL
+         gTbqfpwTUhz3n9N9ohhj8LJk/FPCNZpnDjGK8h0KEmc8nwtaNQH7hWk//hKJl7teQMtC
+         keEw==
+ARC-Message-Signature: i=1; a=rsa-sha256; c=relaxed/relaxed; d=google.com; s=arc-20260327;
+        h=content-transfer-encoding:cc:to:subject:message-id:date:from
+         :in-reply-to:references:mime-version:dkim-signature;
+        bh=NxBauOBs5u/lRY3weFSh8Hak/XwuA3xMwWhu9MLIEUI=;
+        fh=ToFdQ0B7oHShvkiMRzBVS75INe7qAtl2MDqrDrXr98s=;
+        b=mDPkQkmYCnm4QbzghDNJZWLii1r32Ur1UvHFrg130nRDodX80mYOtdWCUJb1H8pqFP
+         Ia4DGg6iKj6l5dl4tTZKAT4CgRu1GGX1OxBg12zKPeVZs3yG9nIkHvXaB0UJe2gFesYo
+         QQMHks5CCulXbAV55lW9yF3Lb1qPooP6xGARcJ2VtXmlBla+7YEi7bu1bSOfnEYX9ujw
+         IBsgfwH/tQxKdQtj8xdqfElBg2tCxcnRgfBHxiT1A44BZo1/69VNHyLsufodTJzIoRwJ
+         enFpMujuYsR3Tg7754xKI7V7KpzopGBJW/AqWVJ1ytJq/1O3P9xVQGGO+miipY3GJpPT
+         tVpg==;
+        darn=vger.kernel.org
+ARC-Authentication-Results: i=1; mx.google.com; arc=none
+DKIM-Signature: v=1; a=rsa-sha256; c=relaxed/relaxed;
+        d=linaro.org; s=google; t=1794999080; x=1795603880; darn=vger.kernel.org;
+        h=content-transfer-encoding:content-type:cc:to:subject:message-id
+         :date:from:in-reply-to:references:mime-version:from:to:cc:subject
+         :date:message-id:reply-to:content-type;
+        bh=NxBauOBs5u/lRY3weFSh8Hak/XwuA3xMwWhu9MLIEUI=;
+        b=uzGy7acL7JuuRoYHzLCV05CAVl256ema53eZwWGcIfsJ4ScGO3EcF4VCAxcAkoruNC
+         wU6VGwNFXzYXBni75pukdRy1iA4xaO096szSWrf2aN6iDVGhs59LzMJwxxYbPhru7CJu
+         9fzolDtFEd+ybxINOVJ/7oI48WxDFqdb8pw3SPTKyU0zBdypMFGcuGEo7kojCBQ0+OWV
+         z4lftMdE3Tinu0jTJWiy8vAgPZEr1elRKk4fKNxpPDTdNow67v/0gQR/jezZDRDQSc18
+         PEeioPSLmy14kn0e16zukPCiTWmvXsqU3wfSZHBU36kOatBY6iBDfcEgUVdwwHSQ7Ucw
+         N04Q==
+X-Google-DKIM-Signature: v=1; a=rsa-sha256; c=relaxed/relaxed;
+        d=1e100.net; s=20260707; t=1794999080; x=1795603880;
+        h=content-transfer-encoding:content-type:cc:to:subject:message-id
+         :date:from:in-reply-to:references:mime-version:x-gm-gg
+         :x-gm-message-state:from:to:cc:subject:date:message-id:reply-to
+         :content-type;
+        bh=NxBauOBs5u/lRY3weFSh8Hak/XwuA3xMwWhu9MLIEUI=;
+        b=gAdxsxxNpaQUMu7LZQJ/9to23BaoIge9BoQpuuAO2Jr7lIJLyipPECgmuTPmJJqcTD
+         w7IblD1LCxnmnckDpznfzOH823ziSd+fS7Ft8SDO3PIGUrFBwAzvGRzaj1YkgvOuupz6
+         W0o+Fjov6GicN9P9OWei2FYWeMCiQdCgwZTr4vPgXTGT0FUBIFnvhd9J5l1tKl9t9aNS
+         ezH7xP856JPEq9uGKCNjJC465RDSEkjJVa+GBEjPsm2ksO18EyWptwfU7ZLb1eic4eFg
+         FjZKnNJ7mupFTrIfaP+7d+K72Jh8NVYQFxImOcGgI670ZPLU9WA61c72RYxFJ32eyEgn
+         RVRA==
+X-Forwarded-Encrypted: i=1; AL+hErGsUfQwH5c9+6nHi7+pOTMTYGbctCHof/cEf9DqIlOowuhj9+At8WgXJiIc1H47Bm2BLgkx+sZPUCCS@vger.kernel.org
+X-Gm-Message-State: APuU4Z9VsCF8/xhvC34TlahYCDsWRxW3lNYIuEt8GCRRGI2eXYWCGUZr
+	I/KmIBPoOiOO04UR9dJFBWKZ5obpchBw8xcHdjE+xiIPgKTNwmumKAFkFxZJ83yGpnKAB6HD61y
+	b13FZ60xyEZZG7D14DdYfLc9vVTTJlw0QEIHpqJy5rg==
+X-Gm-Gg: AYBFou2kw0axBohKMOLNbxtkqlUhQFs2Dv6l12rw1uMIh9izeSwpB99NuiBDLDQKD+N
+	tHJsO5ZSOTuQo89DavdU5MbVr3nB/+4MgiV3xSL/C8oLvgVZbkW6ym2VGH0nj6qvwGg5czXyh6z
+	bphgOOIemzt5nblViG2Pp5RBr7oS9YGrTzI4oCTfIv7o7jsPG+7nqPWzbPX6IOYknfKwQQzctw7
+	3e/b7cd2/d38+Hbdx7ah86GXNwwrpVJK0OicPqNjKSKimI2eBfETOiY71EwLZAfXVcI4FYO1gkh
+	Z52jPhe8EKdjgzjkl7yCZ7LJcuOu9EgrROIiYFywOm1fSZiAjVklZ6ZeAzfz0Fwjce5k8CfcfaM
+	Idqud49gW1Z9Z11MkDRNeN0sp3FrwzaPMIRAgv7zMyg6n7qeuuvcRoJeDapK720Yt6w+QHTM=
+X-Received: by 2002:a05:6402:a513:20b0:6b7:a647:d6ec with SMTP id
+ 4fb4d7f45d1cf-6b887f0d11amr1156171a12.5.1794999079857; Wed, 18 Nov 2026
+ 02:51:19 -0800 (PST)
+X-Mailing-List: devicetree@vger.kernel.org
+List-Id: <devicetree.vger.kernel.org>
+List-Post: <mailto:devicetree@vger.kernel.org>
+List-Help: <mailto:devicetree+help@vger.kernel.org>
+List-Subscribe: <mailto:devicetree+subscribe@vger.kernel.org>
+List-Unsubscribe: <mailto:devicetree+unsubscribe@vger.kernel.org>
+List-Owner: <mailto:devicetree+owner@vger.kernel.org>
+Precedence: list
+MIME-Version: 1.0
+References: <20261118-upstream-greatlte-dts-v2-0-bc2f23ce81c6@gmail.com> <20261118-upstream-greatlte-dts-v2-2-bc2f23ce81c6@gmail.com>
+In-Reply-To: <20261118-upstream-greatlte-dts-v2-2-bc2f23ce81c6@gmail.com>
+From: Peter Griffin <peter.griffin@linaro.org>
+Date: Wed, 18 Nov 2026 10:51:07 +0000
+X-Gm-Features: AclHuK-Y9_U7OVUZSj7mMfHViEYJaBBmRFeKE5RJI3gsS9G5CebJQE_OwkvnRns
+Message-ID: <CADrjBPph5r0rjZPLz7db9-QtmN5+7S2Ft8Zgn1oi+C0Okvas_w@mail.gmail.com>
+Subject: Re: [PATCH v2 2/2] arm64: dts: exynos: Add initial support for
+ Samsung Galaxy Note8
+To: =?UTF-8?B?VHLhuqduIFRydW5nIE5ow6Ju?= <nhan.094.vn@gmail.com>
+Cc: Krzysztof Kozlowski <krzk@kernel.org>, Alim Akhtar <alim.akhtar@samsung.com>, 
+	Rob Herring <robh@kernel.org>, Krzysztof Kozlowski <krzk+dt@kernel.org>, Conor Dooley <conor+dt@kernel.org>, 
+	Kees Cook <kees@kernel.org>, Tony Luck <tony.luck@intel.com>, 
+	"Guilherme G. Piccoli" <gpiccoli@igalia.com>, linux-arm-kernel@lists.infradead.org, 
+	linux-samsung-soc@vger.kernel.org, devicetree@vger.kernel.org, 
+	linux-kernel@vger.kernel.org, phone-devel@vger.kernel.org
+Content-Type: text/plain; charset="UTF-8"
+Content-Transfer-Encoding: quoted-printable
+
+Hi Tr=E1=BA=A7n,
+
+On Wed, 18 Nov 2026 at 08:43, Tr=E1=BA=A7n Trung Nh=C3=A2n <nhan.094.vn@gma=
+il.com> wrote:
+>
+> Samsung Galaxy Note8 (SM-N950N), codenamed greatlte, is a mobile phone
+> from 2017. It features 6GB RAM, 64GB, 128GB or 256GB UFS 2.1, Exynos
+> 8895 SoC and a 1440x2960 Super AMOLED display.
+>
+> This initial device tree enables SimpleFB, PSTORE and GPIO keys.
+>
+> Signed-off-by: Tr=E1=BA=A7n Trung Nh=C3=A2n <nhan.094.vn@gmail.com>
+> ---
+
+[..]
+
+> +
+> +       memory@80000000 {
+> +               device_type =3D "memory";
+> +               reg =3D <0x0 0x80000000 0x3c800000>,
+> +                     <0x0 0xc0000000 0x40000000>,
+> +                     <0x8 0x80000000 0x80000000>,
+> +                     <0x9 0x00000000 0x80000000>;
+> +       };
+
+Does the Samsung bootloader not pass a correctly populated memory node
+for the device? Or is this required because UniLoader doesn't pass
+along the memory node it received from the previous stage bootloader?
+
+Peter.
+
+From mboxrd@z Thu Jan  1 00:00:00 1970
+Authentication-Results: smtp.subspace.kernel.org; arc=none smtp.remote-ip=209.85.216.50
+ARC-Seal: i=1; d=subspace.kernel.org; s=arc20261015; a=rsa-sha256; cv=none;
+	t=1795001885;
+	b=XTrNPGPAbPEgMrZf60yP47Ey+agM18rqPYSIEI5Em+QZZnqjgtdrSEBstGHmLjfH+Hke
+	 SRbSiY5qKhKSEd2RuClve/uSDmWwvhK2qRx5eoZoA7dQ6savONb7C6+/XnIo+wmVYyc20
+	 Y2omylICEYa8NzaRlRBWyCP553oKkP5bSjLAk+xJuqTG20KO+V71u2oxXbWmVuJ0sthoY
+	 IdRx3VYAXMLMJjVhKwohHeojpo0wwoojP0zSddpYLM43iaeOliq9hCMSOcgw+f3mU3ArM
+	 NCaJhcB4siv3k61mYX9uat3+xWEWv+98jSCTt2hiJaIChwqlvzwwfxIYtcst+//VYcA==
+ARC-Message-Signature: i=1; d=subspace.kernel.org; s=arc20261015;
+	a=rsa-sha256; c=relaxed/relaxed; t=1795001885;
+	h=DMARC-Filter:Received:DKIM-Signature:X-Google-DKIM-Signature:
+	 X-Forwarded-Encrypted:X-Gm-Message-State:X-Gm-Gg:X-Received:Received:
+	 From:To:Cc:Subject:Date:Message-ID:X-Mailer:In-Reply-To:References:
+	 MIME-Version:Content-Type:Content-Transfer-Encoding;
+	bh=AZ7qkD0L75OuzyZ7+z/b4gyTaud+oMoBaIWST7AAwg8=;
+	b=EIAPheTmCw/dtAORpc8ZoE2Nww3TyU7Ty/mFb+DLgjDl19wIM+xlrRM0Scx2XR7uG+PP
+	 LqBQsXVJJA/shmFWYKmFCZfSo+sKAIoZwYLvKJRnF41nCsvionbp5EipVBDxOTxgJzsNQ
+	 dveQzWArhfjwz7kIxw1efcNdh4ZcxHvh21JjuBJzlFk3YYbPGpBrTQzXQkbeW76R7c+Zz
+	 9z9+7CgQ2VJNXjCI2KLfq211zOzKRbikTqoyKb1+I4UVK9BX6NSUEiVyPB1ViL+ujBffd
+	 1daWsoar6H6i6YhMgT6W2Eb48LKBS7KMb4SrJLAMc2sYpSbpcZgmSTSGBl6M2VFP3pA==
+ARC-Authentication-Results: i=1; smtp.subspace.kernel.org; 
+	dmarc=pass header.from=gmail.com;
+	spf=pass smtp.mailfrom=gmail.com;
+	dkim=pass header.d=gmail.com header.i=@gmail.com header.a=rsa-sha256 header.s=20260707 header.b=v+7og4LC;
+	arc=none smtp.remote-ip=209.85.216.50
+Received: from mail-pj1-f50.google.com (mail-pj1-f50.google.com [209.85.216.50])
+	(using TLSv1.3 with cipher TLS_AES_128_GCM_SHA256 (128/128 bits)
+	 key-exchange X25519 server-signature ECDSA (prime256v1) server-digest SHA256)
+	(No client certificate requested)
+	by smtp.subspace.kernel.org (Postfix) with ESMTPS id DBCE260A2602
+	for <devicetree@vger.kernel.org>; Wed, 18 Nov 2026 11:38:04 +0000 (UTC)
+DMARC-Filter: OpenDMARC Filter v1.4.2 smtp.subspace.kernel.org DBCE260A2602
+Authentication-Results: smtp.subspace.kernel.org; dmarc=pass (p=none dis=none) header.from=gmail.com
+Authentication-Results: smtp.subspace.kernel.org; spf=pass smtp.mailfrom=gmail.com
+Authentication-Results: smtp.subspace.kernel.org;
+	dkim=pass (2048-bit key) header.d=gmail.com header.i=@gmail.com header.a=rsa-sha256 header.s=20260707 header.b=v+7og4LC
+Received: by mail-pj1-f50.google.com with SMTP id 98e67ed59e1d1-3ae2b7e1e17so538001a91.3
+        for <devicetree@vger.kernel.org>; Wed, 18 Nov 2026 03:38:04 -0800 (PST)
+DKIM-Signature: v=1; a=rsa-sha256; c=relaxed/relaxed;
+        d=gmail.com; s=20260707; t=1795001884; x=1795606684; darn=vger.kernel.org;
+        h=content-transfer-encoding:content-type:mime-version:references
+         :in-reply-to:message-id:date:subject:cc:to:from:from:to:cc:subject
+         :date:message-id:reply-to:content-type;
+        bh=AZ7qkD0L75OuzyZ7+z/b4gyTaud+oMoBaIWST7AAwg8=;
+        b=v+7og4LCpbgt8zqV0qGj5L5k9LpgFcD0H0EJlsFDgNHGtKS0F9k3naOHe+9i/2bWeK
+         fPnCiGrJ1oREJ2+h9P6ZKwmoSXSZwgkiENGzo78/EZxbAgOUuY7qaBdPUhqxxdZAdfMn
+         PINW7m5SL8HOai4MWvu+6qrQ3a3gdYcAWvU+dqtYCKFjQTTY/LjyJEp9BT2ogV+kY6jV
+         wQwSCQwUH1MCU09yI/qoVnTqk+MsQEBxxK++4yao1W4KqJSdklyQ1POSzEjEu3h4QkPN
+         R0NvlLmgEt57FkDf2isa3IkqaEuFkxQCgoorgkuw6Irqm5R4d5NvSZmko/MjOATcgF/l
+         X1Ew==
+X-Google-DKIM-Signature: v=1; a=rsa-sha256; c=relaxed/relaxed;
+        d=1e100.net; s=20260707; t=1795001884; x=1795606684;
+        h=content-transfer-encoding:content-type:mime-version:references
+         :in-reply-to:message-id:date:subject:cc:to:from:x-gm-gg
+         :x-gm-message-state:from:to:cc:subject:date:message-id:reply-to
+         :content-type;
+        bh=AZ7qkD0L75OuzyZ7+z/b4gyTaud+oMoBaIWST7AAwg8=;
+        b=V6UMFRK+R+hHRyNRhbOqm646ZBA0BXV3F6Jf10QzEP3nHXUdF+r/Wb9bR+QDn7VP1n
+         SiMk7JuBPaXVzzK/onoJenvmbfRIDszNsWGckMbn2bC8xC7/ku/wYwcgI0t93/nzscU8
+         4Bp7tZdq3omXzYBlMttfnrf6A02V5uPHXVD2OLpN3Qwnzz91kSNBpk2qYvudw+YXg41d
+         rJs0mkU5sHpJz+TeS+jiaDCIAPb1dney5WvKRbXrUR5zzt/I01UYK3sBhBgNvGNPzlZ7
+         435tahyeZh1ujUSaLHkSZ3tYuxMcgTHuZTE6sl/ztRCy3BHtYB5C7bT0W0KD8qK/+/Y6
+         nn6w==
+X-Forwarded-Encrypted: i=1; AL+hErH8sL9rekKPGt+NOz5TmBEG9ZrXnQyfCvYtxbA38KOAHbdk9oPGMoVxE+LclZRVzNezWBrki/i7rHz0@vger.kernel.org
+X-Gm-Message-State: APuU4Z/3td/CrbUBc39uhvfyQUtMwkfwubsajlXS7rMLpqEpJVFNNFWL
+	YWa8CBUvCiDeI9HfL5fBZnJVjWe5POHgG0HoZ0fBbhmo0zBWu6g//9OD
+X-Gm-Gg: AZFdTZdAbhklgBX0QzqE95/eoMjoPEsGqfMwflrY9dTogzDmYYXYR/Z4o9hm4H2QiXg
+	eCQSvmLs9S6Tn31fPTqFelU5mG4NT5aumLEY0JOgz8AjFseryhEYZIjV4x8Or81hCcbKTZv8yJk
+	//A2gpuyBMxrIe9ISmP5phBQNCB0JMEhgNUekgl3E9fUTZbyAhRQIiiB1wzO6fqOzwlu30fq/W6
+	pwa7chCpPuBwr+O5yugetCoYltugYd73WdHQEGYZYsY3MZnA00I9w+6Nyutnrlu330FySzrY7u7
+	dZSLdRz8o4RPnSnQOEy4jCURYN4jMcjOIuRljSw9VkJ6wVEb6eef0lFECqzrzIbbW+oBz155fPz
+	5jXWy4mGVnshMNj6GDQE8sK3o0nJOVGdmErQdtIq5JM4d80meinAYqdZeYBzMiNbX1A6TQ3xl2u
+	JqIedbhuLEX+iOYN7Ah7In1TqZ6T5hSmLdSlTTTgnNOoLKnV3GQ1YG4o1dt+9qu/n1E6btScAGa
+	9KeltX3fHe1F1XppDw/efLr5bezaj/hJxWMsZzCR6BJaz8mHzHBaA6TMoi0oUjd8mtrt0357sXj
+	N2axFjH0JBDWphgzqe4Usfn0pKLfDhdw3AJJwJDYr8i73/Saeha3P5nDyK0BxCpFPzxRYoplhqe
+	XofXij9PDAfc=
+X-Received: by 2002:a17:90b:5407:b0:3a6:e901:e79b with SMTP id 98e67ed59e1d1-3b3d074d841mr2303560a91.15.1795001884103;
+        Wed, 18 Nov 2026 03:38:04 -0800 (PST)
+Received: from 1.tailnet.ftu ([1.54.0.190])
+        by smtp.gmail.com with ESMTPSA id 98e67ed59e1d1-3b3ac254ba6sm8950084a91.4.2026.11.18.03.38.00
+        (version=TLS1_3 cipher=TLS_AES_256_GCM_SHA384 bits=256/256);
+        Wed, 18 Nov 2026 03:38:03 -0800 (PST)
+From: =?UTF-8?q?Tr=E1=BA=A7n=20Trung=20Nh=C3=A2n?= <nhan.094.vn@gmail.com>
+To: Peter Griffin <peter.griffin@linaro.org>
+Cc: Krzysztof Kozlowski <krzk@kernel.org>,
+	Alim Akhtar <alim.akhtar@samsung.com>,
+	Rob Herring <robh@kernel.org>,
+	Krzysztof Kozlowski <krzk+dt@kernel.org>,
+	Conor Dooley <conor+dt@kernel.org>,
+	Kees Cook <kees@kernel.org>,
+	Tony Luck <tony.luck@intel.com>,
+	"Guilherme G. Piccoli" <gpiccoli@igalia.com>,
+	linux-arm-kernel@lists.infradead.org,
+	linux-samsung-soc@vger.kernel.org,
+	devicetree@vger.kernel.org,
+	linux-kernel@vger.kernel.org,
+	phone-devel@vger.kernel.org
+Subject: Re: [PATCH v2 2/2] arm64: dts: exynos: Add initial support for Samsung Galaxy Note8
+Date: Wed, 18 Nov 2026 18:37:19 +0700
+Message-ID: <20261118113756.304373-1-nhan.094.vn@gmail.com>
+X-Mailer: git-send-email 2.43.0
+In-Reply-To: <CADrjBPph5r0rjZPLz7db9-QtmN5+7S2Ft8Zgn1oi+C0Okvas_w@mail.gmail.com>
+References: <20261118-upstream-greatlte-dts-v2-0-bc2f23ce81c6@gmail.com> <20261118-upstream-greatlte-dts-v2-2-bc2f23ce81c6@gmail.com> <CADrjBPph5r0rjZPLz7db9-QtmN5+7S2Ft8Zgn1oi+C0Okvas_w@mail.gmail.com>
+X-Mailing-List: devicetree@vger.kernel.org
+List-Id: <devicetree.vger.kernel.org>
+List-Post: <mailto:devicetree@vger.kernel.org>
+List-Help: <mailto:devicetree+help@vger.kernel.org>
+List-Subscribe: <mailto:devicetree+subscribe@vger.kernel.org>
+List-Unsubscribe: <mailto:devicetree+unsubscribe@vger.kernel.org>
+List-Owner: <mailto:devicetree+owner@vger.kernel.org>
+Precedence: list
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+Hi Peter,
+
+On Wed, 18 Nov 2026 at 10:51, Peter Griffin <peter.griffin@linaro.org> wrote:
+> Does the Samsung bootloader not pass a correctly populated memory node
+> for the device? Or is this required because UniLoader doesn't pass
+> along the memory node it received from the previous stage bootloader?
+
+>From what I can check here, it's a bit of both. S-Boot doesn't build
+the memory node itself. It loads the DTB from the boot image it boots
+(BOOT, or RECOVERY as in my test); it checks that a /memory node
+exists, and only fills in the bank at 0x900000000
+(reg = <0x9 0x0 0x80000000>) when it detects 6GB of DRAM. The other
+three banks have to be in the DTB already. Samsung's own device tree
+for this phone lists them and leaves the size of the fourth bank as 0
+for S-Boot to fill in. From
+arch/arm64/boot/dts/exynos/exynos8895-greatlte_common.dtsi in
+Samsung's kernel source release for the Note8 (SM-N950F_PP_Opensource,
+N950FXXSGDUG6, on opensource.samsung.com):
+
+	memory@80000000 {
+		device_type = "memory";
+		reg = <0x0 0x80000000 0x3C800000>;
+	};
+
+	memory@C0000000 {
+		device_type = "memory";
+		reg = <0x0 0xC0000000 0x40000000>;
+	};
+
+	memory@880000000 {
+		device_type = "memory";
+		reg = <0x00000008 0x80000000 0x80000000>;
+	};
+
+	memory@900000000 {
+		device_type = "memory";
+		reg = <0x00000009 0x00000000 0x0>;
+	};
+
+The DTB in the stock SM-N950N BOOT image (N950NKSU5DZE2) has the same
+four nodes.
+
+S-Boot does the same on SM-N950F: the device tree fixups in its
+N950FXXSGDUG6 bootloader are the same code as in the SM-N950N
+N950NKSU5DZE2 one. Every Exynos Note8 ships with 6GB of RAM, so the
+fourth bank is always filled in and the DTS doesn't need to differ
+between them.
+
+uniLoader then doesn't pass that DTB on. It boots the kernel with the
+DTB linked into it and only adds the initrd properties to /chosen, so
+nothing S-Boot wrote reaches the kernel and the memory node has to be in
+the DTS. dreamlte and starlte do the same for the same reason.
+
+btw, the name's Nhân; Trần is the family name, and if the convention is
+to write first name first, I'd be pleased to adjust!
+
+Thanks,
+Nhân
+
+From mboxrd@z Thu Jan  1 00:00:00 1970
+Authentication-Results: smtp.subspace.kernel.org; arc=none smtp.remote-ip=100.103.45.18
+ARC-Seal: i=1; d=subspace.kernel.org; s=arc20261015; a=rsa-sha256; cv=none;
+	t=1795678123;
+	b=UrSzJyBNxiCJenLnEgRE28sZmKtsDAqSaXGwLFk5+E+Ke43GRlWWHH9qaSvZeH38H9ew
+	 a6vw7coiC9dZVk+5nyEhCNzmq787z60NBydcyPq2tBVI+UtoYK3Jryq72O7KV9sk9ZhTO
+	 SOzaKXIcYCgF58OnQ21CnI7BQHbx4UtZxHfhSrxP7mSLZTNRKm56ZDNvhhz7VBQRO/LtK
+	 cxTXNzewOZ08W6GOQz5gYTLa3nsY8DCaVra4lgMTHR7vUC1NdL8jZr+vgSU/BG9emRqoW
+	 lwICUdIX4pf+fuYYYJRm4Qyg8yvqa4RoiwRVhpDnzT7xB+P9fD0UWHy31iMruItZEtg==
+ARC-Message-Signature: i=1; d=subspace.kernel.org; s=arc20261015;
+	a=rsa-sha256; c=relaxed/relaxed; t=1795678123;
+	h=Received:DKIM-Signature:From:To:Cc:In-Reply-To:References:Subject:
+	 Message-Id:Date:MIME-Version:Content-Type:Content-Transfer-Encoding:
+	 X-Mailer;
+	bh=/hgw7tjKpgv1YJDPyvW4tYdNQTPf9bMIu7JnD7fWCjA=;
+	b=epAO6vk/6rjTvXkoGKunx0+4OZV2aE0dIHHcWLYfgIUkAwzRdfcfFd/ZOBt6rwtyW0av
+	 W2ubtwAevpYwcU9nAkCdfPrNGlVsMT9N3ezG4OxpEpoLMVljPvHYJ7RewbOSsFdefChpF
+	 18lVUgNm+hPFmJ1++bAJYpMvBqlFpOQVZ57dMMTJLX4MztzhBeqsC9x9cljpktwhFFAM6
+	 f6tw7T3MnKUan7ZijU83K7YGqKygDu8MocC5djwU0d8R5MPNIRmA/Axnz49BswgI415BA
+	 E/mLOVPyUlagQSng9QQt/VhAM/tJ9N04MJ+fIUDWMBCSBD/FjuZObZUAHDEhqKbyeAg==
+ARC-Authentication-Results: i=1; smtp.subspace.kernel.org; 
+	dkim=pass header.d=kernel.org header.i=@kernel.org header.a=rsa-sha256 header.s=k20260515 header.b=Q2i7LgE2;
+	arc=none smtp.remote-ip=100.103.45.18
+Received: from smtp.kernel.org (quasi.space.kernel.org [100.103.45.18])
+	(using TLSv1.3 with cipher TLS_AES_256_GCM_SHA384 (256/256 bits)
+	 key-exchange X25519 server-signature ECDSA (prime256v1))
+	(No client certificate requested)
+	by smtp.subspace.kernel.org (Postfix) with ESMTPS id 8D30A606A31E;
+	Thu, 26 Nov 2026 07:28:43 +0000 (UTC)
+Authentication-Results: smtp.subspace.kernel.org;
+	dkim=pass (2048-bit key) header.d=kernel.org header.i=@kernel.org header.a=rsa-sha256 header.s=k20260515 header.b=Q2i7LgE2
+Received: by smtp.kernel.org (Postfix) with ESMTPSA id 391831F000CA;
+	Thu, 26 Nov 2026 07:28:42 +0000 (UTC)
+DKIM-Signature: v=1; a=rsa-sha256; c=relaxed/relaxed; d=kernel.org;
+	s=k20260515; t=1795678122;
+	bh=/hgw7tjKpgv1YJDPyvW4tYdNQTPf9bMIu7JnD7fWCjA=;
+	h=From:To:Cc:In-Reply-To:References:Subject:Date;
+	b=Q2i7LgE20zc81PKTDp1D9IwqFFIW6OSd23jMOGREKM+Zi3IVA8PsEG/QSCDMpPBfG
+	 RrH5Kkr8sx0WPrEa26g01mHiUQl/2nIE7iTxkhCNLvaXfgbk2vTzXFlqVghn4tWKTF
+	 g7ySACqclAhNttxpYD/VaQzK2++nVqR6qA+6sdkPMPX95cBb+ViUUbRqDio//0RQv6
+	 tThbWdSVwjr32KuT/xGQ5D88SG2rpbXimpyAxbL8JdPC1Ix/W+GrGjjCY9c1X2jz2K
+	 kBw1eUaPX2QHMhXAa6spoLsM+DRP+CZnClV2m/13pDyTGZ3XzGZxQUhHqfxjxT51He
+	 tVBUXd3JBsOHQ==
+From: Krzysztof Kozlowski <krzk@kernel.org>
+To: Peter Griffin <peter.griffin@linaro.org>, 
+ Alim Akhtar <alim.akhtar@samsung.com>, Rob Herring <robh@kernel.org>, 
+ Krzysztof Kozlowski <krzk+dt@kernel.org>, 
+ Conor Dooley <conor+dt@kernel.org>, Kees Cook <kees@kernel.org>, 
+ Tony Luck <tony.luck@intel.com>, 
+ "Guilherme G. Piccoli" <gpiccoli@igalia.com>, 
+ =?utf-8?q?Tr=E1=BA=A7n_Trung_Nh=C3=A2n?= <nhan.094.vn@gmail.com>
+Cc: linux-arm-kernel@lists.infradead.org, linux-samsung-soc@vger.kernel.org, 
+ devicetree@vger.kernel.org, linux-kernel@vger.kernel.org, 
+ phone-devel@vger.kernel.org
+In-Reply-To: <20261118-upstream-greatlte-dts-v2-0-bc2f23ce81c6@gmail.com>
+References: <20261118-upstream-greatlte-dts-v2-0-bc2f23ce81c6@gmail.com>
+Subject: Re: [PATCH v2 0/2] Add support for Samsung Galaxy Note8 (SM-N950N)
+Message-Id: <179567811849.20062.4408545807765392596.b4-ty@b4>
+Date: Thu, 26 Nov 2026 08:28:38 +0100
+X-Mailing-List: devicetree@vger.kernel.org
+List-Id: <devicetree.vger.kernel.org>
+List-Post: <mailto:devicetree@vger.kernel.org>
+List-Help: <mailto:devicetree+help@vger.kernel.org>
+List-Subscribe: <mailto:devicetree+subscribe@vger.kernel.org>
+List-Unsubscribe: <mailto:devicetree+unsubscribe@vger.kernel.org>
+List-Owner: <mailto:devicetree+owner@vger.kernel.org>
+Precedence: list
+MIME-Version: 1.0
+Content-Type: text/plain; charset="utf-8"
+Content-Transfer-Encoding: 8bit
+X-Mailer: b4 0.17-dev
+
+
+On Wed, 18 Nov 2026 15:42:58 +0700, Trần Trung Nhân wrote:
+> Add support for Samsung Galaxy Note8 (SM-N950N)
+> 
+> Hi,
+> 
+> This series adds initial support for the Samsung Galaxy Note8
+> (SM-N950N), codenamed greatlte. It uses the same Exynos 8895 SoC as the
+> Galaxy S8 (dreamlte), which is already supported.
+> 
+> [...]
+
+Applied, thanks!
+
+[1/2] dt-bindings: arm: samsung: Document greatlte board binding
+      https://git.kernel.org/krzk/linux/c/ee06453ba8b860816e9061d53cf6a6427a247df6
+[2/2] arm64: dts: exynos: Add initial support for Samsung Galaxy Note8
+      https://git.kernel.org/krzk/linux/c/e59848c714e58153671eca08c85a9bed09fb4b48
+
+Best regards,
+-- 
+Krzysztof Kozlowski <krzk@kernel.org>
+
+
+

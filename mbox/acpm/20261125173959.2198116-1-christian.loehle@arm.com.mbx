@@ -1,0 +1,2483 @@
+From mboxrd@z Thu Jan  1 00:00:00 1970
+Authentication-Results: smtp.subspace.kernel.org; arc=none smtp.remote-ip=217.140.110.172
+ARC-Seal: i=1; d=subspace.kernel.org; s=arc20261015; a=rsa-sha256; cv=none;
+	t=1795628410;
+	b=Fw2aKuEacLULsggRHJQ+vGB8VD2+Rb+LECwECJdK5nRchTJd8KfvbLVvdKR8AkMmaP6Z
+	 0WvvfrimG6ygpziAkXv+nQdB4AKv67B0f7L/DIzFdiQPgQb0xtFJ7davVDtu2HvP/pRgg
+	 CnIYXfK0HQuzxSKVFE/Y0XTiX2fwoedlxJBACcELTarwra0j/hyozchQFi1D5HWfid5ae
+	 j5vKNCYhn5FUo1vMslWEt23K6iaoC0X5NgepGS+7Ol4BlLzGNQ7Rq8pHmhzxrSGHsDazj
+	 dmeYcVfOdR+aAjDAGp0W95kEGOpdNBdEDzXKG+nleD2LS23liEZsFMBr8W7v0KdTR3Q==
+ARC-Message-Signature: i=1; d=subspace.kernel.org; s=arc20261015;
+	a=rsa-sha256; c=relaxed/relaxed; t=1795628410;
+	h=DMARC-Filter:Received:Received:DKIM-Signature:From:To:Cc:Subject:
+	 Date:Message-Id:X-Mailer:MIME-Version:Content-Type:
+	 Content-Transfer-Encoding;
+	bh=Kv2CBvjOfycHlmjB6SC5hIbRJOSjsO3gZFs9cUX9YCg=;
+	b=xFvc+t0j8kMUz6YPlgZMdcK8RRkA8MVZHy1tboVjB4a6vlw8qkTXDASRsdqgDQEY1p3W
+	 AMXbd91JccPgBvsyn1scp5eN8Sb6dSneIvAKT8mWCHueFas+b1toiwuoO9YWaTi6v+5SL
+	 tXMVvtIQ7pS3HEh1tyHL96jUhGTPZ3Cq2j1dZIDOhXaw8ItzUrFfdyx4HFOTNdpcZSxUC
+	 QSDsV+0hoAvdOsUU+HQxkEUQ1R//ywhe3H8jiC+n1Mr8afSdF1I0CY0cJsYvvjPcoNw+U
+	 WZrnjYy4u4Lcxj0DW3wHR2E3jSUovqkHV+7Qa9HGgF8jngQB/T6rtncOCdMAE2mgppQ==
+ARC-Authentication-Results: i=1; smtp.subspace.kernel.org; 
+	dmarc=pass header.from=arm.com;
+	spf=pass smtp.mailfrom=arm.com;
+	dkim=pass header.d=arm.com header.i=@arm.com header.a=rsa-sha256 header.s=foss header.b=gs2zOBOl;
+	arc=none smtp.remote-ip=217.140.110.172
+Received: from foss.arm.com (foss.arm.com [217.140.110.172])
+	by smtp.subspace.kernel.org (Postfix) with ESMTP id 5511C606A31E;
+	Wed, 25 Nov 2026 17:40:10 +0000 (UTC)
+DMARC-Filter: OpenDMARC Filter v1.4.2 smtp.subspace.kernel.org 5511C606A31E
+Authentication-Results: smtp.subspace.kernel.org; dmarc=pass (p=none dis=none) header.from=arm.com
+Authentication-Results: smtp.subspace.kernel.org; spf=pass smtp.mailfrom=arm.com
+Authentication-Results: smtp.subspace.kernel.org;
+	dkim=pass (1024-bit key) header.d=arm.com header.i=@arm.com header.a=rsa-sha256 header.s=foss header.b=gs2zOBOl
+Received: from usa-sjc-imap-foss1.foss.arm.com (unknown [10.121.207.14])
+	by usa-sjc-mx-foss1.foss.arm.com (Postfix) with ESMTP id 7E2E1339;
+	Wed, 25 Nov 2026 09:40:06 -0800 (PST)
+Received: from e127648.arm.com (unknown [10.57.72.178])
+	by usa-sjc-imap-foss1.foss.arm.com (Postfix) with ESMTPA id 2807B3F86F;
+	Wed, 25 Nov 2026 09:40:06 -0800 (PST)
+DKIM-Signature: v=1; a=rsa-sha256; c=simple/simple; d=arm.com; s=foss;
+	t=1795628409; bh=lnCsqy1vLk+wb0zjY+zvfVbFIS3udMzWV8kdwdEBezs=;
+	h=From:To:Cc:Subject:Date:From;
+	b=gs2zOBOlP2a7W7F3z6Txi0AVjIhtMECOWJP6Li483S4GOLUmvr3Cpa3jKzoPnuM8h
+	 FgGZGUeSIlvdeDGQ83SK+Zai8stpEbzin6kzjnmtW+ujiIC90O3sVKi+zpcQCpg3Du
+	 L4lZiDot6Q4/+1NSRQcx8hiSKoGd2pU1WEHvC7cA=
+From: Christian Loehle <christian.loehle@arm.com>
+To: tudor.ambarus@linaro.org,
+	bzolnier@gmail.com
+Cc: krzk@kernel.org,
+	rafael@kernel.org,
+	daniel.lezcano@kernel.org,
+	lukasz.luba@arm.com,
+	linux-kernel@vger.kernel.org,
+	linux-samsung-soc@vger.kernel.org,
+	linux-pm@vger.kernel.org,
+	Christian Loehle <christian.loehle@arm.com>
+Subject: [PATCHv3] thermal/drivers/samsung/acpm-tmu: Fix spurious CPU throttling
+Date: Wed, 25 Nov 2026 17:39:59 +0000
+Message-Id: <20261125173959.2198116-1-christian.loehle@arm.com>
+X-Mailer: git-send-email 2.34.1
+X-Mailing-List: linux-pm@vger.kernel.org
+List-Id: <linux-pm.vger.kernel.org>
+List-Post: <mailto:linux-pm@vger.kernel.org>
+List-Help: <mailto:linux-pm+help@vger.kernel.org>
+List-Subscribe: <mailto:linux-pm+subscribe@vger.kernel.org>
+List-Unsubscribe: <mailto:linux-pm+unsubscribe@vger.kernel.org>
+List-Owner: <mailto:linux-pm+owner@vger.kernel.org>
+Precedence: list
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+acpm_tmu_set_trips() supplies two thresholds, but the ACPM command writes
+all eight slots, zero-filling the rest. On GS101, slot 7 limits CPU clocks
+independently of its interrupt mask. Setting it to 0 C limits all three
+clusters to about 200 MHz while cpufreq reports the requested frequencies.
+This was found through trial and error while tracking EAS regressions.
+
+Program slot 7 from the lowest active hot trip so hardware throttling can
+precede the critical trip's system shutdown. Cache the low/high window and
+update the hot limit from set_trip_temp(), because the thermal core skips
+set_trips() when that window is unchanged.
+
+Fixes: 50a2c5d4062a ("thermal/drivers/samsung: Add Exynos ACPM TMU driver GS101")
+Signed-off-by: Christian Loehle <christian.loehle@arm.com>
+---
+Since v2:
+- Use hot instead of critical s.t. it precedes shutdown. (Tudor)
+Since v1:
+- Rebase onto linux-next, including Daniel’s queued ACPM TMU fixes.
+- Cache only low/high and look up the lowest active critical trip when programming. (Tudor)
+- Retain the requested window even if programming fails, matching the thermal core.
+- Handle critical-trip deactivation and zones without an active critical trip.
+
+
+ drivers/thermal/samsung/acpm-tmu.c | 76 +++++++++++++++++++++++++++---
+ 1 file changed, 70 insertions(+), 6 deletions(-)
+
+diff --git a/drivers/thermal/samsung/acpm-tmu.c b/drivers/thermal/samsung/acpm-tmu.c
+index 4799ef518a7a..08856d713d5d 100644
+--- a/drivers/thermal/samsung/acpm-tmu.c
++++ b/drivers/thermal/samsung/acpm-tmu.c
+@@ -39,6 +39,10 @@
+ 
+ #define GS101_REG_INTPEND(i)		((i) * 0x50 + 0xf8)
+ 
++#define ACPM_TMU_NUM_THRESHOLDS		8
++/* Threshold 7 throttles the CPUs in hardware, regardless of the INTEN mask. */
++#define ACPM_TMU_HW_TRIP_THRESHOLD	7
++
+ enum {
+ 	P0_INTPEND,
+ 	P1_INTPEND,
+@@ -70,6 +74,9 @@ struct acpm_tmu_sensor {
+ 	struct acpm_tmu_priv *priv;
+ 	struct mutex lock; /* protects sensor state */
+ 	enum thermal_device_mode mode;
++	/* Last requested window, protected by the thermal zone lock */
++	int low;
++	int high;
+ 	bool enabled;
+ };
+ 
+@@ -228,7 +235,8 @@ static int acpm_tmu_get_temp(struct thermal_zone_device *tz, int *temp)
+ }
+ 
+ static int acpm_tmu_update_thresholds(struct acpm_tmu_sensor *sensor,
+-				      u8 thresholds[2], u8 inten)
++				      u8 thresholds[ACPM_TMU_NUM_THRESHOLDS],
++				      u8 inten)
+ {
+ 	struct acpm_tmu_priv *priv = sensor->priv;
+ 	struct acpm_handle *handle = priv->handle;
+@@ -249,7 +257,7 @@ static int acpm_tmu_update_thresholds(struct acpm_tmu_sensor *sensor,
+ 	}
+ 
+ 	ret = ops->set_threshold(handle, mbox_chan_id, acpm_sensor_id,
+-				 thresholds, 2);
++				 thresholds, ACPM_TMU_NUM_THRESHOLDS);
+ 	if (!ret) {
+ 		ret = ops->set_interrupt_enable(handle, mbox_chan_id,
+ 						acpm_sensor_id, inten);
+@@ -267,15 +275,40 @@ static int acpm_tmu_update_thresholds(struct acpm_tmu_sensor *sensor,
+ 	return ret;
+ }
+ 
+-static int acpm_tmu_set_trips(struct thermal_zone_device *tz, int low, int high)
++struct acpm_tmu_hot_trip {
++	const struct thermal_trip *updated;
++	int temperature;
++};
++
++static int acpm_tmu_get_hot_temp(struct thermal_trip *trip, void *arg)
++{
++	struct acpm_tmu_hot_trip *hot = arg;
++
++	if (trip->type == THERMAL_TRIP_HOT && trip != hot->updated &&
++	    trip->temperature != THERMAL_TEMP_INVALID)
++		hot->temperature = min(hot->temperature, trip->temperature);
++
++	return 0;
++}
++
++static int acpm_tmu_program_thresholds(struct thermal_zone_device *tz,
++				       const struct thermal_trip *trip, int temp)
+ {
+ 	struct acpm_tmu_sensor *sensor = thermal_zone_device_priv(tz);
+-	struct acpm_tmu_priv *priv = sensor->priv;
+-	struct device *dev = priv->dev;
+-	u8 thresholds[2] = {};
++	struct device *dev = sensor->priv->dev;
++	struct acpm_tmu_hot_trip hot = { trip, INT_MAX };
++	u8 thresholds[ACPM_TMU_NUM_THRESHOLDS] = {};
++	int low = sensor->low, high = sensor->high;
+ 	u8 inten = 0;
+ 	int ret;
+ 
++	/* Exclude the trip being updated until the proposed value is considered. */
++	for_each_thermal_trip(tz, acpm_tmu_get_hot_temp, &hot);
++	if (temp != THERMAL_TEMP_INVALID)
++		hot.temperature = min(hot.temperature, temp);
++	thresholds[ACPM_TMU_HW_TRIP_THRESHOLD] =
++		clamp_val(hot.temperature / MILLIDEGREE_PER_DEGREE, 0, 255);
++
+ 	/* If a valid lower bound exists, set the threshold and enable its interrupt */
+ 	if (low > -INT_MAX) {
+ 		thresholds[0] = clamp_val(low / MILLIDEGREE_PER_DEGREE, 0, 255);
+@@ -299,6 +332,34 @@ static int acpm_tmu_set_trips(struct thermal_zone_device *tz, int low, int high)
+ 	return ret;
+ }
+ 
++static int acpm_tmu_set_trips(struct thermal_zone_device *tz, int low, int high)
++{
++	struct acpm_tmu_sensor *sensor = thermal_zone_device_priv(tz);
++
++	/* The core remembers this window even if programming fails. */
++	sensor->low = low;
++	sensor->high = high;
++
++	return acpm_tmu_program_thresholds(tz, NULL, INT_MAX);
++}
++
++static int acpm_tmu_set_trip_temp(struct thermal_zone_device *tz,
++				  const struct thermal_trip *trip, int temp)
++{
++	if (trip->type != THERMAL_TRIP_HOT)
++		return 0;
++
++	if (temp != THERMAL_TEMP_INVALID &&
++	    (temp < 0 || temp > 255 * MILLIDEGREE_PER_DEGREE))
++		return -EINVAL;
++
++	/*
++	 * The core can skip .set_trips() when the window is unchanged and has
++	 * not committed trip->temperature yet. Substitute the proposed value.
++	 */
++	return acpm_tmu_program_thresholds(tz, trip, temp);
++}
++
+ static int acpm_tmu_change_mode(struct thermal_zone_device *tz,
+ 				enum thermal_device_mode mode)
+ {
+@@ -329,6 +390,7 @@ static const struct thermal_zone_device_ops acpm_tmu_sensor_ops = {
+ 	.change_mode = acpm_tmu_change_mode,
+ 	.get_temp = acpm_tmu_get_temp,
+ 	.set_trips = acpm_tmu_set_trips,
++	.set_trip_temp = acpm_tmu_set_trip_temp,
+ };
+ 
+ static bool acpm_tmu_clear_pending_irq(struct acpm_tmu_sensor *sensor)
+@@ -477,6 +539,8 @@ static int acpm_tmu_probe(struct platform_device *pdev)
+ 		mutex_init(&sensor->lock);
+ 		sensor->group = &data->sensor_groups[i];
+ 		sensor->priv = priv;
++		sensor->low = -INT_MAX;
++		sensor->high = INT_MAX;
+ 
+ 		tzd = devm_thermal_of_zone_register(dev, i, sensor,
+ 						    &acpm_tmu_sensor_ops);
+-- 
+2.34.1
+
+
+From mboxrd@z Thu Jan  1 00:00:00 1970
+Authentication-Results: smtp.subspace.kernel.org; arc=fail smtp.remote-ip=74.125.224.54
+ARC-Seal: i=2; d=subspace.kernel.org; s=arc20261015; a=rsa-sha256; cv=fail;
+	t=1795684585;
+	b=P0u9kXCEKR7pBoLxEgR3dRgkYpG5i46eHHKvVOdJ2oRQha4BDn5U3cgFaAh7zShMMabO
+	 lYALfM0iDcdheMAuInLEODKcURWYEOkyHEOn0TbuQHwWK/p6+FOOReHGwaat/yLVlAdlD
+	 WXFuqRuizmpN/juQMmUeBIUAToZm7Bqm0Bk4BNy6ioXhIYECf5stnbwtEhcKSAuU7Naru
+	 aLi6YSVhven5oD1znDtZ5dx7oDqBgs1gvItA07oBkUTzkaR28tQ2xJNwXiMiR53HhpfHZ
+	 lItr6YFMj67iWwd1zXcXvUJgHsAaUJJwiwI8o8XjzNiaRbC2+GfnwigGyzgRVE1fGOQ==
+ARC-Message-Signature: i=2; d=subspace.kernel.org; s=arc20261015;
+	a=rsa-sha256; c=relaxed/relaxed; t=1795684585;
+	h=DMARC-Filter:Received:DKIM-Signature:X-Google-DKIM-Signature:
+	 X-Forwarded-Encrypted:X-Gm-Message-State:X-Gm-Gg:X-Received:
+	 MIME-Version:References:In-Reply-To:From:Date:X-Gm-Features:
+	 Message-ID:Subject:To:Cc:Content-Type:Content-Transfer-Encoding;
+	bh=cUJZDK31n7zFs+s22yN6q0y+x1kfc7+yGU2a56nUZn8=;
+	b=DHGRvoII/trF3zFAIdlc+dx7H011FU8/mBCkM7vRooIUAEkuiGhPfSm5ckQHudyCkt5s
+	 IcUD3wDRsU7Djxf/38PEZLFlBepT8D8SM41IPwUMmdNT4gf625LXV4TgCsIStT1qvMhep
+	 sGmt43TWgZfOSL4OeOTqb8pPLaK/YRMUtx8qsmk4f/P2I1Z+smEShpDRwAC5lW0/32wgH
+	 4aV37t05Up8CZkt98UIoYj0d5kojb2WRF7P/jD1LWzcMn5OHb3/Aklkbguwc7bxVAuQrb
+	 1zCgrTJJbk/JIfCPIQWaSFDNgo+VaqNMCTlBZgcuH9xnRaRFHXCGDq+X0+oFSHbCZWQ==
+ARC-Authentication-Results: i=2; smtp.subspace.kernel.org; 
+	dmarc=pass header.from=linaro.org;
+	spf=pass smtp.mailfrom=linaro.org;
+	dkim=pass header.d=linaro.org header.i=@linaro.org header.a=rsa-sha256 header.s=google header.b=hFYONj0x;
+	arc=fail smtp.remote-ip=74.125.224.54
+Received: from mail-yx1-f54.google.com (mail-yx1-f54.google.com [74.125.224.54])
+	(using TLSv1.3 with cipher TLS_AES_128_GCM_SHA256 (128/128 bits)
+	 key-exchange X25519 server-signature ECDSA (prime256v1) server-digest SHA256)
+	(No client certificate requested)
+	by smtp.subspace.kernel.org (Postfix) with ESMTPS id 7C756606A327
+	for <linux-pm@vger.kernel.org>; Thu, 26 Nov 2026 09:16:25 +0000 (UTC)
+DMARC-Filter: OpenDMARC Filter v1.4.2 smtp.subspace.kernel.org 7C756606A327
+Authentication-Results: smtp.subspace.kernel.org; dmarc=pass (p=none dis=none) header.from=linaro.org
+Authentication-Results: smtp.subspace.kernel.org; spf=pass smtp.mailfrom=linaro.org
+Authentication-Results: smtp.subspace.kernel.org;
+	dkim=pass (2048-bit key) header.d=linaro.org header.i=@linaro.org header.a=rsa-sha256 header.s=google header.b=hFYONj0x
+Received: by mail-yx1-f54.google.com with SMTP id 956f58d0204a3-67db1f6f50eso6980876d50.0
+        for <linux-pm@vger.kernel.org>; Thu, 26 Nov 2026 01:16:25 -0800 (PST)
+ARC-Seal: i=1; a=rsa-sha256; t=1795684584; cv=none;
+        d=google.com; s=arc-20260327;
+        b=qWZWAfeP6jPd8wP9IzTUhvNaVqBQCTlGrTcrBFQ4wQJCQeTXFWe7zmzkBnaENsEM8j
+         HKWtGO6VcfEjC1o5CzEWQh+MxK8vuCYtsncASvQi7JuuiGDXbD5LxodKAAlBBeUNWLgL
+         omLK/Zo5rmP7GlMLWS6rTaySAkBbphMctMe7ZKD6eS2b6SpmtNqJNUK+s8jef1XESFwV
+         ADZlhCoxLxl4TVSKTPwPyZ5fSBobQEl8owG6b0ikl5Vr+j+mxTGE0AzsPvE4JAzlfl6u
+         6XGvjlGi2wk+y4BHh+/sC9RA1MJ3LHZKFUmfydX0vJNBRF6Zdj3B+hQdsq41f8sgrXxr
+         h+rg==
+ARC-Message-Signature: i=1; a=rsa-sha256; c=relaxed/relaxed; d=google.com; s=arc-20260327;
+        h=content-transfer-encoding:cc:to:subject:message-id:date:from
+         :in-reply-to:references:mime-version:dkim-signature;
+        bh=cUJZDK31n7zFs+s22yN6q0y+x1kfc7+yGU2a56nUZn8=;
+        fh=U00t1brl+iKpY3D9eB0skKZeyUjfNvCiKIh84Aman44=;
+        b=COCDV/oeLRIF6PVueiYttEY5UIVEoFaaHrPcvFxvja+E0YRB+4jQKBkmUkCI8Czi/l
+         0n3icwGJKEq2FzbcsFBXYzP8zFs73FU5ttA43vmyVTgZPljdwKxkNOo2j8PoyVAR9ArG
+         Eg0nMguDlW4lbKgPwR6+k/zXMwdB5s0d6wOUgdXHCXJ4zbSluJTIVWXD2LFQb4Vkx0qj
+         jz/RqRSEU9tJbZy4ae+hodO9y0RFSFiQRUnYas+QpSmVhVqvmOkTSoea179JJZG2CtzX
+         VSa+D+pLttMO9XmP9BgMmm4864+cRoHzpW16BlqAuRrdqNtqWzhOrN4bhmuXwamvkol4
+         9qGQ==;
+        darn=vger.kernel.org
+ARC-Authentication-Results: i=1; mx.google.com; arc=none
+DKIM-Signature: v=1; a=rsa-sha256; c=relaxed/relaxed;
+        d=linaro.org; s=google; t=1795684584; x=1796289384; darn=vger.kernel.org;
+        h=content-transfer-encoding:content-type:cc:to:subject:message-id
+         :date:from:in-reply-to:references:mime-version:from:to:cc:subject
+         :date:message-id:reply-to:content-type;
+        bh=cUJZDK31n7zFs+s22yN6q0y+x1kfc7+yGU2a56nUZn8=;
+        b=hFYONj0xYexZaamq2sunUDm/UTfjTNiZjKCQorNUNgZRJwnLLZXapTsaBeO2GAFnZb
+         zPPdY4XC/OMLH8rNbiIlTQtekNHzydHT4/PlZufQOP7TNWDLHwtkL0sBiFyK2iTHuGMp
+         sOrxHx15DRwLzxSTTZM9JUE+gFIcgJjveupwiZOfZ4q6i5r4/OKqApNSBe8gKBME9a06
+         Bg+nGVThkcrSoY2lqQS5kEllRnEac1hsdkg241exiIJgMH0tBpIx37NmFEaXgyc7PUoy
+         xLnnr1wu7FCYI2+k5bSS1fbHYZg22zeLye1FfbFea0e4j3bgH6Q/x42Cr1gHy0NQp+wW
+         coSQ==
+X-Google-DKIM-Signature: v=1; a=rsa-sha256; c=relaxed/relaxed;
+        d=1e100.net; s=20260707; t=1795684584; x=1796289384;
+        h=content-transfer-encoding:content-type:cc:to:subject:message-id
+         :date:from:in-reply-to:references:mime-version:x-gm-gg
+         :x-gm-message-state:from:to:cc:subject:date:message-id:reply-to
+         :content-type;
+        bh=cUJZDK31n7zFs+s22yN6q0y+x1kfc7+yGU2a56nUZn8=;
+        b=BdFXgqoGtaBpGlOlQ/0+F2c13u+f1dnOyspCu1ZijCmSTyO0XtydUiqwcTTOq/7t9j
+         EP+u9gL8wnCm9FlVWdCS10Pb/qF2TTJxNvdh93oQj5Q1t1Lu9eBQyrnsF/p7hqZYlVUv
+         jeJoZ0YvVcMWRj61FmDas2Ibt4zGFs8kgYZYjxrawqBn6jSyzcmf6U4KpStkucojMSeM
+         CLi8CnLu9u54ak6mAqmKPypZjeXaqhsF+cLsYadVQ6MhFpNBVMszWH9yQP0dZMEobUsA
+         Fhrekb8eUM2AapBrrhoAsOMnB+SETOwk32ZGz47Hy4mQ57bqFrbSXt3TmivwIkIV2d4e
+         YW5A==
+X-Forwarded-Encrypted: i=1; AL+hErFhE4nUFLwCQ/4orAqrniP6rDc6rnXmquMYZYx+mFydD4vywcGwcoD6VJoCjCQ5EmQKb55egMWFwA==@vger.kernel.org
+X-Gm-Message-State: APuU4Z/k4GAIao4Qg4gkAhJCALMtayJjZK9FYCSiLopr6r7WyynJqbg0
+	rzYGRiDEAaiJwGBFM4osm7dfWYdQ/eku9Kv97nj1cUWJfY7IsC9gB5w2TxyqT931ORrIdiTvxtb
+	H4Fz3JUHvwOgMGEG/9AyYQzksFhG82kAENoiPeRATUg==
+X-Gm-Gg: AZFdTZcRR4UC/fcsojWPEEFQxNDGEwpSs+Uggd9arcFttNl7M9bSBmEJ6J5t3HuBopB
+	6YyPfNZU0TODVVm6OvrqY1tSmGID7nnwWM69C8rUdHVggsFlmrZWfeml/Wm/3ifwkGURt/f+Qb7
+	AwIS1qUlqQKH4e02DSctYRpyz+ciYOPLTf7aFysgPgpi6kOnLHPmscjRo7zn2xWptnOi0hUDjHv
+	LQwpFAyt3J5aeWNvlLoB0xMxK8jLn1FbzPFdP3t7y2MP6hYOiu15NC/PqcIGVy/zKIwl+5g8PXW
+	NFZ/Feudd+k/ayt2yncT1FNfhqXvRA0hpGZYrYnY4BwSK8/to4nKGtemtLydUkxad+rHloxnB/K
+	Ihp0lgRs1YP+i0XPlmjPnYdsrhzzAgBSAe6sIXjsT9LTlyT2OzcBvmNAC49b/qAP7AH1UOl0PP+
+	34aFExzHTlYIKiK3+Rfn/F/CYNI935m06FmWqk/gu5omXnk4eN3OnqbQ==
+X-Received: by 2002:a05:690e:488f:20b0:67b:9a55:3382 with SMTP id
+ 956f58d0204a3-67df44234cdmr5458079d50.56.1795684584430; Thu, 26 Nov 2026
+ 01:16:24 -0800 (PST)
+X-Mailing-List: linux-pm@vger.kernel.org
+List-Id: <linux-pm.vger.kernel.org>
+List-Post: <mailto:linux-pm@vger.kernel.org>
+List-Help: <mailto:linux-pm+help@vger.kernel.org>
+List-Subscribe: <mailto:linux-pm+subscribe@vger.kernel.org>
+List-Unsubscribe: <mailto:linux-pm+unsubscribe@vger.kernel.org>
+List-Owner: <mailto:linux-pm+owner@vger.kernel.org>
+Precedence: list
+MIME-Version: 1.0
+References: <20261125173959.2198116-1-christian.loehle@arm.com>
+In-Reply-To: <20261125173959.2198116-1-christian.loehle@arm.com>
+From: Alexey Klimov <alexey.klimov@linaro.org>
+Date: Thu, 26 Nov 2026 09:16:13 +0000
+X-Gm-Features: Aa3M54off6JG0Kmgay-bdN_pEa9OIyVQc31_D2hlclQNH4bipvJaCJ6xGjh3oRQ
+Message-ID: <CANgGJDp02H7-wLv6DoaPMeiy4UvDUC2nvSR=+mngEZ+Z4Hqgog@mail.gmail.com>
+Subject: Re: [PATCHv3] thermal/drivers/samsung/acpm-tmu: Fix spurious CPU throttling
+To: Christian Loehle <christian.loehle@arm.com>, tudor.ambarus@linaro.org
+Cc: bzolnier@gmail.com, krzk@kernel.org, rafael@kernel.org, 
+	daniel.lezcano@kernel.org, lukasz.luba@arm.com, linux-kernel@vger.kernel.org, 
+	linux-samsung-soc@vger.kernel.org, linux-pm@vger.kernel.org
+Content-Type: text/plain; charset="UTF-8"
+Content-Transfer-Encoding: quoted-printable
+
+Hi Christian, Tudor,
+
+On Wed, 25 Nov 2026 at 17:40, Christian Loehle <christian.loehle@arm.com> w=
+rote:
+>
+> acpm_tmu_set_trips() supplies two thresholds, but the ACPM command writes
+> all eight slots, zero-filling the rest. On GS101, slot 7 limits CPU clock=
+s
+> independently of its interrupt mask. Setting it to 0 C limits all three
+> clusters to about 200 MHz while cpufreq reports the requested frequencies=
+.
+> This was found through trial and error while tracking EAS regressions.
+
+Cpufreq reports the requested frequencies =E2=80=94 are these cached values
+being reported?
+Or is this what the kernel gets via the ACPM call?
+
+> Program slot 7 from the lowest active hot trip so hardware throttling can
+> precede the critical trip's system shutdown. Cache the low/high window an=
+d
+> update the hot limit from set_trip_temp(), because the thermal core skips
+> set_trips() when that window is unchanged.
+
+FWIW, Exynos850 control register for TMU has bits to enabled/disable
+such behaviour (and it probably works).
+Maybe gs101 also has it.
+But it seems that cpufreq scaling feature itself is explicitly enabled.
+
+[...]
+
+Best regards,
+Alexey
+
+From mboxrd@z Thu Jan  1 00:00:00 1970
+Authentication-Results: smtp.subspace.kernel.org; arc=none smtp.remote-ip=217.140.110.172
+ARC-Seal: i=1; d=subspace.kernel.org; s=arc20261015; a=rsa-sha256; cv=none;
+	t=1795690241;
+	b=SUp2X3WXCdpB5UNyt7qp0b/vKFzN3LHZ6VBp6tkEn3Y4rKQC1NzUwgMlGO8m5xbDkcpU
+	 ZrgTycpNdUvmAKiRq1sqUQB6PHw1wsBJzPvyJagahOOO3jRrOj2oo7yEO2jF7denuc2VE
+	 CjeY4e/RRqh9bL/6cy2h5gIF4YuHYeo403OOr1ANA81h3rayGZmRjHFsy4QPeZgtWB0hC
+	 VQjqm00cR4rGj2o+bQpdLMcO3+lZQntUhBXdMmAqtrSKzWvuRUVR/7OpvgtRpSTngcED/
+	 Ds00l9/iJo3KcmQD9m4lWOGOjWNQ9S2b8QJPtdK3LQSMQwTXuWvoBZbzc1xzKA5brsQ==
+ARC-Message-Signature: i=1; d=subspace.kernel.org; s=arc20261015;
+	a=rsa-sha256; c=relaxed/relaxed; t=1795690241;
+	h=DMARC-Filter:Received:Received:DKIM-Signature:Content-Type:
+	 Message-ID:Date:MIME-Version:User-Agent:Subject:To:Cc:References:From:
+	 Content-Language:In-Reply-To;
+	bh=hHaAICVJRFQV+5hvz8NIKnPlYU9O7jSEUNCaXHXOOJ0=;
+	b=orZ109e2NnkhzFN/h4WXXp323UhD/qrk6v9eL8h27tGb0USMcTYs8pRtgA0ajTOvb67R
+	 gd6lJnnSW3qQ8+B8pmdUQfO8xWlCHbO/638uuXNIXCQsnETT9+02CsDWVJJaE/SQfgxio
+	 1oq9nLhF0s3np+N1O8Hc7TTXmTgXcK5cWNkjvxF8FjXsOKKsZNGs2NxTBuiMVgVpgz5h/
+	 +q+fYzcdgXbZdURA4rMxhib1TPxzp2mzx1AjRoZTRj1aYnI2mI02QgDpzTNkT9YwZ+QTE
+	 8UOwIMvT2c+8ne0PS7X+b5C6xheWubM/jHGntU/H4Cq5Spu1jFP0oizxcbEn1VrXUXg==
+ARC-Authentication-Results: i=1; smtp.subspace.kernel.org; 
+	dmarc=pass header.from=arm.com;
+	spf=pass smtp.mailfrom=arm.com;
+	dkim=pass header.d=arm.com header.i=@arm.com header.a=rsa-sha256 header.s=foss header.b=b+i1b+n0;
+	arc=none smtp.remote-ip=217.140.110.172
+Received: from foss.arm.com (foss.arm.com [217.140.110.172])
+	by smtp.subspace.kernel.org (Postfix) with ESMTP id 90129606A31E;
+	Thu, 26 Nov 2026 10:50:40 +0000 (UTC)
+DMARC-Filter: OpenDMARC Filter v1.4.2 smtp.subspace.kernel.org 90129606A31E
+Authentication-Results: smtp.subspace.kernel.org; dmarc=pass (p=none dis=none) header.from=arm.com
+Authentication-Results: smtp.subspace.kernel.org; spf=pass smtp.mailfrom=arm.com
+Authentication-Results: smtp.subspace.kernel.org;
+	dkim=pass (1024-bit key) header.d=arm.com header.i=@arm.com header.a=rsa-sha256 header.s=foss header.b=b+i1b+n0
+Received: from usa-sjc-imap-foss1.foss.arm.com (unknown [10.121.207.14])
+	by usa-sjc-mx-foss1.foss.arm.com (Postfix) with ESMTP id CF5BD1BA8;
+	Thu, 26 Nov 2026 02:50:36 -0800 (PST)
+Received: from [10.57.70.67] (unknown [10.57.70.67])
+	by usa-sjc-imap-foss1.foss.arm.com (Postfix) with ESMTPSA id 5A9C63F86C;
+	Thu, 26 Nov 2026 02:50:37 -0800 (PST)
+DKIM-Signature: v=1; a=rsa-sha256; c=simple/simple; d=arm.com; s=foss;
+	t=1795690239; bh=fWGD5Dldafq7CDVvnA4fh0lMfmOm+tGqV20EXnogxHE=;
+	h=Date:Subject:To:Cc:References:From:In-Reply-To:From;
+	b=b+i1b+n0ngyxMfgdHOsulTM8kCg45tjDTrdIjffOrJniTp6sa7vGz4jWMpBAZc/8h
+	 xhakhDHXR1keja7K+cJwzkA5HbT18so8CcIvmfQj4sKNXdoFCV27QOKxZTtUceURlU
+	 u74suQyuEsXPGgBdyKu0Hw0yQCqVUvyBi0wd26So=
+Content-Type: multipart/mixed; boundary="------------UXZLA3h0BF9bz76QA0I0eRk5"
+Message-ID: <2162b02c-642a-446c-973e-ca80607da294@arm.com>
+Date: Thu, 26 Nov 2026 10:50:34 +0000
+X-Mailing-List: linux-pm@vger.kernel.org
+List-Id: <linux-pm.vger.kernel.org>
+List-Post: <mailto:linux-pm@vger.kernel.org>
+List-Help: <mailto:linux-pm+help@vger.kernel.org>
+List-Subscribe: <mailto:linux-pm+subscribe@vger.kernel.org>
+List-Unsubscribe: <mailto:linux-pm+unsubscribe@vger.kernel.org>
+List-Owner: <mailto:linux-pm+owner@vger.kernel.org>
+Precedence: list
+MIME-Version: 1.0
+User-Agent: Mozilla Thunderbird
+Subject: Re: [PATCHv3] thermal/drivers/samsung/acpm-tmu: Fix spurious CPU
+ throttling
+To: Alexey Klimov <alexey.klimov@linaro.org>, tudor.ambarus@linaro.org
+Cc: bzolnier@gmail.com, krzk@kernel.org, rafael@kernel.org,
+ daniel.lezcano@kernel.org, lukasz.luba@arm.com,
+ linux-kernel@vger.kernel.org, linux-samsung-soc@vger.kernel.org,
+ linux-pm@vger.kernel.org
+References: <20261125173959.2198116-1-christian.loehle@arm.com>
+ <CANgGJDp02H7-wLv6DoaPMeiy4UvDUC2nvSR=+mngEZ+Z4Hqgog@mail.gmail.com>
+From: Christian Loehle <christian.loehle@arm.com>
+Content-Language: en-US
+In-Reply-To: <CANgGJDp02H7-wLv6DoaPMeiy4UvDUC2nvSR=+mngEZ+Z4Hqgog@mail.gmail.com>
+
+This is a multi-part message in MIME format.
+--------------UXZLA3h0BF9bz76QA0I0eRk5
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+On 11/26/26 09:16, Alexey Klimov wrote:
+> Hi Christian, Tudor,
+> 
+> On Wed, 25 Nov 2026 at 17:40, Christian Loehle <christian.loehle@arm.com> wrote:
+>>
+>> acpm_tmu_set_trips() supplies two thresholds, but the ACPM command writes
+>> all eight slots, zero-filling the rest. On GS101, slot 7 limits CPU clocks
+>> independently of its interrupt mask. Setting it to 0 C limits all three
+>> clusters to about 200 MHz while cpufreq reports the requested frequencies.
+>> This was found through trial and error while tracking EAS regressions.
+> 
+> Cpufreq reports the requested frequencies — are these cached values
+> being reported?
+> Or is this what the kernel gets via the ACPM call?
+
+Requested frequencies are reported. The 200MHz I only deduced from PMU counters.
+
+> 
+>> Program slot 7 from the lowest active hot trip so hardware throttling can
+>> precede the critical trip's system shutdown. Cache the low/high window and
+>> update the hot limit from set_trip_temp(), because the thermal core skips
+>> set_trips() when that window is unchanged.
+> 
+> FWIW, Exynos850 control register for TMU has bits to enabled/disable
+> such behaviour (and it probably works).
+> Maybe gs101 also has it.
+> But it seems that cpufreq scaling feature itself is explicitly enabled.
+
+Thanks for the hint Alexey!
+THERM_TRIP_EN is bit12 on Exynos850, clearing that on gs101 still stays on 200MHz
+for me. The downstream driver doesn't define it either.
+Clearing bit16, i.e. 0x09003 instead of 0x19003 does indeed remove the throttling
+even with all zeroes in slot7.
+I would probably still go with $SUBJECT, as I'd say the risk of this having unwanted
+side effects is lower IMHO, but I'm also happy with either.
+See attached patch.
+--------------UXZLA3h0BF9bz76QA0I0eRk5
+Content-Type: text/x-patch; charset=UTF-8;
+ name="0001-thermal-drivers-samsung-acpm-tmu-Disable-hardware-CP.patch"
+Content-Disposition: attachment;
+ filename*0="0001-thermal-drivers-samsung-acpm-tmu-Disable-hardware-CP.pa";
+ filename*1="tch"
+Content-Transfer-Encoding: base64
+
+RnJvbSAyY2E1MDBjMGQxYjc2NjI0MTE3MGZiOGE0ZjRiMjAwMmI0MjI1MGNjIE1vbiBTZXAg
+MTcgMDA6MDA6MDAgMjAwMQpGcm9tOiBDaHJpc3RpYW4gTG9laGxlIDxjaHJpc3RpYW4ubG9l
+aGxlQGFybS5jb20+CkRhdGU6IFRodSwgMjYgTm92IDIwMjYgMTA6NDY6MzQgKzAwMDAKU3Vi
+amVjdDogW1BBVENIXSB0aGVybWFsL2RyaXZlcnMvc2Ftc3VuZy9hY3BtLXRtdTogRGlzYWJs
+ZSBoYXJkd2FyZSBDUFUKIHRocm90dGxpbmcKCmFjcG1fdG11X3NldF90cmlwcygpIHN1cHBs
+aWVzIHR3byB0aHJlc2hvbGRzLCBidXQgdGhlIEFDUE0gY29tbWFuZCB3cml0ZXMKYWxsIGVp
+Z2h0IHNsb3RzLCB6ZXJvLWZpbGxpbmcgdGhlIHJlc3QuIE9uIEdTMTAxLCBzbG90IDcgbGlt
+aXRzIENQVSBjbG9ja3MKaW5kZXBlbmRlbnRseSBvZiBpdHMgaW50ZXJydXB0IG1hc2suIFNl
+dHRpbmcgaXQgdG8gMCBDIGxpbWl0cyBhbGwgdGhyZWUKY2x1c3RlcnMgdG8gMjAwIE1IeiB3
+aGlsZSBjcHVmcmVxIHJlcG9ydHMgdGhlIHJlcXVlc3RlZCBmcmVxdWVuY2llcy4KCkNsZWFy
+IHRoZSBDUFUgdGhyb3R0bGluZyBlbmFibGUgYml0IGluIENPTlRST0wgYWZ0ZXIgQUNQTSBp
+bml0aWFsaXphdGlvbiwKbGVhdmluZyBDUFUgY29vbGluZyBhbmQgY3JpdGljYWwgc2h1dGRv
+d24gdG8gdGhlIHRoZXJtYWwgY29yZS4KCkZpeGVzOiA1MGEyYzVkNDA2MmEgKCJ0aGVybWFs
+L2RyaXZlcnMvc2Ftc3VuZzogQWRkIEV4eW5vcyBBQ1BNIFRNVSBkcml2ZXIgR1MxMDEiKQpT
+aWduZWQtb2ZmLWJ5OiBDaHJpc3RpYW4gTG9laGxlIDxjaHJpc3RpYW4ubG9laGxlQGFybS5j
+b20+Ci0tLQogZHJpdmVycy90aGVybWFsL3NhbXN1bmcvYWNwbS10bXUuYyB8IDEwICsrKysr
+KysrKysKIDEgZmlsZSBjaGFuZ2VkLCAxMCBpbnNlcnRpb25zKCspCgpkaWZmIC0tZ2l0IGEv
+ZHJpdmVycy90aGVybWFsL3NhbXN1bmcvYWNwbS10bXUuYyBiL2RyaXZlcnMvdGhlcm1hbC9z
+YW1zdW5nL2FjcG0tdG11LmMKaW5kZXggNDc5OWVmNTE4YTdhLi5mYTFiZmMwZDEwNzAgMTAw
+NjQ0Ci0tLSBhL2RyaXZlcnMvdGhlcm1hbC9zYW1zdW5nL2FjcG0tdG11LmMKKysrIGIvZHJp
+dmVycy90aGVybWFsL3NhbXN1bmcvYWNwbS10bXUuYwpAQCAtMzcsNiArMzcsOCBAQAogI2Rl
+ZmluZSBHUzEwMV9DUFVDTDBfU0VOU09SX01BU0sgKEVYWU5PU19UTVVfU0VOU09SKDEpIHwJ
+XAogCQkJCSAgRVhZTk9TX1RNVV9TRU5TT1IoMikpCiAKKyNkZWZpbmUgR1MxMDFfUkVHX0NP
+TlRST0wJCTB4NTAKKyNkZWZpbmUgR1MxMDFfQ09OVFJPTF9DUFVfVEhST1RUTEVfRU4JQklU
+KDE2KQogI2RlZmluZSBHUzEwMV9SRUdfSU5UUEVORChpKQkJKChpKSAqIDB4NTAgKyAweGY4
+KQogCiBlbnVtIHsKQEAgLTQ3MCw2ICs0NzIsMTQgQEAgc3RhdGljIGludCBhY3BtX3RtdV9w
+cm9iZShzdHJ1Y3QgcGxhdGZvcm1fZGV2aWNlICpwZGV2KQogCQlnb3RvIG91dF9wbV9wdXQ7
+CiAJfQogCisJLyogRGlzYWJsZSBzbG90IDcgQ1BVIHRocm90dGxpbmc7IHRoZSB0aGVybWFs
+IGNvcmUgbWFuYWdlcyBjb29saW5nLiAqLworCXJldCA9IHJlZ21hcF9jbGVhcl9iaXRzKHJl
+Z21hcCwgR1MxMDFfUkVHX0NPTlRST0wsCisJCQkJR1MxMDFfQ09OVFJPTF9DUFVfVEhST1RU
+TEVfRU4pOworCWlmIChyZXQpIHsKKwkJcmV0ID0gZGV2X2Vycl9wcm9iZShkZXYsIHJldCwg
+IkZhaWxlZCB0byBkaXNhYmxlIENQVSB0aHJvdHRsaW5nXG4iKTsKKwkJZ290byBvdXRfcG1f
+cHV0OworCX0KKwogCWZvciAoaSA9IDA7IGkgPCBwcml2LT5udW1fc2Vuc29yczsgaSsrKSB7
+CiAJCXN0cnVjdCBhY3BtX3RtdV9zZW5zb3IgKnNlbnNvciA9ICZwcml2LT5zZW5zb3JzW2ld
+OwogCQlzdHJ1Y3QgdGhlcm1hbF96b25lX2RldmljZSAqdHpkOwotLSAKMi4zNC4xCgo=
+
+--------------UXZLA3h0BF9bz76QA0I0eRk5--
+
+From mboxrd@z Thu Jan  1 00:00:00 1970
+Authentication-Results: smtp.subspace.kernel.org; arc=none smtp.remote-ip=209.85.221.47
+ARC-Seal: i=1; d=subspace.kernel.org; s=arc20261015; a=rsa-sha256; cv=none;
+	t=1795691039;
+	b=P1vmAWgLnQcYD9r/0ZPD9869lXH+i/t3xbwTSWI7HzksYs1swpS3NMhD4rNcSv2j6W7z
+	 2lKzoFIj2o0ktz1OrQvQv06kOo2mP+FRnJFH46iY8vG6DTQQyqwi6tC2sojLPY5CfL4fZ
+	 ZpQX+4do+mbgH8LbZWH9Gu+lxjzyCc4GTfyF1Gn4LlhxvaYAftxR+d2qNH4Pn3o/dVqnK
+	 HsK5ipeS79ai3MxHS1w4s44G33umqv2R6OpkYwjHxobQPdVozscmCWxEjk1LWcytw2470
+	 jgMElqWL+IYBJ4bNDxdsZF6nniUK1RCzO/2amzOPzMNO3NOkAbMLpzN2yb17WYKUq4Q==
+ARC-Message-Signature: i=1; d=subspace.kernel.org; s=arc20261015;
+	a=rsa-sha256; c=relaxed/relaxed; t=1795691039;
+	h=DMARC-Filter:Received:DKIM-Signature:X-Google-DKIM-Signature:
+	 X-Forwarded-Encrypted:X-Gm-Message-State:X-Gm-Gg:X-Received:Received:
+	 Message-ID:Date:MIME-Version:User-Agent:Subject:To:Cc:References:
+	 Content-Language:From:In-Reply-To:Content-Type:
+	 Content-Transfer-Encoding;
+	bh=wbMl1PZXioIhutwHjgEf/QKIJdTG6ISgm88fxtlS6O8=;
+	b=IfJhu5x1/g7qgzC6BsGFQPyRcf6d9lZaPritM9QJYQ9stY49hOPxW9nlvAVTt2mmLFZ3
+	 ntly3mP0WfIgHErOZRnM+y/t3C38VR6zf1M+j0xKT2NY3gODueQ9aS+LeqUDCT3sFUTNw
+	 c+wKg188kVkAIKiHOulNZKeqlfoOg/5LcjkA7O8G+ZJKxMERkI0k+88apf0MHrpbYQ5Bu
+	 q6kkL5pHzbHuFCJ7vgyFqQwCwQTeU2nod74p5O++5HhTaGfBKAKU92MRslGbw6DPEJmLb
+	 FB5arKog4FOOrOjyS6D3U7ilNiVGP3Fwvpt21+Tx0n8FHizfiVUznxlvk0KuQfN03QQ==
+ARC-Authentication-Results: i=1; smtp.subspace.kernel.org; 
+	dmarc=pass header.from=linaro.org;
+	spf=pass smtp.mailfrom=linaro.org;
+	dkim=pass header.d=linaro.org header.i=@linaro.org header.a=rsa-sha256 header.s=google header.b=L4jYK993;
+	arc=none smtp.remote-ip=209.85.221.47
+Received: from mail-wr1-f47.google.com (mail-wr1-f47.google.com [209.85.221.47])
+	(using TLSv1.3 with cipher TLS_AES_128_GCM_SHA256 (128/128 bits)
+	 key-exchange X25519 server-signature ECDSA (prime256v1) server-digest SHA256)
+	(No client certificate requested)
+	by smtp.subspace.kernel.org (Postfix) with ESMTPS id DA370606A321
+	for <linux-pm@vger.kernel.org>; Thu, 26 Nov 2026 11:03:58 +0000 (UTC)
+DMARC-Filter: OpenDMARC Filter v1.4.2 smtp.subspace.kernel.org DA370606A321
+Authentication-Results: smtp.subspace.kernel.org; dmarc=pass (p=none dis=none) header.from=linaro.org
+Authentication-Results: smtp.subspace.kernel.org; spf=pass smtp.mailfrom=linaro.org
+Authentication-Results: smtp.subspace.kernel.org;
+	dkim=pass (2048-bit key) header.d=linaro.org header.i=@linaro.org header.a=rsa-sha256 header.s=google header.b=L4jYK993
+Received: by mail-wr1-f47.google.com with SMTP id ffacd0b85a97d-49465892f7bso4993915f8f.1
+        for <linux-pm@vger.kernel.org>; Thu, 26 Nov 2026 03:03:58 -0800 (PST)
+DKIM-Signature: v=1; a=rsa-sha256; c=relaxed/relaxed;
+        d=linaro.org; s=google; t=1795691037; x=1796295837; darn=vger.kernel.org;
+        h=content-transfer-encoding:content-type:in-reply-to:from
+         :content-language:references:cc:to:subject:user-agent:mime-version
+         :date:message-id:from:to:cc:subject:date:message-id:reply-to
+         :content-type;
+        bh=wbMl1PZXioIhutwHjgEf/QKIJdTG6ISgm88fxtlS6O8=;
+        b=L4jYK993lz2ish9adws/NpZ/TcP6lz8393v5p8wEDlb0hJqFvDYDz7zq51tf/uRk/Z
+         hfnSVjRNre5BdqiQXjFeSQ10XnmSqg03I81bLLP4eXRqz9wM3b2CH8ObMgWLiql3sdLK
+         uxLWOf9gxnWeIGon1rxiZznEZHE3KDIfPThlK8Hs5dbviLVZJUPm8WA4RmVuVBiriZ0F
+         x8V27cRrr9VYVEagZa5EBhBJrwIUCrDbjuDjP4+th4aBcjfzma6wVLaRJMd7Vm6zSpg5
+         yz85qvgYT/SJ0GW9BzQgXBhOEiOFh2LuQJicjN0CDKkM3MdGsBdilkzeBiJWmOvWfZBQ
+         0inQ==
+X-Google-DKIM-Signature: v=1; a=rsa-sha256; c=relaxed/relaxed;
+        d=1e100.net; s=20260707; t=1795691037; x=1796295837;
+        h=content-transfer-encoding:content-type:in-reply-to:from
+         :content-language:references:cc:to:subject:user-agent:mime-version
+         :date:message-id:x-gm-gg:x-gm-message-state:from:to:cc:subject:date
+         :message-id:reply-to:content-type;
+        bh=wbMl1PZXioIhutwHjgEf/QKIJdTG6ISgm88fxtlS6O8=;
+        b=lLOhYqLc3za8MvOhLqAmW8b+W3Na7KRMlJvcueQ5epMkdYZCtXIOvgB1EXmwzBbZU0
+         bfe5ZKdCQjebHu3flDLeNZ9Jn5LiYwYGFofD70bBtOAfF5PX+4aPqEqHxgiIQGhjT7/f
+         hhX0qwNW0yjEZh/1aeATeaQ8afyVn9bl5WjrZ3FCoTm13EamCMRt6ttVPwgBIyuhp6oV
+         MdGA9982ucE4nAELYoQyJFyClsCcri2BvXN1c33MdFOTlT0RYRyAMaTM7i36qpSSotUB
+         MzUksIa+Tc315OPsPBHsAXsBvfO67QPXswr6swrlt1pl9KYYd2tMcX2uyAAUCCS5vnTA
+         AfQw==
+X-Forwarded-Encrypted: i=1; AL+hErEKKryC/yOR04RVzBU+7hp9Iu+LbVH4x6IMgQdFdZsdocWkGe4+IitJzyflaDIXq+f1JqBbcW90YQ==@vger.kernel.org
+X-Gm-Message-State: APuU4Z8/LYnDTXLN5Jh5E4SAEjA/De4IkEnn6S0HCdqlDXSKyZEPglV6
+	wHwGlT+SUQ1vzuNQzaakVm01Ui9iGAHblCbMqAJVEaON0UZGst0Il0oLyVEuQtFN9qg=
+X-Gm-Gg: AZFdTZeZdEEobYxh6VM6BZAl7M7NaTFxEnRNPsyN0k4brXaNpPSfPkYHw+Mpm/PM9b/
+	PbmoYE8DglUdr88n2efcM22TQc05Aa9UKpGR/kUjKIzmFfj8BKqZDOW09pOT/PwhbGEVyFJSSIq
+	vv8mcXqreET2CYzBVAvywtoVSNIpj3jOKY8n0JP4VPwhYgLEBDkAOgkXkqAPNOCQokDf6wh3KeN
+	ix51tzTsPbw+v7en0/B6PgT/19NQRRYta/MWsHOjjvwn8uFPEY9SvZwj/TKeNbySYRWIvfc7NMG
+	McwJcaD//7SlUF2RbdHbAWvRAmIQ4F8amRNmhz0xl/wekRb6WqH86mN6suJ0ww8Dv9iZTdqaAsK
+	BcN9NpDTsAAEi9EPkYscJaoyTxNzyMRyjUFz+Ap4iBa5niKpo6VKWfukucZEVAHpX37g7CCR87K
+	wEdpOwV1MZGuAObknV1g+7EhBLfYCCNO3ULUhSFK91pxdh1nGpaKY4uZSC1/lqArNHxbEZxxM4p
+	jQ5S/g/ZBVCHHWlo/C3eyeWSisObDgmfwga11TErmHIbHVGCpnfihCjSDBUBvuUw2McN0o690gt
+	Ba45x5ysYcIpR/VPrWzqouPGM3p6izIS2pdsBcofwI2W/BpQ5gBUYZgNgE+v
+X-Received: by 2002:a05:600c:848d:b0:4bb:694e:496c with SMTP id 5b1f17b1804b1-4bb88810b39mr439443445e9.22.1795691037195;
+        Thu, 26 Nov 2026 03:03:57 -0800 (PST)
+Received: from [10.11.12.111] ([79.115.63.240])
+        by smtp.gmail.com with ESMTPSA id ffacd0b85a97d-4ab6a68048esm41934052f8f.29.2026.11.26.03.03.54
+        (version=TLS1_3 cipher=TLS_AES_128_GCM_SHA256 bits=128/128);
+        Thu, 26 Nov 2026 03:03:56 -0800 (PST)
+Message-ID: <1e474131-3013-44eb-b675-db532d9733ec@linaro.org>
+Date: Thu, 26 Nov 2026 13:03:46 +0200
+X-Mailing-List: linux-pm@vger.kernel.org
+List-Id: <linux-pm.vger.kernel.org>
+List-Post: <mailto:linux-pm@vger.kernel.org>
+List-Help: <mailto:linux-pm+help@vger.kernel.org>
+List-Subscribe: <mailto:linux-pm+subscribe@vger.kernel.org>
+List-Unsubscribe: <mailto:linux-pm+unsubscribe@vger.kernel.org>
+List-Owner: <mailto:linux-pm+owner@vger.kernel.org>
+Precedence: list
+MIME-Version: 1.0
+User-Agent: Mozilla Thunderbird
+Subject: Re: [PATCHv3] thermal/drivers/samsung/acpm-tmu: Fix spurious CPU
+ throttling
+To: Christian Loehle <christian.loehle@arm.com>,
+ Alexey Klimov <alexey.klimov@linaro.org>
+Cc: bzolnier@gmail.com, krzk@kernel.org, rafael@kernel.org,
+ daniel.lezcano@kernel.org, lukasz.luba@arm.com,
+ linux-kernel@vger.kernel.org, linux-samsung-soc@vger.kernel.org,
+ linux-pm@vger.kernel.org
+References: <20261125173959.2198116-1-christian.loehle@arm.com>
+ <CANgGJDp02H7-wLv6DoaPMeiy4UvDUC2nvSR=+mngEZ+Z4Hqgog@mail.gmail.com>
+ <2162b02c-642a-446c-973e-ca80607da294@arm.com>
+Content-Language: en-US
+From: Tudor Ambarus <tudor.ambarus@linaro.org>
+In-Reply-To: <2162b02c-642a-446c-973e-ca80607da294@arm.com>
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 7bit
+
+
+
+On 11/26/26 12:50 PM, Christian Loehle wrote:
+
+>>> Program slot 7 from the lowest active hot trip so hardware throttling can
+>>> precede the critical trip's system shutdown. Cache the low/high window and
+>>> update the hot limit from set_trip_temp(), because the thermal core skips
+>>> set_trips() when that window is unchanged.
+>>
+>> FWIW, Exynos850 control register for TMU has bits to enabled/disable
+>> such behaviour (and it probably works).
+>> Maybe gs101 also has it.
+>> But it seems that cpufreq scaling feature itself is explicitly enabled.
+> 
+> Thanks for the hint Alexey!
+> THERM_TRIP_EN is bit12 on Exynos850, clearing that on gs101 still stays on 200MHz
+> for me. The downstream driver doesn't define it either.
+> Clearing bit16, i.e. 0x09003 instead of 0x19003 does indeed remove the throttling
+> even with all zeroes in slot7.
+> I would probably still go with $SUBJECT, as I'd say the risk of this having unwanted
+
+I prefer current patch. On GS101 the TMU control registers are owned by the
+ACPM firmware, which may rewrite CONTROL (e.g. on init, tz_control or resume),
+and clearing the bit would also drop the hardware throttling as a backstop,
+which downstream keeps enabled.
+
+Cheers,
+ta
+
+From mboxrd@z Thu Jan  1 00:00:00 1970
+Authentication-Results: smtp.subspace.kernel.org; arc=none smtp.remote-ip=209.85.128.47
+ARC-Seal: i=1; d=subspace.kernel.org; s=arc20261015; a=rsa-sha256; cv=none;
+	t=1795692823;
+	b=WggOTbA3KNJvQPBnr9lGHurA5xgSZZI7C7MdHE5ExyRVTOA0ukhsa6uEDjfWF4isMU3q
+	 lA0RHn0LFDvUbDQZvLQdhnehl4bhA4AqSy4ZxzUlk+7u/CckMDoPmlGTDZaxwIYGPRw7T
+	 UKGQb3fnoZG57mplpNsBpcq79ywkjOemLr2xSfa+3T4LzEANcW/GL0BzL6JjRLxJrY1B/
+	 qBHaS1ZBGvEDsT9qxwq+S7K48lq6jsb8g2bEIrgESRG9deJ+WqivrQrRGP9prQnekMBJ5
+	 ibX/J6RlP0TCE1v3ar7z38z/5D9RRnOMas89q7K291Qfq8tBTz+FT+SUshUuCmGUx8A==
+ARC-Message-Signature: i=1; d=subspace.kernel.org; s=arc20261015;
+	a=rsa-sha256; c=relaxed/relaxed; t=1795692823;
+	h=DMARC-Filter:Received:DKIM-Signature:X-Google-DKIM-Signature:
+	 X-Forwarded-Encrypted:X-Gm-Message-State:X-Gm-Gg:X-Received:Received:
+	 Message-ID:Date:MIME-Version:User-Agent:Subject:To:Cc:References:
+	 Content-Language:From:In-Reply-To:Content-Type:
+	 Content-Transfer-Encoding;
+	bh=Z6b8XUkAe29Qbtx4GPrsYDuZ84bX6oCBHUSF9JuGiVE=;
+	b=XJ42uevnjdCSI9KL+CdRYVDWmseyPNrweFHEEQVpN2O9sfx1/qyRSJBCbSVyvpNdn44T
+	 zZBRAlVm4D9FO/xX6FVeQtQ7uNAp5bhVDHTzltkmT9gLXagFwZO7NI6+O00xQL4JV2B5T
+	 K2BvM57KMvFTyyZD1DkWc2cGk0FzPdSX7sceLRN7Lq6H2sUkIpbNjGyrLnonS1FgY2lVs
+	 paB5QDAvZ/xW9wNfmdKrn4wi4jr1WOWTUHlTPdkpBwOtCE+AIJeQop8S3ARqmHEBMAgnE
+	 l1HszqbEDFa8X985FaYR3egU7Izl3fwZkbypHcDYONhrcqGSKnooma544RSsht+I3TA==
+ARC-Authentication-Results: i=1; smtp.subspace.kernel.org; 
+	dmarc=pass header.from=linaro.org;
+	spf=pass smtp.mailfrom=linaro.org;
+	dkim=pass header.d=linaro.org header.i=@linaro.org header.a=rsa-sha256 header.s=google header.b=kgbgu55N;
+	arc=none smtp.remote-ip=209.85.128.47
+Received: from mail-wm1-f47.google.com (mail-wm1-f47.google.com [209.85.128.47])
+	(using TLSv1.3 with cipher TLS_AES_128_GCM_SHA256 (128/128 bits)
+	 key-exchange X25519 server-signature ECDSA (prime256v1) server-digest SHA256)
+	(No client certificate requested)
+	by smtp.subspace.kernel.org (Postfix) with ESMTPS id 0E360606A32A
+	for <linux-pm@vger.kernel.org>; Thu, 26 Nov 2026 11:33:42 +0000 (UTC)
+DMARC-Filter: OpenDMARC Filter v1.4.2 smtp.subspace.kernel.org 0E360606A32A
+Authentication-Results: smtp.subspace.kernel.org; dmarc=pass (p=none dis=none) header.from=linaro.org
+Authentication-Results: smtp.subspace.kernel.org; spf=pass smtp.mailfrom=linaro.org
+Authentication-Results: smtp.subspace.kernel.org;
+	dkim=pass (2048-bit key, unprotected) header.d=linaro.org header.i=@linaro.org header.a=rsa-sha256 header.s=google header.b=kgbgu55N
+Received: by mail-wm1-f47.google.com with SMTP id 5b1f17b1804b1-4a9a8d6cea8so88878435e9.1
+        for <linux-pm@vger.kernel.org>; Thu, 26 Nov 2026 03:33:42 -0800 (PST)
+DKIM-Signature: v=1; a=rsa-sha256; c=relaxed/relaxed;
+        d=linaro.org; s=google; t=1795692821; x=1796297621; darn=vger.kernel.org;
+        h=content-transfer-encoding:content-type:in-reply-to:from
+         :content-language:references:cc:to:subject:user-agent:mime-version
+         :date:message-id:from:to:cc:subject:date:message-id:reply-to
+         :content-type;
+        bh=Z6b8XUkAe29Qbtx4GPrsYDuZ84bX6oCBHUSF9JuGiVE=;
+        b=kgbgu55NJWqtsl819u2td1h3BTQU/9so27oCJxFth9UtpwHASiUMZJXPMU3X3DVX8a
+         XHYpyO1Bj9RCj0FdM3Cv42VJb77av4BgmPN4oKfcfnO+RQRyWv8i6HJOHdbIavx0s7OW
+         4vGwxmmNQFnOsfhlB2XpUcy6Xc3cMs8MusZr4djrwqMIJxhhSNL8j0W71saUumvV9TOR
+         nwTh2CHjddK8k6Y5/U20tmOc3A7iiYaVV6pCEq2FG5cH2GkBab7F+sc4HwMI0pylQotO
+         gMfaPP3WQLcBsf4nYys8Eok8jEEiJtdIniAXp9nQm/gXUO5Ie33WyjbOmXpd1Y1FmCS/
+         HYfw==
+X-Google-DKIM-Signature: v=1; a=rsa-sha256; c=relaxed/relaxed;
+        d=1e100.net; s=20260707; t=1795692821; x=1796297621;
+        h=content-transfer-encoding:content-type:in-reply-to:from
+         :content-language:references:cc:to:subject:user-agent:mime-version
+         :date:message-id:x-gm-gg:x-gm-message-state:from:to:cc:subject:date
+         :message-id:reply-to:content-type;
+        bh=Z6b8XUkAe29Qbtx4GPrsYDuZ84bX6oCBHUSF9JuGiVE=;
+        b=K03RBWHb9VCDWW1e3ozw1lud28yomoA2uOZHmNncg7nMsFlj8/W6vGKnj9fw2y1i4l
+         RVdZRxp887nXytLB0pkjSOPGQcp509pn9n9iVN87dWrFmfqa15Kr7ZJAU2OojN+YGGh+
+         xzgF/dEL6Gkvd7gTgDhY5eCFZ+/yD/ebUr3nIdMtrknnmBaAUaHBRPlwA2P95pzpUKGs
+         9elt3yqPvYQBLOcvcR78ojQ6AeKzdJo/53EsxT0gocguufuYP0R/m4C9Y9vLmA17ld9h
+         ZB0W5VRqvQLgVSTWHBvNAXDt6/djE1/ZKvqXNCQhK8Ao0f79NACFLglmwnfmcxylOzeH
+         NARQ==
+X-Forwarded-Encrypted: i=1; AL+hErFlTXmF/WpcOk0Jy6ddYp9OlENeAB8JUXQTvHlV9WlvA3eTSxw0yH0LPQi9OHvrhbTF2GoBjGeG8g==@vger.kernel.org
+X-Gm-Message-State: APuU4Z+svsq4slSL+nPhu6mfsLQghXhr60Uy8aA2ptv4rGNm6h8B3e90
+	/jgsuv5HO6n1kciFB/kfNfAmCTJDxeCt/1WixxZm411uznWEVVNk5mYD2VL2rFvKvvs=
+X-Gm-Gg: AZFdTZeaKo3kjyo3ieum1ylfXXjFk2BwEvvC/7RJAQgAc71ZjaSc8CGbJtHOE9G/T6l
+	5GOW3aNFWQaVvI7h7no7zZcMuP3ITvTyce6Pucg/0JQ3k54ISB0TD4bMGCB/Ryo62rrtiqm+MU1
+	v318NhJ3P640Clo4FW8hvvW7efyANqwmJMm5OxioYrr4qy4EA+0S/053HX7OXQQaJWtitYSYigu
+	LMHhbNZUBJ/OvPxXhBA4Hupz0CfT/YlEDl1Y4oVRmuBt5l0VjbFAXHs0dFTjKZ4qXjtWjr4dg5k
+	CbhN9BxuzQrR6UX6EFqpwpWcJg6dWf/ynptj4v8SG2we2+EFak5lpgHocBP0A+IRZOQLeIdJ4M8
+	CWfHdhKLBXdFpQu7EkwJFfVpX8FskbEehPl8BilmhLPIJBMUprgbecDjn9DALP8cJn71pkbauXV
+	a1v1vMq0kVKIqc1RIGMFGEf4H3USE25vudd5cbTzxI64lRaoQ5jV9/aQQoDe7SjDceY6SPkJg/2
+	+X5Fh6pD4q4ESnOxZBSHSOOrSn1A4cLGOke1cpF4zAmKXum1Z8sBPj71zAAo7c/D6NOikedjSjp
+	bskqKKjQqgKQwh+q2Wkh04Z02ga8qWRtT/dRTQ==
+X-Received: by 2002:a05:600c:16c9:b0:4bb:7ad9:311d with SMTP id 5b1f17b1804b1-4bb861692a1mr322942735e9.19.1795692821256;
+        Thu, 26 Nov 2026 03:33:41 -0800 (PST)
+Received: from [10.11.12.111] ([79.115.63.240])
+        by smtp.gmail.com with ESMTPSA id ffacd0b85a97d-4ab6a67fe48sm36638402f8f.23.2026.11.26.03.33.39
+        (version=TLS1_3 cipher=TLS_AES_128_GCM_SHA256 bits=128/128);
+        Thu, 26 Nov 2026 03:33:40 -0800 (PST)
+Message-ID: <65f7bd9f-b8ea-46f9-94a1-5129268ead0f@linaro.org>
+Date: Thu, 26 Nov 2026 13:33:37 +0200
+X-Mailing-List: linux-pm@vger.kernel.org
+List-Id: <linux-pm.vger.kernel.org>
+List-Post: <mailto:linux-pm@vger.kernel.org>
+List-Help: <mailto:linux-pm+help@vger.kernel.org>
+List-Subscribe: <mailto:linux-pm+subscribe@vger.kernel.org>
+List-Unsubscribe: <mailto:linux-pm+unsubscribe@vger.kernel.org>
+List-Owner: <mailto:linux-pm+owner@vger.kernel.org>
+Precedence: list
+MIME-Version: 1.0
+User-Agent: Mozilla Thunderbird
+Subject: Re: [PATCHv3] thermal/drivers/samsung/acpm-tmu: Fix spurious CPU
+ throttling
+To: Christian Loehle <christian.loehle@arm.com>, bzolnier@gmail.com
+Cc: krzk@kernel.org, rafael@kernel.org, daniel.lezcano@kernel.org,
+ lukasz.luba@arm.com, linux-kernel@vger.kernel.org,
+ linux-samsung-soc@vger.kernel.org, linux-pm@vger.kernel.org,
+ Alexey Klimov <alexey.klimov@linaro.org>, Peter Griffin <gpeter@google.com>,
+ =?UTF-8?Q?Andr=C3=A9_Draszik?= <andre.draszik@linaro.org>,
+ Juan Yescas <jyescas@google.com>
+References: <20261125173959.2198116-1-christian.loehle@arm.com>
+Content-Language: en-US
+From: Tudor Ambarus <tudor.ambarus@linaro.org>
+In-Reply-To: <20261125173959.2198116-1-christian.loehle@arm.com>
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 7bit
+
+
+I tested the patch. With the driver loaded, all clusters now run at their
+maximum frequency (measured via CPU_CYCLES) instead of ~200 MHz. Lowering
+the hot trip via sysfs to 55 C reprograms threshold 7, and the hardware
+then holds the CPU cluster at ~55 C under full load.
+
+Reviewed-by: Tudor Ambarus <tudor.ambarus@linaro.org>
+Tested-by: Tudor Ambarus <tudor.ambarus@linaro.org>
+
+From mboxrd@z Thu Jan  1 00:00:00 1970
+Authentication-Results: smtp.subspace.kernel.org; arc=pass header.oldest-pass=0 smtp.remote-ip=209.85.128.180
+ARC-Seal: i=2; d=subspace.kernel.org; s=arc20261015; a=rsa-sha256; cv=pass;
+	t=1795693934;
+	b=HbF9xJZdFNFp3f5hrTnJ0cqEf7fV0CiTKJJd/GhxzLrMqUietOdEHE7zCgmGqwwCN1ME
+	 EEWEGCAcTL28c32Tk2TpV0DdcUJCyFa8QNNVmOEOtSIX1ABHni+mSSK3JlLG/EN/L1spB
+	 GcvEv055BMhojTjCRPobTG/xRlTFunVxL3jHSy6yg8mpolnawXwEsnL+c91MkTLHiErwc
+	 3QGUV2iRnxq30xFMmRxZlVBuHozZfHf8CcKs/lhFDeYD/M/Bv53HPMVDt0WeYdtAX3r+G
+	 jYGV8Zdp2MxbsZOYQQl6xXIavHBKfU+eQTwhyjrqpViyLF5kFUJ/PZ6LxUpHXipwvng==
+ARC-Message-Signature: i=2; d=subspace.kernel.org; s=arc20261015;
+	a=rsa-sha256; c=relaxed/relaxed; t=1795693934;
+	h=DMARC-Filter:Received:DKIM-Signature:X-Google-DKIM-Signature:
+	 X-Forwarded-Encrypted:X-Gm-Message-State:X-Gm-Gg:X-Received:
+	 MIME-Version:References:In-Reply-To:From:Date:X-Gm-Features:
+	 Message-ID:Subject:To:Cc:Content-Type:Content-Transfer-Encoding;
+	bh=amuRKHtIxZCusSd7NYHmthsgJGB4hV/bj//XXqhJ184=;
+	b=vIBusMwOzVK8dq1RWZ8uqkiBH8oreTWONNTPtZbOM+l3jEDvHmtTZZ447OG20dTD+MH7
+	 FUx5nHjPbRlgjPDNtZZ5gUZOssSUj7s5K/HWtCdO5MJUMN+21OFL/LVPPLj7QqhzDv+as
+	 KLb/88P/VxX8MOuTW+GWcX1N6rXc+5aH/UzY+n5Biypdy/8zIL2MSm6JW4+2A3XuvVyjg
+	 lJNReyo3688aEZrz/0GWdNhh92mFvfmP7jshvzDy2h39bLPaeSdHL365d27ZEf0yBj0oe
+	 S3b8hzVaHH6rZVgEuwwANivnP58dORJNnLlP0cYW31gUziefMePDOiC6B7CYPjOilrg==
+ARC-Authentication-Results: i=2; smtp.subspace.kernel.org; 
+	dmarc=pass header.from=linaro.org;
+	spf=pass smtp.mailfrom=linaro.org;
+	arc=pass header.oldest-pass=0 smtp.remote-ip=209.85.128.180
+Received: from mail-yw1-f180.google.com (mail-yw1-f180.google.com [209.85.128.180])
+	(using TLSv1.3 with cipher TLS_AES_128_GCM_SHA256 (128/128 bits)
+	 key-exchange X25519 server-signature ECDSA (prime256v1) server-digest SHA256)
+	(No client certificate requested)
+	by smtp.subspace.kernel.org (Postfix) with ESMTPS id 4C15C606A321
+	for <linux-pm@vger.kernel.org>; Thu, 26 Nov 2026 11:52:09 +0000 (UTC)
+DMARC-Filter: OpenDMARC Filter v1.4.2 smtp.subspace.kernel.org 4C15C606A321
+Authentication-Results: smtp.subspace.kernel.org; dmarc=pass (p=none dis=none) header.from=linaro.org
+Authentication-Results: smtp.subspace.kernel.org; spf=pass smtp.mailfrom=linaro.org
+Received: by mail-yw1-f180.google.com with SMTP id 00721157ae682-8b4d5e645d1so44324157b3.1
+        for <linux-pm@vger.kernel.org>; Thu, 26 Nov 2026 03:52:09 -0800 (PST)
+ARC-Seal: i=1; a=rsa-sha256; t=1795693928; cv=none;
+        d=google.com; s=arc-20260327;
+        b=qW32WSiz6D4hEv+uY/LL/YRTxShr8XHnixt3FQ8RFeQ85JoBNs0GNHKD12QnxW6f4z
+         A4QUNx9qkL2GTlg6hTkrhHxvRRYH390ccxmdXpIma611ifG+Dw2U9ygD3s8beX/MOUGi
+         SV842SloUOqMgExvf1LbvznTbU+7QZTLrZ8P1LBi+/wTIISOyRucNQSNABbjAa2GYuL2
+         WDAKZeghM+TyR+PAhvHn0fTXoThUvxfl5lc+ad9UFnayzF4OLQpo2C7mmTVSBM8UaXAk
+         tdOAQHTC958/8WsEaTxqiIKxgfaaCAJ1YHg9heCy2On+N3s0W0ThNJ7+puovu+f3lAyj
+         rNqQ==
+ARC-Message-Signature: i=1; a=rsa-sha256; c=relaxed/relaxed; d=google.com; s=arc-20260327;
+        h=content-transfer-encoding:cc:to:subject:message-id:date:from
+         :in-reply-to:references:mime-version:dkim-signature;
+        bh=amuRKHtIxZCusSd7NYHmthsgJGB4hV/bj//XXqhJ184=;
+        fh=/MXux7W8pNR5YOPcUsQTAsT0+RIDaSFnJSbQCm9s9UI=;
+        b=bniFJB0k7gKacUtsCF9zORXl43I38rjVUaKsVXB4E1l1fKF/BTvuIX6GVIkzPDYuza
+         I1UjjomFQQ9Nkv8SUz1M7VhICsYq4EcCE+iJqRiHa8JBjy55Si/6/EPVu+QY0X9cvAzh
+         J2MHnV6XjUnFu3JuIhVaOSNBEXC68DoJm72WW1LQVyr5YS544NBcXTL3rfCwQhO8MuIG
+         yR/53gDq5SEdMaZpZqLOUbDWDDC1BEFQugT4ce4u2w8FeDdBukx1pwaUXmDzUOcyIzu0
+         ilMQtLLJnP7q64CcTb11WP1EyIOP4JRo6b3FMc1q5W8ixeHuCC9F7WTs7XnFARxeCe/G
+         aKdw==;
+        darn=vger.kernel.org
+ARC-Authentication-Results: i=1; mx.google.com; arc=none
+DKIM-Signature: v=1; a=rsa-sha256; c=relaxed/relaxed;
+        d=linaro.org; s=google; t=1795693928; x=1796298728; darn=vger.kernel.org;
+        h=content-transfer-encoding:content-type:cc:to:subject:message-id
+         :date:from:in-reply-to:references:mime-version:from:to:cc:subject
+         :date:message-id:reply-to:content-type;
+        bh=amuRKHtIxZCusSd7NYHmthsgJGB4hV/bj//XXqhJ184=;
+        b=JT06c3QKKCr3y0yVzTg+ate4KNvDPQLtPIUqXC2lnaoO1aKE1gjCZtRZ9qI2BWd8Mm
+         UishDTnalNfXIWDh1EGZLG49GSRHC8u0qeHLlJ7Vy0vED+jjnLxd5tkJBybcBu20cAUx
+         6DZXprA6wHS+OYNrVjq1zI18LZH1Bt8ZJ4LJobtqfLybwWovB37LpcwGK/D833KDbW8F
+         +VYBYEUbXjWAgP5hCkHBmku9c1uHOCOFZL6pNgeCtZYYsOfEhtCLPp8+LVLRfYO1BUl1
+         2cQujWKHYb+8iHKafr2QX++U+cY5W/FI0QcQK+gTIAdkKTJwphsDfqYlM3HhloKhU0QU
+         5l/w==
+X-Google-DKIM-Signature: v=1; a=rsa-sha256; c=relaxed/relaxed;
+        d=1e100.net; s=20260707; t=1795693928; x=1796298728;
+        h=content-transfer-encoding:content-type:cc:to:subject:message-id
+         :date:from:in-reply-to:references:mime-version:x-gm-gg
+         :x-gm-message-state:from:to:cc:subject:date:message-id:reply-to
+         :content-type;
+        bh=amuRKHtIxZCusSd7NYHmthsgJGB4hV/bj//XXqhJ184=;
+        b=WJBgQZ7zRcVgxWBCNpgivWeSAKdxnP8mmrNV2mc4XNyYrzeYekrW2ekHTmZ+CoMAZj
+         U/f9TjRo9YoL7GHGZ0PiXvUOwKOi8yjiRe8RpbGyr1xtB2ud8IInE4ChL0FGXQMoXKlq
+         cMoy1dCiu8JERoLLlB/4fJqmNgaA9Wj8ANlI8jvPToolU+em+VWg5CzNBaD6laSCEClZ
+         Zy2CMhsUSrG6Up9rZvkysmCl7AJNofbQpX1GuS+hmcRyMV/Zf1yLkNVSi1fbvUa/fpJS
+         /25DX1XglnYUfE9maaXuz6bSh33K9kL3rII9ZWysXhqVWiDJWdlHqD2mq4feeD6K4E7X
+         uveQ==
+X-Forwarded-Encrypted: i=1; AL+hErEjNhy6R8hcl6MibutHHXiSnnGE92vmAyd5RwJyTbzebK4ZxuVFuKZvxHSAWIAToaE+VIgKevCnOQ==@vger.kernel.org
+X-Gm-Message-State: APuU4Z9JibjCVnHz9GpRMP6lTM8tw16B5AM+jmBEDQOaC92V1dByPStg
+	aru/p897nSI+dzdjgvTkuY0t6x+7b5sEvceBPPo0Bhm+ZG0hgDuM2byfE1o8kVXyC3yqGaAa22M
+	za99B6VOa/Zna1wGoGFEKrJ8lAGnC3WrRRqDcrRotXA==
+X-Gm-Gg: AZFdTZdWO9m+ab3Nrytn024jhbO+/FlsPk6DYRb9mUUIeGv3nJGd4PvGGrvLx+wJd6q
+	teALBBRmWymIjViJTRlvUJhRZegfjnU8euiOSQ8VCPj5YUHVIOvoVx4Aa1NRJLXJUE8UNn+qOmF
+	cNwQ43RRiiMd1FKzTkgIRc8FlfT0lxjTDk1AM/ebkmLDaFiyN0CUlMt33q7pNfG2aiqASABaZ5M
+	ycgHw6y4lL0GK7puv6m5W4mXcMKt/g+4BDaXfLA+GlxyQaHoaMEi0yQifkhey4DA0hGNmVNlDJS
+	n5kaAnh3NcoNsoGLXgN5Lnzj5LB/8tkFQZAiT2hOdmhw5IxVrklHYuv4hYVvwvT4bMpbtc334uB
+	6pPCjRZ09/8kLBEnBcKQMs+2gK1XOyQ6tgNXHreNcoWl+xUdZXfacnM65QFao2kaEViIX2gcpsX
+	P5eRAbV/n8GvzzI4H93xniEA0wKeyixvs1D4nROhI0bjdJUSLaIYXNbw==
+X-Received: by 2002:a05:690e:11cf:b0:67d:c7c7:f906 with SMTP id
+ 956f58d0204a3-67df4551fa1mr7645191d50.158.1795693928129; Thu, 26 Nov 2026
+ 03:52:08 -0800 (PST)
+X-Mailing-List: linux-pm@vger.kernel.org
+List-Id: <linux-pm.vger.kernel.org>
+List-Post: <mailto:linux-pm@vger.kernel.org>
+List-Help: <mailto:linux-pm+help@vger.kernel.org>
+List-Subscribe: <mailto:linux-pm+subscribe@vger.kernel.org>
+List-Unsubscribe: <mailto:linux-pm+unsubscribe@vger.kernel.org>
+List-Owner: <mailto:linux-pm+owner@vger.kernel.org>
+Precedence: list
+MIME-Version: 1.0
+References: <20261125173959.2198116-1-christian.loehle@arm.com>
+ <CANgGJDp02H7-wLv6DoaPMeiy4UvDUC2nvSR=+mngEZ+Z4Hqgog@mail.gmail.com> <2162b02c-642a-446c-973e-ca80607da294@arm.com>
+In-Reply-To: <2162b02c-642a-446c-973e-ca80607da294@arm.com>
+From: Alexey Klimov <alexey.klimov@linaro.org>
+Date: Thu, 26 Nov 2026 11:51:57 +0000
+X-Gm-Features: Aa3M54pjtUNnZ71ASyHQ6UnEf_ksRPjhBZS8ywckgTsHxI2GyTeeeUEsLldr4BU
+Message-ID: <CANgGJDrnH7R9aTXhH-nj710OjwNcUTfpxE7eWGSP=9a3eoUnug@mail.gmail.com>
+Subject: Re: [PATCHv3] thermal/drivers/samsung/acpm-tmu: Fix spurious CPU throttling
+To: tudor.ambarus@linaro.org
+Cc: Christian Loehle <christian.loehle@arm.com>, bzolnier@gmail.com, krzk@kernel.org, 
+	rafael@kernel.org, daniel.lezcano@kernel.org, lukasz.luba@arm.com, 
+	linux-kernel@vger.kernel.org, linux-samsung-soc@vger.kernel.org, 
+	linux-pm@vger.kernel.org
+Content-Type: text/plain; charset="UTF-8"
+Content-Transfer-Encoding: quoted-printable
+
+On Thu, 26 Nov 2026 at 10:50, Christian Loehle <christian.loehle@arm.com> w=
+rote:
+>
+> On 11/26/26 09:16, Alexey Klimov wrote:
+> > Hi Christian, Tudor,
+> >
+> > On Wed, 25 Nov 2026 at 17:40, Christian Loehle <christian.loehle@arm.co=
+m> wrote:
+> >>
+> >> acpm_tmu_set_trips() supplies two thresholds, but the ACPM command wri=
+tes
+> >> all eight slots, zero-filling the rest. On GS101, slot 7 limits CPU cl=
+ocks
+> >> independently of its interrupt mask. Setting it to 0 C limits all thre=
+e
+> >> clusters to about 200 MHz while cpufreq reports the requested frequenc=
+ies.
+> >> This was found through trial and error while tracking EAS regressions.
+> >
+> > Cpufreq reports the requested frequencies =E2=80=94 are these cached va=
+lues
+> > being reported?
+> > Or is this what the kernel gets via the ACPM call?
+>
+> Requested frequencies are reported. The 200MHz I only deduced from PMU co=
+unters.
+
+Tudor, your thoughts?
+Is ACPM reporting an incorrect rate or are those cached values?
+
+Thanks,
+Alexey
+
+From mboxrd@z Thu Jan  1 00:00:00 1970
+Authentication-Results: smtp.subspace.kernel.org; arc=none smtp.remote-ip=209.85.128.46
+ARC-Seal: i=1; d=subspace.kernel.org; s=arc20261015; a=rsa-sha256; cv=none;
+	t=1795697882;
+	b=FR2fq0yeLO86afNUbVHXYHHRldPjCmKtHtGJjvqpQmsFvRIKCoP1YkB1XoY8Q6leku6w
+	 4gI+c49wQmWwrHnJaxH+VTKDImPl9DMBFdMb9MjDGwtklV33ti2X+NTfdDgTaP8xyOhuE
+	 PaQyufONNwD376RiuAdfcUDOqF1+eGyzO3ReIyvdpudWwb4FmOB/9gZXwAdiajG4hzU3u
+	 sV6cbtcRKnF0dyKTINXCU19S7eZBKdfyeBzzg6+O76S89R7uZiGcbpl+4zFM+5Za9Q5Ek
+	 kl7KxB3ZG3cer1ooiuc77CkLOS/jUWLWZACF/yxKFiruDbHQxjgLqey3IBMKkMoIzgg==
+ARC-Message-Signature: i=1; d=subspace.kernel.org; s=arc20261015;
+	a=rsa-sha256; c=relaxed/relaxed; t=1795697882;
+	h=DMARC-Filter:Received:DKIM-Signature:X-Google-DKIM-Signature:
+	 X-Forwarded-Encrypted:X-Gm-Message-State:X-Gm-Gg:X-Received:Received:
+	 Message-ID:Subject:From:To:Cc:Date:In-Reply-To:References:
+	 Content-Type:Content-Transfer-Encoding:User-Agent:MIME-Version;
+	bh=zogW4wCFsq5UWNkLI/4xoNlFpn4BOZwJaLkB2jw5PQQ=;
+	b=3zdmUs3ftOh8wlz4/I1/s6Q5Ry7+2bzS+IdmwaJCrCtyCZyVXTtVdcoqpqUoUXerklNT
+	 pcUvC2A1fS4HYWKWS+ZCCrpDiHRgc2+BYHbgfk0sLnqk8hiwPeVv56Hzx0eDtOWmAUxdT
+	 mDFpH8QU6KPly8Assc70PxjE15PflxXViLsGYYRdZA51QqDS5MBK+ztYaK4JugqyRc4Az
+	 k1bQZvzmDppuXw9NmX8e9c7aNN1wziYxAIHt7lTt0GlK/mNmsUjQX/wfY8MUN04mSeqLM
+	 KrJitxDgihnD1c6C/WytEojXw8XY6II2T5fkxy/KKj0zksyefQxV8gtMRMKOwH1A1Yw==
+ARC-Authentication-Results: i=1; smtp.subspace.kernel.org; 
+	dmarc=pass header.from=linaro.org;
+	spf=pass smtp.mailfrom=linaro.org;
+	dkim=pass header.d=linaro.org header.i=@linaro.org header.a=rsa-sha256 header.s=google header.b=e9xyUUnQ;
+	arc=none smtp.remote-ip=209.85.128.46
+Received: from mail-wm1-f46.google.com (mail-wm1-f46.google.com [209.85.128.46])
+	(using TLSv1.3 with cipher TLS_AES_128_GCM_SHA256 (128/128 bits)
+	 key-exchange X25519 server-signature ECDSA (prime256v1) server-digest SHA256)
+	(No client certificate requested)
+	by smtp.subspace.kernel.org (Postfix) with ESMTPS id A7B36606A31E
+	for <linux-pm@vger.kernel.org>; Thu, 26 Nov 2026 12:58:01 +0000 (UTC)
+DMARC-Filter: OpenDMARC Filter v1.4.2 smtp.subspace.kernel.org A7B36606A31E
+Authentication-Results: smtp.subspace.kernel.org; dmarc=pass (p=none dis=none) header.from=linaro.org
+Authentication-Results: smtp.subspace.kernel.org; spf=pass smtp.mailfrom=linaro.org
+Authentication-Results: smtp.subspace.kernel.org;
+	dkim=pass (2048-bit key) header.d=linaro.org header.i=@linaro.org header.a=rsa-sha256 header.s=google header.b=e9xyUUnQ
+Received: by mail-wm1-f46.google.com with SMTP id 5b1f17b1804b1-4a5b2be99a8so58565405e9.2
+        for <linux-pm@vger.kernel.org>; Thu, 26 Nov 2026 04:58:01 -0800 (PST)
+DKIM-Signature: v=1; a=rsa-sha256; c=relaxed/relaxed;
+        d=linaro.org; s=google; t=1795697880; x=1796302680; darn=vger.kernel.org;
+        h=mime-version:user-agent:content-transfer-encoding:content-type
+         :references:in-reply-to:date:cc:to:from:subject:message-id:from:to
+         :cc:subject:date:message-id:reply-to:content-type;
+        bh=zogW4wCFsq5UWNkLI/4xoNlFpn4BOZwJaLkB2jw5PQQ=;
+        b=e9xyUUnQXLcue24+72FobV8GYWKabzhBiz71TukEHdYQv1T0RhmDA1CfIryDJ1d3fG
+         GbtzMmkp6JDrp36KJfbEV3jyGRf6R3XInIzqnssudJ9QhU7la5DJm3rz9ku14qfBRypH
+         2cy043HNo57KS352sTroyOTyK2LHkGHZoZkw2T2VoK7BXGSCTdWpUeVxmgAuai6ZVJso
+         CNo6XG154vRExH5NKyfo46LV1KSyYBuPaPlUPID7Am/ixPJMR8ut9m76VQVuBA4z0aca
+         8bq2cBTl4rI1HG1CYL9XtqcAWteQ1f+fbCp+faWLoDuR/d6K59MkV8woRkWNTnKrsMd/
+         UPpg==
+X-Google-DKIM-Signature: v=1; a=rsa-sha256; c=relaxed/relaxed;
+        d=1e100.net; s=20260707; t=1795697880; x=1796302680;
+        h=mime-version:user-agent:content-transfer-encoding:content-type
+         :references:in-reply-to:date:cc:to:from:subject:message-id:x-gm-gg
+         :x-gm-message-state:from:to:cc:subject:date:message-id:reply-to
+         :content-type;
+        bh=zogW4wCFsq5UWNkLI/4xoNlFpn4BOZwJaLkB2jw5PQQ=;
+        b=e37p8DhAo+64YmBHOAeFuZwZ9YGEVe7P5eLjtzfYi2eRcWDRH2Yz9GQ8kqPsCC2kQ2
+         2LLoCvV9pkzPrO4tlPMq+1dIBUqlZMEtLxjq7O+XIxBQ3WG9YwiJ0AVxnZQHrho2wN39
+         X37LXwkmb0gzA0FhUVmsTyhjE7/8aS+tmNxXnPdKB6WFu/ck7yx3WnqfNdF2nREontfo
+         Of591+fpLM2RExdIO08dFqRFdpNp3s8pWB1HinPTzftGGm1bn4GVO6PbP/O8QlCgDB/D
+         pPrcyzBcw3ZiOPwXpB0IA2xpBkg26ZFKSCqfxzZLaYXmJgdLV4vTqtTw52cld2UCT3Jy
+         itng==
+X-Forwarded-Encrypted: i=1; AL+hErF9+cQoWwP4l7aUnmAMCawuiA7FiDKL2vj1W8nticcTGr91gtDR5AXOsi88wJ8crNalZ675go4U3Q==@vger.kernel.org
+X-Gm-Message-State: APuU4Z+n50VLGxy8YS2RX41KnU7szyUBq+jc6BDWEKA4JzYU5I9Ej45O
+	jbz+60D7ej9m6nQcX5jL9Zo9kkRLlXzG0Pnpm9gTTD1eiuD0SzJbZE0+u4QuOZsvSEw=
+X-Gm-Gg: AZFdTZeMkvvYV+eSqJnprBj02llDzd23wuayzy7RubRyCleFPR0IPAnhbZT0IveR+dF
+	8C7K7TnKDZxJ2DJpwwW+T+u3rpMX0ICOQfy9zMYwD4J/+tFcl8M8oo7BvbzCHbiOAR23UvXNSco
+	AALCxd95rJXL+cN/RNNLTnLBM3RQ9c9gO/XckXfATv/utt9OyUOwvkjz/xvGlqWvq18C2coquFJ
+	jZBjtObB7ANV9gM9MUuX6HuxadtcnhbTY4E+WkU7Qleu9VuAUHvtUpluMTBJBltM3xoPXfua2wU
+	bIDcg4t0+Tv5GEIzneFywweY0760kbId3cVh5+MweDeh8J5dgwfU15UxlqX05Xwa7TZowOF95gd
+	/SjMq5uU47EnGwqhiiPRiFV9sDdqf/c3WSgKmOFndTxOTnEpgQBQa2N0+BlOn9hFJkK5hdl0xwF
+	EIwYRikxrYFC6n076WU0H1GPG8g6eAviSYeKBWB0hSb/obQaXNO2hM/4vP5sVPV+qkN4dhxuru/
+	0mJjr/ox/HnlLJL23BbRIM8kpB2gzr0f4FGs6vPyK9ObrO4+ZQ6syogn/4jtuz8UWn3czUHZBEf
+	uu8cYaP8383Io4fCRD6d7EB+R6UeU9uX8g==
+X-Received: by 2002:a05:600c:468b:b0:4ab:cc03:7f60 with SMTP id 5b1f17b1804b1-4bb8881b511mr431408155e9.18.1795697880151;
+        Thu, 26 Nov 2026 04:58:00 -0800 (PST)
+Received: from [10.1.1.59] ([109.255.181.4])
+        by smtp.gmail.com with ESMTPSA id 5b1f17b1804b1-4bb88442693sm541261675e9.1.2026.11.26.04.57.59
+        (version=TLS1_3 cipher=TLS_AES_256_GCM_SHA384 bits=256/256);
+        Thu, 26 Nov 2026 04:57:59 -0800 (PST)
+Message-ID: <c3273007fcdc6e6e832ce3e24e6ff7052d46c14d.camel@linaro.org>
+Subject: Re: [PATCHv3] thermal/drivers/samsung/acpm-tmu: Fix spurious CPU
+ throttling
+From: =?ISO-8859-1?Q?Andr=E9?= Draszik <andre.draszik@linaro.org>
+To: Christian Loehle <christian.loehle@arm.com>, tudor.ambarus@linaro.org, 
+	bzolnier@gmail.com
+Cc: krzk@kernel.org, rafael@kernel.org, daniel.lezcano@kernel.org, 
+	lukasz.luba@arm.com, linux-kernel@vger.kernel.org, 
+	linux-samsung-soc@vger.kernel.org, linux-pm@vger.kernel.org
+Date: Thu, 26 Nov 2026 12:58:16 +0000
+In-Reply-To: <20261125173959.2198116-1-christian.loehle@arm.com>
+References: <20261125173959.2198116-1-christian.loehle@arm.com>
+Content-Type: text/plain; charset="UTF-8"
+Content-Transfer-Encoding: quoted-printable
+User-Agent: Evolution 3.56.2-9+build1 
+X-Mailing-List: linux-pm@vger.kernel.org
+List-Id: <linux-pm.vger.kernel.org>
+List-Post: <mailto:linux-pm@vger.kernel.org>
+List-Help: <mailto:linux-pm+help@vger.kernel.org>
+List-Subscribe: <mailto:linux-pm+subscribe@vger.kernel.org>
+List-Unsubscribe: <mailto:linux-pm+unsubscribe@vger.kernel.org>
+List-Owner: <mailto:linux-pm+owner@vger.kernel.org>
+Precedence: list
+MIME-Version: 1.0
+
+Hi Christian,
+
+On Wed, 2026-11-25 at 17:39 +0000, Christian Loehle wrote:
+> acpm_tmu_set_trips() supplies two thresholds, but the ACPM command writes
+> all eight slots, zero-filling the rest. On GS101, slot 7 limits CPU clock=
+s
+> independently of its interrupt mask. Setting it to 0 C limits all three
+> clusters to about 200 MHz while cpufreq reports the requested frequencies=
+.
+> This was found through trial and error while tracking EAS regressions.
+>=20
+> Program slot 7 from the lowest active hot trip so hardware throttling can
+> precede the critical trip's system shutdown. Cache the low/high window an=
+d
+> update the hot limit from set_trip_temp(), because the thermal core skips
+> set_trips() when that window is unchanged.
+>=20
+> Fixes: 50a2c5d4062a ("thermal/drivers/samsung: Add Exynos ACPM TMU driver=
+ GS101")
+> Signed-off-by: Christian Loehle <christian.loehle@arm.com>
+> ---
+> Since v2:
+> - Use hot instead of critical s.t. it precedes shutdown. (Tudor)
+> Since v1:
+> - Rebase onto linux-next, including Daniel=E2=80=99s queued ACPM TMU fixe=
+s.
+> - Cache only low/high and look up the lowest active critical trip when pr=
+ogramming. (Tudor)
+> - Retain the requested window even if programming fails, matching the the=
+rmal core.
+> - Handle critical-trip deactivation and zones without an active critical =
+trip.
+>=20
+>=20
+> =C2=A0drivers/thermal/samsung/acpm-tmu.c | 76 +++++++++++++++++++++++++++=
+---
+> =C2=A01 file changed, 70 insertions(+), 6 deletions(-)
+
+Thanks for this patch. I was indeed wondering what was going on... Boot
+time on Oriole is back to normal in my debug kernel; just to add some
+numbers:
+=E2=80=A2 reaching multi-user.target drops from 99=E2=80=93111 s down to 20=
+=E2=80=9328 s (saving
+  71=E2=80=9390 s)
+=E2=80=A2 adbd readiness drops from 120=E2=80=93132 s down to 21=E2=80=9329=
+ s (saving 92=E2=80=93109 s).
+=E2=80=A2 cold copy_modules rsync throughput jumps from 4.37 MB/s (1,727 fi=
+les)
+  to 30.71 MB/s (1,713 files)
+=E2=80=A2 CPU die temperatures at boot end also reflect unthrottled executi=
+on
+  (46=E2=80=9348 =C2=B0C unpatched vs 49=E2=80=9358 =C2=B0C patched).
+
+Tested-by: Andr=C3=A9 Draszik <andre.draszik@linaro.org>
+
+From mboxrd@z Thu Jan  1 00:00:00 1970
+Authentication-Results: smtp.subspace.kernel.org; arc=none smtp.remote-ip=209.85.221.45
+ARC-Seal: i=1; d=subspace.kernel.org; s=arc20261015; a=rsa-sha256; cv=none;
+	t=1795704241;
+	b=nU38lKh3UbxTeypJZHM0RmGa5agG63FRxOKD4lgkFLTR9npCO9qg3+44/GeT+/L05qW6
+	 2c12i6Lda0KXqlU1axEXUksIqLuAcdQUWZq4ezBM9Q7+yTnasQxzxv9XKhhqwJcLKQfBN
+	 CsXY0azldPTzRNZ+6zpSTgb6X7jtE1CUR6Y340fioXLyeyDgPso/LA5HLO67WvAp7UR7m
+	 tPK3IvUFAibz3bpfed9J7fJo7k02CTepEOAmtC5h9j3FTQ6dtN3z9sQzzgefy4YpHX4HY
+	 jTMMQtm9jy/0NetUo9f/mhoqxwT/o8JunSG2rKvJmxO5PxHxHv3iJ4pxuDpxvUjEaTg==
+ARC-Message-Signature: i=1; d=subspace.kernel.org; s=arc20261015;
+	a=rsa-sha256; c=relaxed/relaxed; t=1795704241;
+	h=DMARC-Filter:Received:DKIM-Signature:X-Google-DKIM-Signature:
+	 X-Forwarded-Encrypted:X-Gm-Message-State:X-Gm-Gg:X-Received:Received:
+	 Message-ID:Date:MIME-Version:User-Agent:Subject:To:Cc:References:
+	 Content-Language:From:In-Reply-To:Content-Type:
+	 Content-Transfer-Encoding;
+	bh=4YMdf8dZZ3XD9ty/AOcOBfYoGbewgxxeb9WLsPQ2aAU=;
+	b=T5jogl7xg1dUaF+Er5Oep3+XkMg6T4OufIeTdnwME8crVZt+hv8vhZq09Gj9EwPDUz23
+	 vuzN+Lpg+PN6I8zgSQI7G9bWK/kI7+UeyG4P+VdkLqPVYTxnV6kZttxWS52h95Ew/uzsp
+	 ir5Z/j2hSRZHULXLzNOntmNvhzQ/Io2WpmS5+5xA22aoMkpGwdkM2UWjCSQlhUCbVnZnc
+	 gu5j3NTbdxgqbn6HTWKmbfbZnP37M7Gb5+35MkEGAuqOpWCQWYzazSX1QU45WWGEOvE92
+	 Cne7d/UP496Dktx+OrlU+8vl7Y9tt9z39WCC7DVcIKWULv0Cz8gzosmJwmplfUwLT6Q==
+ARC-Authentication-Results: i=1; smtp.subspace.kernel.org; 
+	dmarc=pass header.from=linaro.org;
+	spf=pass smtp.mailfrom=linaro.org;
+	dkim=pass header.d=linaro.org header.i=@linaro.org header.a=rsa-sha256 header.s=google header.b=eigWEAO+;
+	arc=none smtp.remote-ip=209.85.221.45
+Received: from mail-wr1-f45.google.com (mail-wr1-f45.google.com [209.85.221.45])
+	(using TLSv1.3 with cipher TLS_AES_128_GCM_SHA256 (128/128 bits)
+	 key-exchange X25519 server-signature ECDSA (prime256v1) server-digest SHA256)
+	(No client certificate requested)
+	by smtp.subspace.kernel.org (Postfix) with ESMTPS id 03F5B606A31C
+	for <linux-pm@vger.kernel.org>; Thu, 26 Nov 2026 14:44:00 +0000 (UTC)
+DMARC-Filter: OpenDMARC Filter v1.4.2 smtp.subspace.kernel.org 03F5B606A31C
+Authentication-Results: smtp.subspace.kernel.org; dmarc=pass (p=none dis=none) header.from=linaro.org
+Authentication-Results: smtp.subspace.kernel.org; spf=pass smtp.mailfrom=linaro.org
+Authentication-Results: smtp.subspace.kernel.org;
+	dkim=pass (2048-bit key, unprotected) header.d=linaro.org header.i=@linaro.org header.a=rsa-sha256 header.s=google header.b=eigWEAO+
+Received: by mail-wr1-f45.google.com with SMTP id ffacd0b85a97d-4ad6219f7d8so6376749f8f.0
+        for <linux-pm@vger.kernel.org>; Thu, 26 Nov 2026 06:44:00 -0800 (PST)
+DKIM-Signature: v=1; a=rsa-sha256; c=relaxed/relaxed;
+        d=linaro.org; s=google; t=1795704239; x=1796309039; darn=vger.kernel.org;
+        h=content-transfer-encoding:content-type:in-reply-to:from
+         :content-language:references:cc:to:subject:user-agent:mime-version
+         :date:message-id:from:to:cc:subject:date:message-id:reply-to
+         :content-type;
+        bh=4YMdf8dZZ3XD9ty/AOcOBfYoGbewgxxeb9WLsPQ2aAU=;
+        b=eigWEAO+U3ezl897PKREzwJkRm8DbmgMgKfc/6Ll3Jdz5mNILNZFy3fRXAjKtt2JcC
+         Kv2KeGZ6K6/pJz5IXKQDzvmGEkv02rLXOjLbGRx8YgDm2snl53wmLQ6dqapdpsKO4ttt
+         DTa9LW8E5Xxgnn7wZdkvQuwkUcaL2DEJH7HB6EdYql2Y8064RzvSswcSiI8Yjl2iU/oF
+         2w/vHp7LoONBYtMSoje3iByComSNZY6XhmI3iK5YFQQn1iDZKJU47/v51pXOSLegbctH
+         95gmoMkLQcO0NzJ5d8qKNsE/5zKgx0paS6UhENaVDRLV/c5S2ZnijfQEnsknlqTHnCBX
+         Lq9Q==
+X-Google-DKIM-Signature: v=1; a=rsa-sha256; c=relaxed/relaxed;
+        d=1e100.net; s=20260707; t=1795704239; x=1796309039;
+        h=content-transfer-encoding:content-type:in-reply-to:from
+         :content-language:references:cc:to:subject:user-agent:mime-version
+         :date:message-id:x-gm-gg:x-gm-message-state:from:to:cc:subject:date
+         :message-id:reply-to:content-type;
+        bh=4YMdf8dZZ3XD9ty/AOcOBfYoGbewgxxeb9WLsPQ2aAU=;
+        b=wGLSlO0YzKscus+oIoaETo4Z8jkFqU2Ktaj0zFYtFotgzzKojpUktq3HIilV6ucAii
+         gUhePtosfD84hDgrk++evPkDY2KKzWSwNW42N8uCn2UR3hM12D25rLdvH7ZKr2FvVexo
+         9VDpkxdovuXXT0BVElQjc7UsUDHmDRIJH+R9xO8Yvt+A1kTLm9jyMp/nh/42BpEoSXuh
+         dSpKq4e+nq8MqGDFMkMIiFKMN27fVN9uPmBaYuOxx3uv2sJcteOZh7iHwEIL3LlbXKMk
+         FnxAVhMDljQtZD6/wIguKPxGAnSI5Ztzl8qY4HEOE2CHbFyQoouwUDqtt/rY388bUjwK
+         rPdg==
+X-Forwarded-Encrypted: i=1; AL+hErHAWU2rQzTruufVSQMUu1njnyYNwKlKg3ypPk2M4YevLKo8+NT8EdKO0xnjNkn420QtQSA5u75Cig==@vger.kernel.org
+X-Gm-Message-State: APuU4Z+AhNu2rltfAPYTMBckMMY8vetSoxDxSAivdeB5xSsjk37rJPby
+	sS5f8i0O0lv1HFda3E7HWTapoAtrdp8BFCOBWCxrKxj1TOBK+sRDVe9og77deugQlfeehhg5BwB
+	llEnPWpU=
+X-Gm-Gg: AZFdTZe5l5oDpRtq7lQChqVhxWq6Qkv8oTrbn9ogHFm2Q/bvKrvPadl5u7wpeDjsji6
+	MWGfih4LO/HcqAXBfyIQH7s9E7UDq3gtIXYG8nyU6HsmrexJZZ6MwcEFqKspoby2yy4H1nqZemE
+	Qn+EP7j6TAGzSkYJFrnaY/Cbj/GrN/0C9WrxQ46jGZas3M1KNu1BzH8OQAsQxzczvvlIS1cqxbP
+	cW3zqvQuzldeUzPyUQDey2DUGCmzPSLpm67e7S/nHIitNGAyuCrcpSMj5/8/Gy72L3azE8KSZoT
+	VBg/m7XSsbfien70nzrMsBfP5wjQUxHaiPR43ymP5hyGKpteoXc0eY3QR2K4apGdzbgxemQxb54
+	r6cQWAb84IyOPYhFIcPQgMOqHPwnT5HJQD5PqChR9EH12rt6hmJMlz01ZwAZime647QNtXo+Mga
+	wbMi5OLYA0DlShBuVcYksT09gxZDwxs5IGVtOoTsvjxk9bZyuNX0yuvKxJznKkbnzRcdI2Z1o6e
+	ufvrtOq6JhqlbvIYgVIKB6Y4RH0NqzJ4FjF5GmAWQvai6tBECtbeYM7a+r2JdEcSiRxYapXrh8b
+	J5yaVfGs++R2mwooLAEGUAdqkYGQsXoPNF/Daxc=
+X-Received: by 2002:a05:6000:2c13:b0:4aa:874c:a1c7 with SMTP id ffacd0b85a97d-4abb86ed79amr40096146f8f.43.1795704239358;
+        Thu, 26 Nov 2026 06:43:59 -0800 (PST)
+Received: from [10.11.12.111] ([79.115.63.240])
+        by smtp.gmail.com with ESMTPSA id ffacd0b85a97d-4ab6baa3882sm40596392f8f.49.2026.11.26.06.43.58
+        (version=TLS1_3 cipher=TLS_AES_128_GCM_SHA256 bits=128/128);
+        Thu, 26 Nov 2026 06:43:59 -0800 (PST)
+Message-ID: <4adc1712-3608-4fd7-9eba-79b129c67b77@linaro.org>
+Date: Thu, 26 Nov 2026 16:43:56 +0200
+X-Mailing-List: linux-pm@vger.kernel.org
+List-Id: <linux-pm.vger.kernel.org>
+List-Post: <mailto:linux-pm@vger.kernel.org>
+List-Help: <mailto:linux-pm+help@vger.kernel.org>
+List-Subscribe: <mailto:linux-pm+subscribe@vger.kernel.org>
+List-Unsubscribe: <mailto:linux-pm+unsubscribe@vger.kernel.org>
+List-Owner: <mailto:linux-pm+owner@vger.kernel.org>
+Precedence: list
+MIME-Version: 1.0
+User-Agent: Mozilla Thunderbird
+Subject: Re: [PATCHv3] thermal/drivers/samsung/acpm-tmu: Fix spurious CPU
+ throttling
+To: Alexey Klimov <alexey.klimov@linaro.org>,
+ Christian Loehle <christian.loehle@arm.com>
+Cc: bzolnier@gmail.com, krzk@kernel.org, rafael@kernel.org,
+ daniel.lezcano@kernel.org, lukasz.luba@arm.com,
+ linux-kernel@vger.kernel.org, linux-samsung-soc@vger.kernel.org,
+ linux-pm@vger.kernel.org, =?UTF-8?Q?Andr=C3=A9_Draszik?=
+ <andre.draszik@linaro.org>, Peter Griffin <peter.griffin@linaro.org>,
+ Juan Yescas <jyescas@google.com>
+References: <20261125173959.2198116-1-christian.loehle@arm.com>
+ <CANgGJDp02H7-wLv6DoaPMeiy4UvDUC2nvSR=+mngEZ+Z4Hqgog@mail.gmail.com>
+ <2162b02c-642a-446c-973e-ca80607da294@arm.com>
+ <CANgGJDrnH7R9aTXhH-nj710OjwNcUTfpxE7eWGSP=9a3eoUnug@mail.gmail.com>
+Content-Language: en-US
+From: Tudor Ambarus <tudor.ambarus@linaro.org>
+In-Reply-To: <CANgGJDrnH7R9aTXhH-nj710OjwNcUTfpxE7eWGSP=9a3eoUnug@mail.gmail.com>
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+
+
+On 11/26/26 1:51 PM, Alexey Klimov wrote:
+> On Thu, 26 Nov 2026 at 10:50, Christian Loehle <christian.loehle@arm.com> wrote:
+>>
+>> On 11/26/26 09:16, Alexey Klimov wrote:
+>>> Hi Christian, Tudor,
+>>>
+>>> On Wed, 25 Nov 2026 at 17:40, Christian Loehle <christian.loehle@arm.com> wrote:
+>>>>
+>>>> acpm_tmu_set_trips() supplies two thresholds, but the ACPM command writes
+>>>> all eight slots, zero-filling the rest. On GS101, slot 7 limits CPU clocks
+>>>> independently of its interrupt mask. Setting it to 0 C limits all three
+>>>> clusters to about 200 MHz while cpufreq reports the requested frequencies.
+>>>> This was found through trial and error while tracking EAS regressions.
+>>>
+>>> Cpufreq reports the requested frequencies — are these cached values
+>>> being reported?
+>>> Or is this what the kernel gets via the ACPM call?
+>>
+>> Requested frequencies are reported. The 200MHz I only deduced from PMU counters.
+> 
+> Tudor, your thoughts?
+> Is ACPM reporting an incorrect rate or are those cached values?
+
+Both. I checked with debug prints in cpufreq:
+
+- scaling_cur_freq returns the cached policy->cur.
+- cpuinfo_cur_freq gets the freq via ACPM call. The value always matched
+  policy->cur
+
+So ACPM reports the DVFS level it was asked to set, not the throttled
+clock. With the hot trip lowered via sysfs so that the slot 7 throttle
+engages, on the X1 (cpu6):
+
+      zone     cycles/s (perf)   scaling_cur_freq   cpuinfo_cur_freq
+      68 C     0.85-1.21 GHz     2802000            2802000
+
+Without throttling, the three agree (e.g. 2.19 GHz measured, 2188000
+reported).
+
+It would be good to specify in the commit message that the governors
+don't see the throttle. Something like:
+
+Program slot 7 from the lowest hot trip. Above that temperature the
+firmware throttles the CPU clusters on its own, without cpufreq or the
+thermal governors noticing, so the hot trip must stay above the range
+where the governors regulate. This matches the downstream setup.
+
+Cheers,
+ta
+
+From mboxrd@z Thu Jan  1 00:00:00 1970
+Authentication-Results: smtp.subspace.kernel.org; arc=none smtp.remote-ip=209.85.221.51
+ARC-Seal: i=1; d=subspace.kernel.org; s=arc20261015; a=rsa-sha256; cv=none;
+	t=1795704641;
+	b=pIfEB0rs2gSZK2UIELimLhugihTTUm629yyEzraqVhNXVybmG6ugwEAN5UA8y1QyxP0I
+	 79pEmHt5caNW6wlgkmyrHHXy9FSMFgNA7iOvNb7UyRNZSi8NotOuRFnIPRzWAV0ne5CTw
+	 auIcg1+LQDIjTupC5LfjCd/zcRQ/7K3kSf/vKYOYP/2U1U31usgIfhWcRTSRh1tguF0dk
+	 uwlmJT0yQYBpQtehW6F90Mk79Rc5y7foa024p+nPAL8sX+HPequhWcacZomBIR3OgVq4V
+	 Fn2bU1ZwBjFrRsQKrVnPwuHCLugejVvGXL8/nTY1fSGbLDco36t3PGE0OSrBOiqWvug==
+ARC-Message-Signature: i=1; d=subspace.kernel.org; s=arc20261015;
+	a=rsa-sha256; c=relaxed/relaxed; t=1795704641;
+	h=DMARC-Filter:Received:DKIM-Signature:X-Google-DKIM-Signature:
+	 X-Forwarded-Encrypted:X-Gm-Message-State:X-Gm-Gg:X-Received:Received:
+	 Mime-Version:Content-Transfer-Encoding:Content-Type:Date:Message-Id:
+	 Cc:Subject:From:To:X-Mailer:References:In-Reply-To;
+	bh=xq+y/FXf8/3zSeIalwIHZaco3Hq6kDLw8caajKfnzLE=;
+	b=oMzIGxioYZecnR0WgfMu+2cradY0iYypc5Zf1w2D7K4KxEC23j2tgVZePTK7pAS/auLb
+	 wcyukE3ov8ZPTiCJa0uUFvzalGGH83JOh4bVwoMc16UqZYFah/NMw60X6UjyCNiP+u3L3
+	 O3qMGHZxT2XUIPRWj58NPowhsY6h1aRa4ft+fdawlh+ZKC0SOFjdzpekW18t2dLG5AxNp
+	 XufOT9mqrWIE+lNn6SUa4Y2kJdyf0gWPcCwNZour2/ytDTHOWbe5cTg5h2Bouo8CBjP+d
+	 kpnQ0Bk5THDQXfVo1Snjgr8Dc/oeBNxS1rUsI8X1MRKIw0c3txqGzbHrcstQuEhliaA==
+ARC-Authentication-Results: i=1; smtp.subspace.kernel.org; 
+	dmarc=pass header.from=linaro.org;
+	spf=pass smtp.mailfrom=linaro.org;
+	dkim=pass header.d=linaro.org header.i=@linaro.org header.a=rsa-sha256 header.s=google header.b=Pj2eR6ec;
+	arc=none smtp.remote-ip=209.85.221.51
+Received: from mail-wr1-f51.google.com (mail-wr1-f51.google.com [209.85.221.51])
+	(using TLSv1.3 with cipher TLS_AES_128_GCM_SHA256 (128/128 bits)
+	 key-exchange X25519 server-signature ECDSA (prime256v1) server-digest SHA256)
+	(No client certificate requested)
+	by smtp.subspace.kernel.org (Postfix) with ESMTPS id BD513606A329
+	for <linux-pm@vger.kernel.org>; Thu, 26 Nov 2026 14:50:40 +0000 (UTC)
+DMARC-Filter: OpenDMARC Filter v1.4.2 smtp.subspace.kernel.org BD513606A329
+Authentication-Results: smtp.subspace.kernel.org; dmarc=pass (p=none dis=none) header.from=linaro.org
+Authentication-Results: smtp.subspace.kernel.org; spf=pass smtp.mailfrom=linaro.org
+Authentication-Results: smtp.subspace.kernel.org;
+	dkim=pass (2048-bit key) header.d=linaro.org header.i=@linaro.org header.a=rsa-sha256 header.s=google header.b=Pj2eR6ec
+Received: by mail-wr1-f51.google.com with SMTP id ffacd0b85a97d-4ad6219f7d8so6384805f8f.0
+        for <linux-pm@vger.kernel.org>; Thu, 26 Nov 2026 06:50:40 -0800 (PST)
+DKIM-Signature: v=1; a=rsa-sha256; c=relaxed/relaxed;
+        d=linaro.org; s=google; t=1795704639; x=1796309439; darn=vger.kernel.org;
+        h=in-reply-to:references:to:from:subject:cc:message-id:date
+         :content-type:content-transfer-encoding:mime-version:from:to:cc
+         :subject:date:message-id:reply-to:content-type;
+        bh=xq+y/FXf8/3zSeIalwIHZaco3Hq6kDLw8caajKfnzLE=;
+        b=Pj2eR6eciz64xSA48uFZKflTRCMX6C+yirjK0byZG3w5nFGba3RlkC9KY9x2hpYduC
+         y+52YU8Hvr06Keo29cj40ISWfFWRVGp1T9puUNqQygYW4XulPHMPIAg0sFRD81SYq8wI
+         +jtK/Pi8O+1zDSWwjwh9YNqhx5BMNDN8lAHKKpDoEbmBemj1CR0BUUpLjQwrKW6gAPzA
+         Mh3teJg14b+tVoBSjUEsMYIx23pU1meLNtytQhvZGK7zxmYuyPwrYSHTvHlo3Hrpel5r
+         NWTo9miYghs7bnwk05m+O0dNb1ju/KRbpWtcK/pvtqsI3ZlOH8AT+qrnizrUsiaDp8GB
+         UNSw==
+X-Google-DKIM-Signature: v=1; a=rsa-sha256; c=relaxed/relaxed;
+        d=1e100.net; s=20260707; t=1795704639; x=1796309439;
+        h=in-reply-to:references:to:from:subject:cc:message-id:date
+         :content-type:content-transfer-encoding:mime-version:x-gm-gg
+         :x-gm-message-state:from:to:cc:subject:date:message-id:reply-to
+         :content-type;
+        bh=xq+y/FXf8/3zSeIalwIHZaco3Hq6kDLw8caajKfnzLE=;
+        b=vgsyRZpbC5VUh1xbmFQskWeg+BwHJ+aVhS2k8BPOS5Utfopha1hjFb3bTyHudYDkTe
+         XOc8Jn7g2AauundNvbBUJ+7y0IMEEfMPLzxd/ySWQtJmg8/Z57OX7mgSFOP+Nze3118t
+         5amY/bth4oQzeXXv+wi9VGUrgv7DmwGo8cdU85FsOj4BkFoBfnw5SkK0J5TcL3EjseTz
+         nuUdIFPL01HtNQuQzmd1ojS4XYIIG5Nkw2Euyf1OM3uHsAHOi4GOioE4COjXwkUKJkZ6
+         KKpiVuMzhd5EuOpnd/ne6NBjly9fj+oIgSgQHaZFPaoa55qnVoLwLohm/rdYSpKXn4FK
+         FYzw==
+X-Forwarded-Encrypted: i=1; AL+hErGW8ZeHVcO8WuKecmsN3vjbLSSkYW4FriT956y5g+Yr735JESXs76KLNhsFM7D9mkXJzYf3kYpPMg==@vger.kernel.org
+X-Gm-Message-State: APuU4Z9MvRIcn28VcF2K3Fr5glLRC8KdiL+LBsnSZ5HCd8IGmRendHsU
+	wjGK1PO0Fn0IIS/1PN31HC1PKMqvtNOxX/j3iGmufrPmSB8k234OAc9qJ55hvJs7IGE=
+X-Gm-Gg: AZFdTZdlyxjhJO3utM4Iy7LUH6bKdPgR2TFqPrQoVSjpZubh+HEKgMi+5nw/0k6rREa
+	hzO5KDBCSN4R4ULpDdgjiF6p652hT1btqrKqSpNdqP+zDwPNDgYYO+e4czGwE0KaPc1Zm4sXjMo
+	1dSxmWUxfDNIwMzXIapzHmYArpMpd3yInJZ+IR9IcDeVm2fo/5Ld0EtFJidxkl6tCqQobeRC6Bh
+	EjwcXklgW7jKrSt8OCInmCQdcs5EeF+Pi2fbElftPCC3vnGwHdoZDNVjluabF5YPEHMBYH6LDcx
+	7cVaiceaY/yvo8XEyn3W3Fhfc4uB0sZaJPTPe+QkgfH51qMO25zND9HoiQi8fs8YSUyimV7lCRo
+	TTGPZAR30U89FpmYOlPYJJyI59VN4IMvgyVor46j50FlJNcQKXRpgEiQ111HYH9sJ+EcO1LyOXr
+	4LJVAuIS11mA0LUpJfLyMkhPtfYw0yiP21IazU7N48q3mtowzaPIPzAz8UxdgeficJsERx35/O8
+	pyUWXlme/PEwuJH7Y94TVhrm+1XIpcIZa24upTWXHGWoPF1xND9szXjp54dsNqsibINNrSQZ5Vu
+	jFYFLRu2kT9rjdvscRephsfX32N0EQSO5PeKn4LRvcc1iGYFH2YUp9/dLcGSJhE1E98SRMSSHuN
+	WNwIZFR8UGHNlc/HRqm4=
+X-Received: by 2002:a05:600c:6290:b0:4bb:741d:eba with SMTP id 5b1f17b1804b1-4bb88824a5bmr425798095e9.13.1795704639068;
+        Thu, 26 Nov 2026 06:50:39 -0800 (PST)
+Received: from localhost ([2a00:2381:fd67:101:11a1:dfac:b1c2:1000])
+        by smtp.gmail.com with ESMTPSA id ffacd0b85a97d-4ab69bf630esm41693738f8f.16.2026.11.26.06.50.38
+        (version=TLS1_3 cipher=TLS_AES_128_GCM_SHA256 bits=128/128);
+        Thu, 26 Nov 2026 06:50:38 -0800 (PST)
+X-Mailing-List: linux-pm@vger.kernel.org
+List-Id: <linux-pm.vger.kernel.org>
+List-Post: <mailto:linux-pm@vger.kernel.org>
+List-Help: <mailto:linux-pm+help@vger.kernel.org>
+List-Subscribe: <mailto:linux-pm+subscribe@vger.kernel.org>
+List-Unsubscribe: <mailto:linux-pm+unsubscribe@vger.kernel.org>
+List-Owner: <mailto:linux-pm+owner@vger.kernel.org>
+Precedence: list
+Mime-Version: 1.0
+Content-Transfer-Encoding: quoted-printable
+Content-Type: text/plain; charset=UTF-8
+Date: Thu, 26 Nov 2026 14:50:37 +0000
+Message-Id: <DN586284T46G.271ABU0A683IZ@linaro.org>
+Cc: <bzolnier@gmail.com>, <krzk@kernel.org>, <rafael@kernel.org>,
+ <daniel.lezcano@kernel.org>, <lukasz.luba@arm.com>,
+ <linux-kernel@vger.kernel.org>, <linux-samsung-soc@vger.kernel.org>,
+ <linux-pm@vger.kernel.org>, =?utf-8?q?Andr=C3=A9_Draszik?=
+ <andre.draszik@linaro.org>, "Peter Griffin" <peter.griffin@linaro.org>,
+ "Juan Yescas" <jyescas@google.com>
+Subject: Re: [PATCHv3] thermal/drivers/samsung/acpm-tmu: Fix spurious CPU
+ throttling
+From: "Alexey Klimov" <alexey.klimov@linaro.org>
+To: "Tudor Ambarus" <tudor.ambarus@linaro.org>, "Christian Loehle"
+ <christian.loehle@arm.com>
+X-Mailer: aerc 0.20.0
+References: <20261125173959.2198116-1-christian.loehle@arm.com>
+ <CANgGJDp02H7-wLv6DoaPMeiy4UvDUC2nvSR=+mngEZ+Z4Hqgog@mail.gmail.com>
+ <2162b02c-642a-446c-973e-ca80607da294@arm.com>
+ <CANgGJDrnH7R9aTXhH-nj710OjwNcUTfpxE7eWGSP=9a3eoUnug@mail.gmail.com>
+ <4adc1712-3608-4fd7-9eba-79b129c67b77@linaro.org>
+In-Reply-To: <4adc1712-3608-4fd7-9eba-79b129c67b77@linaro.org>
+
+On Thu Nov 26, 2026 at 2:43 PM GMT, Tudor Ambarus wrote:
+>
+>
+> On 11/26/26 1:51 PM, Alexey Klimov wrote:
+>> On Thu, 26 Nov 2026 at 10:50, Christian Loehle <christian.loehle@arm.com=
+> wrote:
+>>>
+>>> On 11/26/26 09:16, Alexey Klimov wrote:
+>>>> Hi Christian, Tudor,
+>>>>
+>>>> On Wed, 25 Nov 2026 at 17:40, Christian Loehle <christian.loehle@arm.c=
+om> wrote:
+>>>>>
+>>>>> acpm_tmu_set_trips() supplies two thresholds, but the ACPM command wr=
+ites
+>>>>> all eight slots, zero-filling the rest. On GS101, slot 7 limits CPU c=
+locks
+>>>>> independently of its interrupt mask. Setting it to 0 C limits all thr=
+ee
+>>>>> clusters to about 200 MHz while cpufreq reports the requested frequen=
+cies.
+>>>>> This was found through trial and error while tracking EAS regressions=
+.
+>>>>
+>>>> Cpufreq reports the requested frequencies =E2=80=94 are these cached v=
+alues
+>>>> being reported?
+>>>> Or is this what the kernel gets via the ACPM call?
+>>>
+>>> Requested frequencies are reported. The 200MHz I only deduced from PMU =
+counters.
+>>=20
+>> Tudor, your thoughts?
+>> Is ACPM reporting an incorrect rate or are those cached values?
+>
+> Both. I checked with debug prints in cpufreq:
+>
+> - scaling_cur_freq returns the cached policy->cur.
+> - cpuinfo_cur_freq gets the freq via ACPM call. The value always matched
+>   policy->cur
+>
+> So ACPM reports the DVFS level it was asked to set, not the throttled
+> clock. With the hot trip lowered via sysfs so that the slot 7 throttle
+> engages, on the X1 (cpu6):
+>
+>       zone     cycles/s (perf)   scaling_cur_freq   cpuinfo_cur_freq
+>       68 C     0.85-1.21 GHz     2802000            2802000
+>
+> Without throttling, the three agree (e.g. 2.19 GHz measured, 2188000
+> reported).
+>
+> It would be good to specify in the commit message that the governors
+> don't see the throttle. Something like:
+>
+> Program slot 7 from the lowest hot trip. Above that temperature the
+> firmware throttles the CPU clusters on its own, without cpufreq or the
+> thermal governors noticing, so the hot trip must stay above the range
+> where the governors regulate. This matches the downstream setup.
+
+Ain't that mean that ACPM ->dvfs.set_rate() call doesn't work?
+I don't remember all the detauls but I think you mentioned that
+downstream doesn't execute set_rate() ACPM call and does the SFR
+(mmio) reads, basically what we have on Exynos850.
+
+What about clocks and corresponding PLL clocks?
+
+Thanks,
+Alexey
+
+
+From mboxrd@z Thu Jan  1 00:00:00 1970
+Authentication-Results: smtp.subspace.kernel.org; arc=none smtp.remote-ip=209.85.218.47
+ARC-Seal: i=1; d=subspace.kernel.org; s=arc20261015; a=rsa-sha256; cv=none;
+	t=1795705310;
+	b=yNc5YjpcT4vyHtjiKdFliS84UrTXioNIp4NeXv4I3ViSiphfwQjD61ajthWXo3dmUeB9
+	 wC3aKTahBGvn0i8F4QUo8/HN2iJPYIEEKFighSxJlOnL10btrPQ6onRALebRTOpGNWU53
+	 v/021MaZ2XSy6mQ3MiQ/6quTcpbHSxxRuivvpMdzV205CbkH6LqUJeiPs+Uui2vdCN6vA
+	 YHjGUPQQZA4xxaTPYxS4KBMy+xkKhnn27jF1phgRGA1VnAiI+YeQruRcAp7edP0nSmalo
+	 p/oSfPrxNiM5+V1Tx5295CsbiYzTmgvKzCtIryztVR8wUSqH8ZiC2vp2EweUZayzqZQ==
+ARC-Message-Signature: i=1; d=subspace.kernel.org; s=arc20261015;
+	a=rsa-sha256; c=relaxed/relaxed; t=1795705310;
+	h=DMARC-Filter:Received:DKIM-Signature:X-Google-DKIM-Signature:
+	 X-Forwarded-Encrypted:X-Gm-Message-State:X-Gm-Gg:X-Received:Received:
+	 Message-ID:Date:MIME-Version:User-Agent:Subject:To:Cc:References:
+	 Content-Language:From:In-Reply-To:Content-Type:
+	 Content-Transfer-Encoding;
+	bh=9pYcO5w1lWnU3LcG/lV8xW3siO5fUaDfkMFhAjIz8xI=;
+	b=cBhr9unbwQDok1jJRvZLX1fIn9r2V0nrBK5iO2XseXPOZ9T4oGURwrs0APWO1N52Pdrg
+	 hOsZsh1moQU69qGF35UOtNiaVYfqN74u2ujbT1Ku33tfBOrt/XK1LRDj7pTf3yGCPY7CQ
+	 yLAQwsMe4xQVuAI2ylyZqht3B2NUq/9SFmuNWmZ7BhS6d52dGmg8Ur+cOpRzSUBCnIowC
+	 IUEJSOeeySO9+uu7F/uPexmCvkqpLc2qZ4+iO9+se4dR0yrf9+wCVCBdmSGAb+SJzAfI6
+	 Y3fH6SYouh3TqeIvq0cs2KcXtP9zxYbay6/6zGkNuYdZQ6mblPxzLQxpZe3Ix1KxcEw==
+ARC-Authentication-Results: i=1; smtp.subspace.kernel.org; 
+	dmarc=pass header.from=linaro.org;
+	spf=pass smtp.mailfrom=linaro.org;
+	dkim=pass header.d=linaro.org header.i=@linaro.org header.a=rsa-sha256 header.s=google header.b=mGdON0z5;
+	arc=none smtp.remote-ip=209.85.218.47
+Received: from mail-ej1-f47.google.com (mail-ej1-f47.google.com [209.85.218.47])
+	(using TLSv1.3 with cipher TLS_AES_128_GCM_SHA256 (128/128 bits)
+	 key-exchange X25519 server-signature ECDSA (prime256v1) server-digest SHA256)
+	(No client certificate requested)
+	by smtp.subspace.kernel.org (Postfix) with ESMTPS id 59EC9606A33D
+	for <linux-pm@vger.kernel.org>; Thu, 26 Nov 2026 15:01:50 +0000 (UTC)
+DMARC-Filter: OpenDMARC Filter v1.4.2 smtp.subspace.kernel.org 59EC9606A33D
+Authentication-Results: smtp.subspace.kernel.org; dmarc=pass (p=none dis=none) header.from=linaro.org
+Authentication-Results: smtp.subspace.kernel.org; spf=pass smtp.mailfrom=linaro.org
+Authentication-Results: smtp.subspace.kernel.org;
+	dkim=pass (2048-bit key, unprotected) header.d=linaro.org header.i=@linaro.org header.a=rsa-sha256 header.s=google header.b=mGdON0z5
+Received: by mail-ej1-f47.google.com with SMTP id a640c23a62f3a-c4395d31228so1212448766b.1
+        for <linux-pm@vger.kernel.org>; Thu, 26 Nov 2026 07:01:50 -0800 (PST)
+DKIM-Signature: v=1; a=rsa-sha256; c=relaxed/relaxed;
+        d=linaro.org; s=google; t=1795705309; x=1796310109; darn=vger.kernel.org;
+        h=content-transfer-encoding:content-type:in-reply-to:from
+         :content-language:references:cc:to:subject:user-agent:mime-version
+         :date:message-id:from:to:cc:subject:date:message-id:reply-to
+         :content-type;
+        bh=9pYcO5w1lWnU3LcG/lV8xW3siO5fUaDfkMFhAjIz8xI=;
+        b=mGdON0z5Hd2gUiYXS+tF/sU4H5tRqVTowVDdto0ksgy9JEQhONQYVH1Rt5nx8L4xnj
+         ukoUh93VXrojd4IOz6idsh/09361GsT+h7sDiIWt1vQ7QTd9LamPcxkPIl8Stz3bQxck
+         wTIvIhtJGHKGlvtNt71ValTst3GOG9fMLz6BCFzT7Ck+46i930sDGnRklTBTyZ0LBZCH
+         jiTXzEBfUDgsTFjT0+Yh6uXQPKh8pRnbrmdgAPqUF8lCskQ06Nnm4QA0rsWdXo7YanGs
+         zH5HUpl0PCr8jJnsrOcD1jPY4o7DzWgs644rj80UXaEo24gnzyTc44VTz3NJfOFkYEfm
+         qOkw==
+X-Google-DKIM-Signature: v=1; a=rsa-sha256; c=relaxed/relaxed;
+        d=1e100.net; s=20260707; t=1795705309; x=1796310109;
+        h=content-transfer-encoding:content-type:in-reply-to:from
+         :content-language:references:cc:to:subject:user-agent:mime-version
+         :date:message-id:x-gm-gg:x-gm-message-state:from:to:cc:subject:date
+         :message-id:reply-to:content-type;
+        bh=9pYcO5w1lWnU3LcG/lV8xW3siO5fUaDfkMFhAjIz8xI=;
+        b=qzGq5u0YFz654TDRhz7Kyv+oG97IPYLgLYFTRffY3IBHbrmVsWjJGB9mEH9rSyz2fS
+         4OsFbXd+UGw+53GcDZOZmXn0U02rptbq0FlR7ek+m/SX+Tw2E5v/SZWtCPH5zEmXI7j7
+         ThcCnJeuMKMkHJhrampR56B7bQ9qq+FaEbDk96fk2U7ycUMulUTk32KLzcCghsvmMP7f
+         VQcSA+mMebSy7eyGBhhZY47rd+hMCO1rGf6jc4OQcsdzGU+eaaB/esDuDOFvyWZ4UdHC
+         uI5Ml5YqPJXgedjqqvDnMPWd8HvPYfQ7uOZoIZ9/sbZL/nhmaN2i70CsqoYVmCyhlT1/
+         T/fw==
+X-Forwarded-Encrypted: i=1; AL+hErHh0h3WUSuK4ovCakO+MQtmuG16rj0lwqfNVXd4bMQfY+CP3pIW7HcoyVN4yuPFsQLNdZzINulGGg==@vger.kernel.org
+X-Gm-Message-State: APuU4Z9IZwbTL/V/XmMmPvk/4c7xUtVj08jFaZfuMJQejXunAnOXwJQS
+	1MYvG4AovbBjtrm/4rXHSgE2wCL/et2pcX77y4viDddo/MeGkBY+PVDHO4645m/FTbk=
+X-Gm-Gg: AZFdTZco0Zw/0kq+2/CZ/7QvdwXe12SDyfLyhrxrXSyuxQLBumQqibZywbOdBsjn8Zn
+	P9zFHix4X2lTzfFYGBDRMmPPphghKjgKWoe8dXe3cY1jNAc1JraUwNxgox9ruFk51AFPs24ehLH
+	k1KCf4cuQbp2FD4DPzt3zIgT5ggIdYYtrYbQEJ1HOhk0D2WZz/AkpQWphOQgLYWNvN+UQoTy+Pl
+	NKyJ9Hx3PtPDwiSfkBNUssX9apHVxZ/u12tPSkWbtoVy2asN06wRSbrX46orVjpqFf1lU7pMudw
+	wYwgxMHE4v5YhjPdKQ5wyxGeGM0bSzTGVrBKdGaGtKYReY09oFWUBJIiR0hNNgkArGz1S9RV2OJ
+	T1akP7M1p3crXa5wgD1Zk6u4nOiOTd/2f48RxgdrJ52rhVuB/zadCKvd0vvmjx4K33FS02L+4Bn
+	sCfd7KN2/ixlcG6Mjuhms7b1JRBwJCI4mGnwUDxwwnKu2XJh8FmJqkv/lZepThJKwyT6soR9AjG
+	vUMm5dWNpWVIeu5BXlPxhXtwZCE1LJlBl4luud000by1+s3pGsUXDqIoVi5iJaSdaxKqhjccH07
+	9kcthWnP4dBSkQGdWLy5Y3tvaeilqSz/jC3PbA==
+X-Received: by 2002:a17:906:d54d:b0:c51:cbde:cbd7 with SMTP id a640c23a62f3a-c51cbded0bbmr129708166b.17.1795705308647;
+        Thu, 26 Nov 2026 07:01:48 -0800 (PST)
+Received: from [10.11.12.111] ([79.115.63.240])
+        by smtp.gmail.com with ESMTPSA id ffacd0b85a97d-4ab6a67fe75sm47430756f8f.24.2026.11.26.07.01.47
+        (version=TLS1_3 cipher=TLS_AES_128_GCM_SHA256 bits=128/128);
+        Thu, 26 Nov 2026 07:01:48 -0800 (PST)
+Message-ID: <e329ce21-5a24-4301-9328-917d0ae4fdb1@linaro.org>
+Date: Thu, 26 Nov 2026 17:01:45 +0200
+X-Mailing-List: linux-pm@vger.kernel.org
+List-Id: <linux-pm.vger.kernel.org>
+List-Post: <mailto:linux-pm@vger.kernel.org>
+List-Help: <mailto:linux-pm+help@vger.kernel.org>
+List-Subscribe: <mailto:linux-pm+subscribe@vger.kernel.org>
+List-Unsubscribe: <mailto:linux-pm+unsubscribe@vger.kernel.org>
+List-Owner: <mailto:linux-pm+owner@vger.kernel.org>
+Precedence: list
+MIME-Version: 1.0
+User-Agent: Mozilla Thunderbird
+Subject: Re: [PATCHv3] thermal/drivers/samsung/acpm-tmu: Fix spurious CPU
+ throttling
+To: Alexey Klimov <alexey.klimov@linaro.org>,
+ Christian Loehle <christian.loehle@arm.com>
+Cc: bzolnier@gmail.com, krzk@kernel.org, rafael@kernel.org,
+ daniel.lezcano@kernel.org, lukasz.luba@arm.com,
+ linux-kernel@vger.kernel.org, linux-samsung-soc@vger.kernel.org,
+ linux-pm@vger.kernel.org, =?UTF-8?Q?Andr=C3=A9_Draszik?=
+ <andre.draszik@linaro.org>, Peter Griffin <peter.griffin@linaro.org>,
+ Juan Yescas <jyescas@google.com>
+References: <20261125173959.2198116-1-christian.loehle@arm.com>
+ <CANgGJDp02H7-wLv6DoaPMeiy4UvDUC2nvSR=+mngEZ+Z4Hqgog@mail.gmail.com>
+ <2162b02c-642a-446c-973e-ca80607da294@arm.com>
+ <CANgGJDrnH7R9aTXhH-nj710OjwNcUTfpxE7eWGSP=9a3eoUnug@mail.gmail.com>
+ <4adc1712-3608-4fd7-9eba-79b129c67b77@linaro.org>
+ <DN586284T46G.271ABU0A683IZ@linaro.org>
+Content-Language: en-US
+From: Tudor Ambarus <tudor.ambarus@linaro.org>
+In-Reply-To: <DN586284T46G.271ABU0A683IZ@linaro.org>
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+
+
+On 11/26/26 4:50 PM, Alexey Klimov wrote:
+> On Thu Nov 26, 2026 at 2:43 PM GMT, Tudor Ambarus wrote:
+>>
+>>
+>> On 11/26/26 1:51 PM, Alexey Klimov wrote:
+>>> On Thu, 26 Nov 2026 at 10:50, Christian Loehle <christian.loehle@arm.com> wrote:
+>>>>
+>>>> On 11/26/26 09:16, Alexey Klimov wrote:
+>>>>> Hi Christian, Tudor,
+>>>>>
+>>>>> On Wed, 25 Nov 2026 at 17:40, Christian Loehle <christian.loehle@arm.com> wrote:
+>>>>>>
+>>>>>> acpm_tmu_set_trips() supplies two thresholds, but the ACPM command writes
+>>>>>> all eight slots, zero-filling the rest. On GS101, slot 7 limits CPU clocks
+>>>>>> independently of its interrupt mask. Setting it to 0 C limits all three
+>>>>>> clusters to about 200 MHz while cpufreq reports the requested frequencies.
+>>>>>> This was found through trial and error while tracking EAS regressions.
+>>>>>
+>>>>> Cpufreq reports the requested frequencies — are these cached values
+>>>>> being reported?
+>>>>> Or is this what the kernel gets via the ACPM call?
+>>>>
+>>>> Requested frequencies are reported. The 200MHz I only deduced from PMU counters.
+>>>
+>>> Tudor, your thoughts?
+>>> Is ACPM reporting an incorrect rate or are those cached values?
+>>
+>> Both. I checked with debug prints in cpufreq:
+>>
+>> - scaling_cur_freq returns the cached policy->cur.
+>> - cpuinfo_cur_freq gets the freq via ACPM call. The value always matched
+>>   policy->cur
+>>
+>> So ACPM reports the DVFS level it was asked to set, not the throttled
+>> clock. With the hot trip lowered via sysfs so that the slot 7 throttle
+>> engages, on the X1 (cpu6):
+>>
+>>       zone     cycles/s (perf)   scaling_cur_freq   cpuinfo_cur_freq
+>>       68 C     0.85-1.21 GHz     2802000            2802000
+>>
+>> Without throttling, the three agree (e.g. 2.19 GHz measured, 2188000
+>> reported).
+>>
+>> It would be good to specify in the commit message that the governors
+>> don't see the throttle. Something like:
+>>
+>> Program slot 7 from the lowest hot trip. Above that temperature the
+>> firmware throttles the CPU clusters on its own, without cpufreq or the
+>> thermal governors noticing, so the hot trip must stay above the range
+>> where the governors regulate. This matches the downstream setup.
+> 
+> Ain't that mean that ACPM ->dvfs.set_rate() call doesn't work?
+
+No, set_rate() works. Without throttling, the measured frequency follows
+every requested level (1.80/2.25/2.76 GHz at the cluster maxima, 2.19 GHz
+for 2188000, and scaling_max_freq caps take effect). FREQ_GET returns the
+level that was set; the throttle is applied by hardware below that level.
+
+> I don't remember all the detauls but I think you mentioned that
+> downstream doesn't execute set_rate() ACPM call and does the SFR
+> (mmio) reads, basically what we have on Exynos850.
+> 
+
+Downstream sets CPU rates through ACPM as well: cal_dfs_set_rate() calls
+exynos_acpm_set_rate() for ACPM vclks and caches the rate in vclk->vrate.
+cal_dfs_get_rate() returns that cached value and only asks ACPM when
+nothing is cached. So GS101 doesn't need the E850 approach, since its
+firmware implements FREQ_GET.
+
+> What about clocks and corresponding PLL clocks?
+> 
+
+Upstream has no CMU_CPUCLx driver. I'd expect a PLL readback to show the
+DVFS level too.
+
+Cheers,
+ta
+
+From mboxrd@z Thu Jan  1 00:00:00 1970
+Authentication-Results: smtp.subspace.kernel.org; arc=none smtp.remote-ip=209.85.128.53
+ARC-Seal: i=1; d=subspace.kernel.org; s=arc20261015; a=rsa-sha256; cv=none;
+	t=1795706474;
+	b=JizlmIBrDvSEv3yFhc1WjEv3tgkT/c1PcajISXRisVoYSsE5P+aFRG7WZguMD9k0T44H
+	 yTdqSMbUZzV7JtNEMyO/65zK+UZRZeZUKItQ2Bkv7uQdxXGFGgqtnAns4DuioEdihCSrP
+	 SFwHfSFv7qaZn9z77mQpx5TvJUukl4h3Zm6h4EDzB3ruI16wNEhoF6bSYLOU5K/mumJfY
+	 sTQZqXyZmH401MSCo9V1bNQHoK4RqzGjuGTp+60yUjb3QbZ/cR/gYoo7vHopyud58sw7y
+	 1jbQg51GhlUEd9E9RV5e5Dv2rRqU3jO0nK5RAJ4xEB0BhnWARUJNuXG0zFkR91IoAew==
+ARC-Message-Signature: i=1; d=subspace.kernel.org; s=arc20261015;
+	a=rsa-sha256; c=relaxed/relaxed; t=1795706474;
+	h=DMARC-Filter:Received:DKIM-Signature:X-Google-DKIM-Signature:
+	 X-Forwarded-Encrypted:X-Gm-Message-State:X-Gm-Gg:X-Received:Received:
+	 Mime-Version:Content-Transfer-Encoding:Content-Type:Date:Message-Id:
+	 Cc:Subject:From:To:X-Mailer:References:In-Reply-To;
+	bh=kILnoOSlT2YE/zjHB9okNcwTkN0bcn/3NhvFP8gsjgo=;
+	b=2Ldyc5IrZb5n3BLv6CFB/HNsTrgFYoSE+Z1D5nWqChyr9/0EQ5Z61XAT72m6zfbsbF+t
+	 qudSz3WhM2VbFltf0OWTish/EpC5Oi1cGtV3SfBauWukgzfvjGzKcoHjTyXf8RKHknd/4
+	 Om4ETeRblX6J7M+yc74MTijl7CNsiCYdu0JYrjJfaZ/vnomCg2Sjyf0WcIr+J4TuNDFcB
+	 o7edcqrtYKh6uhpaxtB17Ji1KAI10afySgmFqZe3LCn3kJ/szPk+t8g3vYQJvc5osEeus
+	 +FcPYAsyb9cjGxTy2mU+bim491EXbmhyE4mrQfOLO2H6A0UKtC4THC244gWfll+xW+A==
+ARC-Authentication-Results: i=1; smtp.subspace.kernel.org; 
+	dmarc=pass header.from=linaro.org;
+	spf=pass smtp.mailfrom=linaro.org;
+	dkim=pass header.d=linaro.org header.i=@linaro.org header.a=rsa-sha256 header.s=google header.b=e69Fq7fP;
+	arc=none smtp.remote-ip=209.85.128.53
+Received: from mail-wm1-f53.google.com (mail-wm1-f53.google.com [209.85.128.53])
+	(using TLSv1.3 with cipher TLS_AES_128_GCM_SHA256 (128/128 bits)
+	 key-exchange X25519 server-signature ECDSA (prime256v1) server-digest SHA256)
+	(No client certificate requested)
+	by smtp.subspace.kernel.org (Postfix) with ESMTPS id D96E4606A32D
+	for <linux-pm@vger.kernel.org>; Thu, 26 Nov 2026 15:21:13 +0000 (UTC)
+DMARC-Filter: OpenDMARC Filter v1.4.2 smtp.subspace.kernel.org D96E4606A32D
+Authentication-Results: smtp.subspace.kernel.org; dmarc=pass (p=none dis=none) header.from=linaro.org
+Authentication-Results: smtp.subspace.kernel.org; spf=pass smtp.mailfrom=linaro.org
+Authentication-Results: smtp.subspace.kernel.org;
+	dkim=pass (2048-bit key, unprotected) header.d=linaro.org header.i=@linaro.org header.a=rsa-sha256 header.s=google header.b=e69Fq7fP
+Received: by mail-wm1-f53.google.com with SMTP id 5b1f17b1804b1-4bba5e17728so18255865e9.2
+        for <linux-pm@vger.kernel.org>; Thu, 26 Nov 2026 07:21:13 -0800 (PST)
+DKIM-Signature: v=1; a=rsa-sha256; c=relaxed/relaxed;
+        d=linaro.org; s=google; t=1795706472; x=1796311272; darn=vger.kernel.org;
+        h=in-reply-to:references:to:from:subject:cc:message-id:date
+         :content-type:content-transfer-encoding:mime-version:from:to:cc
+         :subject:date:message-id:reply-to:content-type;
+        bh=kILnoOSlT2YE/zjHB9okNcwTkN0bcn/3NhvFP8gsjgo=;
+        b=e69Fq7fPvZ+l6DJ4RuxB5Db+9Wj7K847lZlms5v6qeLbl51+9/jHRa7hRe7c/nDj+z
+         Iy13fy9h/nRnFN5lIy3yK5MIEy2UrEOhOfytdM3LvUX/X8ylSQa7ku0PKUT8xsWP1nv3
+         1gag19RA8dJuMJYXg2IoSzAcAyEFjLF/cMs6Cq7zw8zaAORDuCCGJOqcvHoHtIlVXfLT
+         XHQRgT9iTZbEDwyhsQrQkd9b9UBGVNAV+eVLThdljEDJzpKZCDk9gy4aELxsiZbIfIQG
+         uRiDTFqWcregBRuf5UQSSnVM7XiN4MhZocEJatEGNL3k3MAFZJXXZhE0uWlM6TXtORKI
+         dvPg==
+X-Google-DKIM-Signature: v=1; a=rsa-sha256; c=relaxed/relaxed;
+        d=1e100.net; s=20260707; t=1795706472; x=1796311272;
+        h=in-reply-to:references:to:from:subject:cc:message-id:date
+         :content-type:content-transfer-encoding:mime-version:x-gm-gg
+         :x-gm-message-state:from:to:cc:subject:date:message-id:reply-to
+         :content-type;
+        bh=kILnoOSlT2YE/zjHB9okNcwTkN0bcn/3NhvFP8gsjgo=;
+        b=QZBGRkRQJMsfSbCxsbpiGLFprkpXJi1l0Wx7JPE9YFwoAxnzjZYP4Lfg2qvuqozwrO
+         bbtr/A1PMyBFy9VaHm6ov5KhY9Mg4hF3eDAvDOIA96BJkmS0UYfS5pC0MWWgiez9GA9v
+         Roq5mBcy89dbX2p5XiRpZg9wIndyH4X9ik/0DdWCN+eNQK54BkXuYLOUti/FydNze8Qd
+         lTWseN8/fbUJUpGbhFctfJpYf7/UPsE1uPv69Xs2pRQOd5zVbcEin69tpynX05AFsYKd
+         /9jEYkYoiji6fNSc5/0fP4uEveu10p89cSY0+N0QeXpiqfk9/lSrsxnGo/snZ6jYpN3B
+         Mtuw==
+X-Forwarded-Encrypted: i=1; AL+hErEpx6nIGNsqEKhKhL+e6pVnY8iyjnBEG2Xho1BYURHas7SZGBkmLewhitm8pO9dIEIkOr3Nlr6c4A==@vger.kernel.org
+X-Gm-Message-State: APuU4Z/jfxrsSFP4G0eFJDbLSxhCAk26TrKTDNayR7mQ39RntHJ9ffFh
+	ip/FyMLR9/7EXlqTxY75VRmOiNQAKdKK23m5SdRr++Y0xyETBT/3Y38Oa4EMeWNxjU0=
+X-Gm-Gg: AZFdTZcY74qg/KXrwlbfDPC1GhDgf9rIQAGI8sFGHw73DdivgY5yOVXimXlvBo6r6Uc
+	4ZAo3jh58k8yq5OZ5vJ5hJRreeyaLO1UrA8aDkJefaTXHteIGQCD5MTP5pKVNfLrMuLkn4Gy4Uk
+	W7kbX9bbdbxNRRhYi/0UEgt7w9oXTJznfG9jgG2So6g5XHkw3ZCTekWKXB9fkJ/ARdKupukJVa9
+	lRJYnqnK7W2zpgOiwm3vx8KmMEYXvlVX7g0//5TUBGrKjwDwiFOlZjMv6q9zOPln8f/dueYOmD5
+	SkVgHu1eTbVMSELFdQVuZvIUMrjmmZWrPdJzy/AQ5YGyzwZdMJupBmLfSZ5/KTpDCD053b/WaaD
+	mo/HcHfdc8jdXFNq9y9aOSQ1nyO5GVI/iy36pQDY+1upaekmWHrU09pKillSrtCSPLzdL22n8Ls
+	mVMAVepzf+JKnLXQfxJHZ3yNuBg0SiLjGZmOh0w9OYpOndfNGh4VrNhyiHKONT46tQyRygFqVed
+	u/R0fJ1OW4S0Fkzgm/+TAEuPqwrrg84VL9vCfuhVnNWkplq3KBuWqe4URb0/XkILBHg8ThX7203
+	mPHsm72WMAvwX0MrwAVbcm5o0VzIeh49+CA0yN9qRXTHpfDUSyHTLqG1FpdCOQpzaHmtaEVJo8L
+	5edY5xJl2zgB6kOSDskY=
+X-Received: by 2002:a05:600c:6298:b0:4bb:6375:aa41 with SMTP id 5b1f17b1804b1-4bb88934652mr411385855e9.27.1795706472139;
+        Thu, 26 Nov 2026 07:21:12 -0800 (PST)
+Received: from localhost ([2a00:2381:fd67:101:11a1:dfac:b1c2:1000])
+        by smtp.gmail.com with ESMTPSA id ffacd0b85a97d-4ab658e2d60sm42419697f8f.3.2026.11.26.07.21.11
+        (version=TLS1_3 cipher=TLS_AES_128_GCM_SHA256 bits=128/128);
+        Thu, 26 Nov 2026 07:21:11 -0800 (PST)
+X-Mailing-List: linux-pm@vger.kernel.org
+List-Id: <linux-pm.vger.kernel.org>
+List-Post: <mailto:linux-pm@vger.kernel.org>
+List-Help: <mailto:linux-pm+help@vger.kernel.org>
+List-Subscribe: <mailto:linux-pm+subscribe@vger.kernel.org>
+List-Unsubscribe: <mailto:linux-pm+unsubscribe@vger.kernel.org>
+List-Owner: <mailto:linux-pm+owner@vger.kernel.org>
+Precedence: list
+Mime-Version: 1.0
+Content-Transfer-Encoding: quoted-printable
+Content-Type: text/plain; charset=UTF-8
+Date: Thu, 26 Nov 2026 15:21:10 +0000
+Message-Id: <DN58TGCM0EUJ.2DYM0M51C78MI@linaro.org>
+Cc: <bzolnier@gmail.com>, <krzk@kernel.org>, <rafael@kernel.org>,
+ <daniel.lezcano@kernel.org>, <lukasz.luba@arm.com>,
+ <linux-kernel@vger.kernel.org>, <linux-samsung-soc@vger.kernel.org>,
+ <linux-pm@vger.kernel.org>, =?utf-8?q?Andr=C3=A9_Draszik?=
+ <andre.draszik@linaro.org>, "Peter Griffin" <peter.griffin@linaro.org>,
+ "Juan Yescas" <jyescas@google.com>
+Subject: Re: [PATCHv3] thermal/drivers/samsung/acpm-tmu: Fix spurious CPU
+ throttling
+From: "Alexey Klimov" <alexey.klimov@linaro.org>
+To: "Tudor Ambarus" <tudor.ambarus@linaro.org>, "Christian Loehle"
+ <christian.loehle@arm.com>
+X-Mailer: aerc 0.20.0
+References: <20261125173959.2198116-1-christian.loehle@arm.com>
+ <CANgGJDp02H7-wLv6DoaPMeiy4UvDUC2nvSR=+mngEZ+Z4Hqgog@mail.gmail.com>
+ <2162b02c-642a-446c-973e-ca80607da294@arm.com>
+ <CANgGJDrnH7R9aTXhH-nj710OjwNcUTfpxE7eWGSP=9a3eoUnug@mail.gmail.com>
+ <4adc1712-3608-4fd7-9eba-79b129c67b77@linaro.org>
+ <DN586284T46G.271ABU0A683IZ@linaro.org>
+ <e329ce21-5a24-4301-9328-917d0ae4fdb1@linaro.org>
+In-Reply-To: <e329ce21-5a24-4301-9328-917d0ae4fdb1@linaro.org>
+
+On Thu Nov 26, 2026 at 3:01 PM GMT, Tudor Ambarus wrote:
+>
+>
+> On 11/26/26 4:50 PM, Alexey Klimov wrote:
+>> On Thu Nov 26, 2026 at 2:43 PM GMT, Tudor Ambarus wrote:
+>>>
+>>>
+>>> On 11/26/26 1:51 PM, Alexey Klimov wrote:
+>>>> On Thu, 26 Nov 2026 at 10:50, Christian Loehle <christian.loehle@arm.c=
+om> wrote:
+>>>>>
+>>>>> On 11/26/26 09:16, Alexey Klimov wrote:
+>>>>>> Hi Christian, Tudor,
+>>>>>>
+>>>>>> On Wed, 25 Nov 2026 at 17:40, Christian Loehle <christian.loehle@arm=
+.com> wrote:
+>>>>>>>
+>>>>>>> acpm_tmu_set_trips() supplies two thresholds, but the ACPM command =
+writes
+>>>>>>> all eight slots, zero-filling the rest. On GS101, slot 7 limits CPU=
+ clocks
+>>>>>>> independently of its interrupt mask. Setting it to 0 C limits all t=
+hree
+>>>>>>> clusters to about 200 MHz while cpufreq reports the requested frequ=
+encies.
+>>>>>>> This was found through trial and error while tracking EAS regressio=
+ns.
+>>>>>>
+>>>>>> Cpufreq reports the requested frequencies =E2=80=94 are these cached=
+ values
+>>>>>> being reported?
+>>>>>> Or is this what the kernel gets via the ACPM call?
+>>>>>
+>>>>> Requested frequencies are reported. The 200MHz I only deduced from PM=
+U counters.
+>>>>
+>>>> Tudor, your thoughts?
+>>>> Is ACPM reporting an incorrect rate or are those cached values?
+>>>
+>>> Both. I checked with debug prints in cpufreq:
+>>>
+>>> - scaling_cur_freq returns the cached policy->cur.
+>>> - cpuinfo_cur_freq gets the freq via ACPM call. The value always matche=
+d
+>>>   policy->cur
+>>>
+>>> So ACPM reports the DVFS level it was asked to set, not the throttled
+>>> clock. With the hot trip lowered via sysfs so that the slot 7 throttle
+>>> engages, on the X1 (cpu6):
+>>>
+>>>       zone     cycles/s (perf)   scaling_cur_freq   cpuinfo_cur_freq
+>>>       68 C     0.85-1.21 GHz     2802000            2802000
+>>>
+>>> Without throttling, the three agree (e.g. 2.19 GHz measured, 2188000
+>>> reported).
+>>>
+>>> It would be good to specify in the commit message that the governors
+>>> don't see the throttle. Something like:
+>>>
+>>> Program slot 7 from the lowest hot trip. Above that temperature the
+>>> firmware throttles the CPU clusters on its own, without cpufreq or the
+>>> thermal governors noticing, so the hot trip must stay above the range
+>>> where the governors regulate. This matches the downstream setup.
+>>=20
+>> Ain't that mean that ACPM ->dvfs.set_rate() call doesn't work?
+>
+> No, set_rate() works. Without throttling, the measured frequency follows
+> every requested level (1.80/2.25/2.76 GHz at the cluster maxima, 2.19 GHz
+> for 2188000, and scaling_max_freq caps take effect). FREQ_GET returns the
+> level that was set; the throttle is applied by hardware below that level.
+
+Sorry, I did a mistake, I meant get_rate() obviously.
+
+>> I don't remember all the detauls but I think you mentioned that
+>> downstream doesn't execute set_rate() ACPM call and does the SFR
+>> (mmio) reads, basically what we have on Exynos850.
+>>=20
+>
+> Downstream sets CPU rates through ACPM as well: cal_dfs_set_rate() calls
+> exynos_acpm_set_rate() for ACPM vclks and caches the rate in vclk->vrate.
+> cal_dfs_get_rate() returns that cached value and only asks ACPM when
+> nothing is cached. So GS101 doesn't need the E850 approach, since its
+
+> firmware implements FREQ_GET.
+
+Which returns wrongs frequency for the situation described in the commit
+message and in this discussion =3D> doesn't work? But the call itself
+is implemented and doesn't return an error.
+
+"limits all three clusters to about 200 MHz while cpufreq reports
+the requested frequencies."
+And also your tests.
+
+
+>> What about clocks and corresponding PLL clocks?
+>>=20
+> Upstream has no CMU_CPUCLx driver. I'd expect a PLL readback to show the
+> DVFS level too.
+
+I am not sure.
+TMU should assert a direct hardware sideband signal to the CMU block.
+I would imagine it may play with CMU's clock divider/gate or triggers
+skipping of clock pulses/injecting idle cycles.
+
+Best regards,
+Alexey
+
+
+
+From mboxrd@z Thu Jan  1 00:00:00 1970
+Authentication-Results: smtp.subspace.kernel.org; arc=none smtp.remote-ip=209.85.128.52
+ARC-Seal: i=1; d=subspace.kernel.org; s=arc20261015; a=rsa-sha256; cv=none;
+	t=1795707104;
+	b=QBpih+NfzaOl656z7XUvLGnNtXlv+ijr0e1gOeMnyY3VxhPehuLxqphKTQIbRsD3UiB/
+	 i0MsqPNbYMHhAEkGyeFZdaV/kBYnAJO33TRckD0c+aAfI7iuVgbZoh806c52kxL1Nq0EX
+	 4NKWK+8PrsfgqV6QLfQKpCbVvFhrdPSI3wN8H/tfBq7daoS7wmwpROsr0g5tYA3ORbSqH
+	 S7UwRQRwvMz9mv6uPz42L43p7D4DsR3+7dzVkhc/7hGPY4fPYiKMQenpWxMrzq5sBnd1r
+	 QYj5gsvJpeEg7I8Iy3rxqPwQzZrmLXSrHNNU9e7KTY5W5AcG3alyvIC60TLTeSjYs3g==
+ARC-Message-Signature: i=1; d=subspace.kernel.org; s=arc20261015;
+	a=rsa-sha256; c=relaxed/relaxed; t=1795707104;
+	h=DMARC-Filter:Received:DKIM-Signature:X-Google-DKIM-Signature:
+	 X-Forwarded-Encrypted:X-Gm-Message-State:X-Gm-Gg:X-Received:Received:
+	 Mime-Version:Content-Transfer-Encoding:Content-Type:Date:Message-Id:
+	 Cc:Subject:From:To:X-Mailer:References:In-Reply-To;
+	bh=CNCCU62jDJl9wNoG3rW1B0EyVBtl7xnr4/sj56FZ3Ck=;
+	b=XpjytedW8t2LI7YuwSPXCbqADMtUX/4sSWDOnxtyfpijkH5Nl1x0wsYOYnSkOufYYqm7
+	 4hocmsoSS3GlzhBp3E3A806xqVkdJbmCVG7P2DFIXXN9vpG61FuiGR10I+VOH8j/SQwAm
+	 DODR3BF8rPc9ubGt8/VBvj9MRN2ab6aVd4tcbCOlgIDmzVbVe0tUUUyI3CvqtTNEUsFvm
+	 0qi5DUhql7GtF3Be2EX+wbIXYxFrn2xKFIY6Abae5g/loyWTo+AjzL4JTF906eW8uT0LR
+	 x81MlxCgemlr/Fhlk+oo2Kezur1GMH+dXh7FGgbVA9m1zNtLAEZd3B7ycn3fuYDplPQ==
+ARC-Authentication-Results: i=1; smtp.subspace.kernel.org; 
+	dmarc=pass header.from=linaro.org;
+	spf=pass smtp.mailfrom=linaro.org;
+	dkim=pass header.d=linaro.org header.i=@linaro.org header.a=rsa-sha256 header.s=google header.b=mG3JMuiu;
+	arc=none smtp.remote-ip=209.85.128.52
+Received: from mail-wm1-f52.google.com (mail-wm1-f52.google.com [209.85.128.52])
+	(using TLSv1.3 with cipher TLS_AES_128_GCM_SHA256 (128/128 bits)
+	 key-exchange X25519 server-signature ECDSA (prime256v1) server-digest SHA256)
+	(No client certificate requested)
+	by smtp.subspace.kernel.org (Postfix) with ESMTPS id 51E06606A323
+	for <linux-pm@vger.kernel.org>; Thu, 26 Nov 2026 15:31:44 +0000 (UTC)
+DMARC-Filter: OpenDMARC Filter v1.4.2 smtp.subspace.kernel.org 51E06606A323
+Authentication-Results: smtp.subspace.kernel.org; dmarc=pass (p=none dis=none) header.from=linaro.org
+Authentication-Results: smtp.subspace.kernel.org; spf=pass smtp.mailfrom=linaro.org
+Authentication-Results: smtp.subspace.kernel.org;
+	dkim=pass (2048-bit key, unprotected) header.d=linaro.org header.i=@linaro.org header.a=rsa-sha256 header.s=google header.b=mG3JMuiu
+Received: by mail-wm1-f52.google.com with SMTP id 5b1f17b1804b1-4bb85e07aadso88261585e9.1
+        for <linux-pm@vger.kernel.org>; Thu, 26 Nov 2026 07:31:44 -0800 (PST)
+DKIM-Signature: v=1; a=rsa-sha256; c=relaxed/relaxed;
+        d=linaro.org; s=google; t=1795707103; x=1796311903; darn=vger.kernel.org;
+        h=in-reply-to:references:to:from:subject:cc:message-id:date
+         :content-type:content-transfer-encoding:mime-version:from:to:cc
+         :subject:date:message-id:reply-to:content-type;
+        bh=CNCCU62jDJl9wNoG3rW1B0EyVBtl7xnr4/sj56FZ3Ck=;
+        b=mG3JMuiuTh0qJHEgtqlWO1QzHe5cXadqiY6ZbiCRf+9Y8OuZWFJTbOjRFCdDV0FHiF
+         yo0/VV2mjXJounpOzQuaQcP0fXNpVw+6YBwUaLe2xUfdvyGWUvICyeR59pkYmRVfcA6+
+         kgkjGNxQTU3tC6HVXAulQUDLlerh4h/dQEl+qmJ/CJcHfWqcNJ4UzNOqdrqy7UyKy0QY
+         FsZmLJSYWdagR2ZBAcO18fcAR84OutmANWh4TbzudwM3ILZwz8UMw31C9GKoSq278m2C
+         48fpAArBX7F7UrlFa8Y5fM9pkq82TnCqjs6LqjApE60izruG0XhF9XZKgVA1peF9ozW3
+         NpWQ==
+X-Google-DKIM-Signature: v=1; a=rsa-sha256; c=relaxed/relaxed;
+        d=1e100.net; s=20260707; t=1795707103; x=1796311903;
+        h=in-reply-to:references:to:from:subject:cc:message-id:date
+         :content-type:content-transfer-encoding:mime-version:x-gm-gg
+         :x-gm-message-state:from:to:cc:subject:date:message-id:reply-to
+         :content-type;
+        bh=CNCCU62jDJl9wNoG3rW1B0EyVBtl7xnr4/sj56FZ3Ck=;
+        b=Gv+2U0Q9Vxd6zkplxFz7US9a/bWT/rbluKL77WNFLnSqXnzIJSfHoqLZlQRXR7w2+6
+         SkE4TCoQ/37wtxy6eUgJh2d0svmGhSSB3SUwPRnLkRj49F8bbMn0Sap3HMeuySHtEEqR
+         RcS4yy51CPOwqBB2Aota6Ui8SPTMOOmRXwglNCAu1E9NHHrBiv4ZtXB3pgnEOUsDgkfy
+         dVnP2UKGAAed5Et1XnyorODpdAfbADRfezEDIIeDELJcWuHf+ph3jeJn+jqnFcYk9AkQ
+         NPq9vS94COo2PFNrEEfvw6WWyS56xVYTKYpBZM/sYgKxocjLKEA6/e0dhHrA1VWH2CQL
+         MNZg==
+X-Forwarded-Encrypted: i=1; AL+hErEKzJBYaAbiOHprf0OR9q1+1KO16gvrtd2DD+Emq6+z++TZn1fQqDFdT4Z/IKn7KmKvurGvYE/j8w==@vger.kernel.org
+X-Gm-Message-State: APuU4Z/QXcvR7YIjMg/B0apD7JAXXw3ItCO/TewmU9DuarD0/eTOjixc
+	YD0VLvniOpyuQjBXJDl40keDNizMT5XUSJMcaFkpt4mWpO5/41icpSx5cI6sogl6vME=
+X-Gm-Gg: AZFdTZc8fOVQlSwauilXS49zUWjtHgh5rjbElPdZy4aEm082tcFV6edAMD5zaho8kTU
+	lk40SBLrV7Ph/KT7Awq+nINLEzrpC3n7shHlvu/fqx7+Op1i0Tty6qmxCOn3DFdz3u0KufVsXha
+	S4N/6GZJ5PeimhELnfBPA+RjflJOtmcjSIdDrTWXffBXYONNiVEKFBbpzMLP+TOiEyaXkxYFdKQ
+	t5vVn3CYEYhTEr8jYKctXsfWBiKmPdllecu5x3RappcBg5U17YUXUQzLwAPclVnP2z/sbP65eIV
+	9K4hssKXYLlzpnCm7rIzrSAHCL2jrcg2aaKMJbTPlSqBlRkxcGHkcd/6FdGvWhhgtV90TRYp1N4
+	jVeG73lBG2P7shAEdXO0INtdaZJAPfiDT1Hdlr64iMAzWOX3hku5z+nH8PlidWVkWA7WN00CvxR
+	O4ExX0/KIVmSqx41+XIYz90+h8+mwGLUS30wM1ldyFzEpa4fATlyjPPONv26KIT3zllafzy7ery
+	hya3ZDX1fy3SUl+7Qk9cvJxZ7zqalQ2UHsKZPfzdLQQD2qI3wdhIpcQsu9BIRlBNDHiBO9iE/YW
+	RPssIWv6B0pZdI5rB+4+7/2pEeqzpGGK2T2yDMWP4PjRCCpTkMthO0t5Tbe34WzFex1ySsX71B7
+	YgyjgS3EFupMOTbP/5R8=
+X-Received: by 2002:a05:600c:4753:b0:4a1:cfa7:e968 with SMTP id 5b1f17b1804b1-4bb8880c73emr448397385e9.21.1795707102651;
+        Thu, 26 Nov 2026 07:31:42 -0800 (PST)
+Received: from localhost ([2a00:2381:fd67:101:11a1:dfac:b1c2:1000])
+        by smtp.gmail.com with ESMTPSA id 5b1f17b1804b1-4bb853c9170sm678687845e9.14.2026.11.26.07.31.41
+        (version=TLS1_3 cipher=TLS_AES_128_GCM_SHA256 bits=128/128);
+        Thu, 26 Nov 2026 07:31:42 -0800 (PST)
+X-Mailing-List: linux-pm@vger.kernel.org
+List-Id: <linux-pm.vger.kernel.org>
+List-Post: <mailto:linux-pm@vger.kernel.org>
+List-Help: <mailto:linux-pm+help@vger.kernel.org>
+List-Subscribe: <mailto:linux-pm+subscribe@vger.kernel.org>
+List-Unsubscribe: <mailto:linux-pm+unsubscribe@vger.kernel.org>
+List-Owner: <mailto:linux-pm+owner@vger.kernel.org>
+Precedence: list
+Mime-Version: 1.0
+Content-Transfer-Encoding: quoted-printable
+Content-Type: text/plain; charset=UTF-8
+Date: Thu, 26 Nov 2026 15:31:41 +0000
+Message-Id: <DN591I26AVUH.11MO49ZCF9V8U@linaro.org>
+Cc: <bzolnier@gmail.com>, <krzk@kernel.org>, <rafael@kernel.org>,
+ <daniel.lezcano@kernel.org>, <lukasz.luba@arm.com>,
+ <linux-kernel@vger.kernel.org>, <linux-samsung-soc@vger.kernel.org>,
+ <linux-pm@vger.kernel.org>
+Subject: Re: [PATCHv3] thermal/drivers/samsung/acpm-tmu: Fix spurious CPU
+ throttling
+From: "Alexey Klimov" <alexey.klimov@linaro.org>
+To: "Christian Loehle" <christian.loehle@arm.com>,
+ <tudor.ambarus@linaro.org>
+X-Mailer: aerc 0.20.0
+References: <20261125173959.2198116-1-christian.loehle@arm.com>
+ <CANgGJDp02H7-wLv6DoaPMeiy4UvDUC2nvSR=+mngEZ+Z4Hqgog@mail.gmail.com>
+ <2162b02c-642a-446c-973e-ca80607da294@arm.com>
+In-Reply-To: <2162b02c-642a-446c-973e-ca80607da294@arm.com>
+
+On Thu Nov 26, 2026 at 10:50 AM GMT, Christian Loehle wrote:
+> On 11/26/26 09:16, Alexey Klimov wrote:
+>> Hi Christian, Tudor,
+>>=20
+>> On Wed, 25 Nov 2026 at 17:40, Christian Loehle <christian.loehle@arm.com=
+> wrote:
+>>>
+>>> acpm_tmu_set_trips() supplies two thresholds, but the ACPM command writ=
+es
+>>> all eight slots, zero-filling the rest. On GS101, slot 7 limits CPU clo=
+cks
+>>> independently of its interrupt mask. Setting it to 0 C limits all three
+>>> clusters to about 200 MHz while cpufreq reports the requested frequenci=
+es.
+>>> This was found through trial and error while tracking EAS regressions.
+>>=20
+>> Cpufreq reports the requested frequencies =E2=80=94 are these cached val=
+ues
+>> being reported?
+>> Or is this what the kernel gets via the ACPM call?
+>
+> Requested frequencies are reported. The 200MHz I only deduced from PMU co=
+unters.
+>
+>>=20
+>>> Program slot 7 from the lowest active hot trip so hardware throttling c=
+an
+>>> precede the critical trip's system shutdown. Cache the low/high window =
+and
+>>> update the hot limit from set_trip_temp(), because the thermal core ski=
+ps
+>>> set_trips() when that window is unchanged.
+>>=20
+>> FWIW, Exynos850 control register for TMU has bits to enabled/disable
+>> such behaviour (and it probably works).
+>> Maybe gs101 also has it.
+>> But it seems that cpufreq scaling feature itself is explicitly enabled.
+>
+> Thanks for the hint Alexey!
+> THERM_TRIP_EN is bit12 on Exynos850, clearing that on gs101 still stays o=
+n 200MHz
+> for me. The downstream driver doesn't define it either.
+> Clearing bit16, i.e. 0x09003 instead of 0x19003 does indeed remove the th=
+rottling
+> even with all zeroes in slot7.
+> I would probably still go with $SUBJECT, as I'd say the risk of this havi=
+ng unwanted
+> side effects is lower IMHO, but I'm also happy with either.
+
+Sure, no objections about the patch here!
+
+I just thought that for exynos850 we might need to initialise it manually
+since we rely there less on ACPM and what bootloader leaves for kernel.
+
+Thanks for checking.
+
+Best regards,
+Alexey
+
+
+From mboxrd@z Thu Jan  1 00:00:00 1970
+Authentication-Results: smtp.subspace.kernel.org; arc=none smtp.remote-ip=209.85.221.43
+ARC-Seal: i=1; d=subspace.kernel.org; s=arc20261015; a=rsa-sha256; cv=none;
+	t=1795708549;
+	b=UCwcdhuM/uKtWalANfEyhZLQUNoAURM3p0MN1CesZq0fK1X4z7DZDT5bLzJUHZYWBas2
+	 kRp4drBzxcXEAqX/Ua8NDCGPQgusxSHetc8qS2sTs5IFaCYzalg+6WYDdy5oAt56YuKu9
+	 sG5Ih6MsUpJHRCSXwOh0pHY1dCGklqg/Icy+EpPcz/39b5jI4/kPOr7+6/xozn6eRmiMJ
+	 zsTCAQqBibdmOePh9hPOn4beLHt3hNdo8oAtnO5rOdsf0slFThh3p2CF/RVzyhg2jpAA3
+	 lkGtgKdHciWynQ32nktBvGggYywGoDyVWvGX9FXktVP1iCGYeuES1ZoA+oHvGzmwXFQ==
+ARC-Message-Signature: i=1; d=subspace.kernel.org; s=arc20261015;
+	a=rsa-sha256; c=relaxed/relaxed; t=1795708549;
+	h=DMARC-Filter:Received:DKIM-Signature:X-Google-DKIM-Signature:
+	 X-Forwarded-Encrypted:X-Gm-Message-State:X-Gm-Gg:X-Received:Received:
+	 Message-ID:Date:MIME-Version:User-Agent:Subject:To:Cc:References:
+	 Content-Language:From:In-Reply-To:Content-Type:
+	 Content-Transfer-Encoding;
+	bh=W7/uRx1XsGqE/NwPwsGs18nZC1l3GDgC+9VtG/a4oBI=;
+	b=cAc+bHMgYa+gQwx9lvr41WtegTSLXOk0c4LN20kleqodZbE+4EmaAE/VGj9osqUz4nQB
+	 QL9zgIGQIL1n1S25kDbKT2kzN9cCxA+j9wGE13vao+hZinXoizX3zTyjl+WVdJSd1/kV5
+	 gdd8iN9XlV8awzAoBq5giGKRDpnmUp38/RhzWTUycUIRasR2Yt5lqR8+4edFKhKqF2oW4
+	 MXBzPbyOUTqGcVrCdb8m5sjhmbMVcblql4P9SelAOEw+A8rxHDcHKuznYb1ZqYHovRFSI
+	 jYvgZ7nv40CJYrnvEiyPuUbe/m2oLFvUJWzEQ2PzGqYCTZrWjxvfzQrC5RDBjzoi1PQ==
+ARC-Authentication-Results: i=1; smtp.subspace.kernel.org; 
+	dmarc=pass header.from=linaro.org;
+	spf=pass smtp.mailfrom=linaro.org;
+	dkim=pass header.d=linaro.org header.i=@linaro.org header.a=rsa-sha256 header.s=google header.b="JXoM/IjI";
+	arc=none smtp.remote-ip=209.85.221.43
+Received: from mail-wr1-f43.google.com (mail-wr1-f43.google.com [209.85.221.43])
+	(using TLSv1.3 with cipher TLS_AES_128_GCM_SHA256 (128/128 bits)
+	 key-exchange X25519 server-signature ECDSA (prime256v1) server-digest SHA256)
+	(No client certificate requested)
+	by smtp.subspace.kernel.org (Postfix) with ESMTPS id DE966606A326
+	for <linux-pm@vger.kernel.org>; Thu, 26 Nov 2026 15:55:48 +0000 (UTC)
+DMARC-Filter: OpenDMARC Filter v1.4.2 smtp.subspace.kernel.org DE966606A326
+Authentication-Results: smtp.subspace.kernel.org; dmarc=pass (p=none dis=none) header.from=linaro.org
+Authentication-Results: smtp.subspace.kernel.org; spf=pass smtp.mailfrom=linaro.org
+Authentication-Results: smtp.subspace.kernel.org;
+	dkim=pass (2048-bit key) header.d=linaro.org header.i=@linaro.org header.a=rsa-sha256 header.s=google header.b=JXoM/IjI
+Received: by mail-wr1-f43.google.com with SMTP id ffacd0b85a97d-4ac109a8a12so4249380f8f.3
+        for <linux-pm@vger.kernel.org>; Thu, 26 Nov 2026 07:55:48 -0800 (PST)
+DKIM-Signature: v=1; a=rsa-sha256; c=relaxed/relaxed;
+        d=linaro.org; s=google; t=1795708547; x=1796313347; darn=vger.kernel.org;
+        h=content-transfer-encoding:content-type:in-reply-to:from
+         :content-language:references:cc:to:subject:user-agent:mime-version
+         :date:message-id:from:to:cc:subject:date:message-id:reply-to
+         :content-type;
+        bh=W7/uRx1XsGqE/NwPwsGs18nZC1l3GDgC+9VtG/a4oBI=;
+        b=JXoM/IjIkFTR0wTt95IwnzlhPZS5PjgTza4kU0lPa6VpqI9uVAw5IVoVEoOU1XsH6t
+         az82g+pQrpJSHgegOzxa19pKFEluidDtgxAm3BzpnRUIbZnmt8QFztw6DVsJwYgdtstq
+         XLRnnuNXnRRi+Nci3Zd5db/XOmPwrHzCK2tHmZz6HTCj4H8+Zbpuu+LlYjQLR/wye9Sz
+         dgmi/SA8vRmQqqPk/xeOrcIotduAdtvn7yTWjR2Xsz+6J+FzKTMCseH75u/ZmyJ8zzt+
+         UhV1sTO9XV774oldLn88JZyLsQP7M9fb4S8px4O6JT7SlSISQSZU+h51vprFmP2kbEy+
+         WCQA==
+X-Google-DKIM-Signature: v=1; a=rsa-sha256; c=relaxed/relaxed;
+        d=1e100.net; s=20260707; t=1795708547; x=1796313347;
+        h=content-transfer-encoding:content-type:in-reply-to:from
+         :content-language:references:cc:to:subject:user-agent:mime-version
+         :date:message-id:x-gm-gg:x-gm-message-state:from:to:cc:subject:date
+         :message-id:reply-to:content-type;
+        bh=W7/uRx1XsGqE/NwPwsGs18nZC1l3GDgC+9VtG/a4oBI=;
+        b=Q4SLFlP/YGNKEWheSXD0zsw0+UuCww8PryfCsonyuVU25sH1ZGp6syv5jbxCgdpKPQ
+         BwtGKamTOe7zbX7cgm6PojAlAaTisD4UgaOJ+MJg443ErV6u7+JyJQkMOKkq98v/MYzN
+         ZSqfc7AT10hn7qKIS0ZhlxP5xYSeKOEymSX7pL0JoeWnTjKVmd2HStv1YZqaIFwpq/sg
+         j6qrUxsH8pSTUXhsOvVxbc0MaYE8uIr6uUdrsBBtR4KKWslVTzWxT+m98VIJ1IgRcSOB
+         jaat11O277U/LgqxOJwfrz9ctF3XRAO2mgV76wdIUS9eVotcusCgk99+IzGrRsS99Ae5
+         rmWA==
+X-Forwarded-Encrypted: i=1; AL+hErE/9BXTQocg3m9IAcPZybxp6Q1WOyQp5GV3N6Yns7v/5kxB0aspFsVUkZe+F8iK1bs1IPsZ6qk+Wg==@vger.kernel.org
+X-Gm-Message-State: APuU4Z8Awi6mxDJRMbjn8G2ts/3DDxCdea+aq1KhjQvnHIVYit4qjBTR
+	woa0F4YTyrPCzYlNZdZZFKH/n/WhGnteyPuXnDj7MplIha8ZKDDAuu9Vsi+z/+1cJso=
+X-Gm-Gg: AZFdTZe0MCGzuhc2IzsCXbVpum73I8FOmPSnarrjzni/Lva9/F1wyBIkBk95LxYI3d7
+	nhGXivDHpzd/2TQ0rqhYF6fhjHITsixv6PE5TEvYjlY+bxxSXYVZKHPYfEiY//247q1uSlcAaeX
+	VTlUML0ffaRS9CXGGMARFbP5CKv/yLyRFrZt6M+3JzZkTuvUn4goyxWM6wRuumT7ToaT+SKlNmx
+	mtn1FW7aP5JVALgZ675GIh643w4D2e6nQw4hJOFFeb1xmY/Afc8s1F/rbRzAYekGBylMn+hZox3
+	l9nj4bhHmf3vqQqVMfv8k697QAu9nXFSHNJwYjiPp1V8fJtIHD98T9zGEIFHGP7/gb8QxFNlcg7
+	Bqu0eTVHUX9xgfUumFLxgqO/8VxspVkkvFtEVUTK6RobHXFAjg5gurejCIbEWYgg8rUAa7UdgxH
+	gqXZyz9Kr71rrnWMAR0emNQUtxYtv58+vJXBJIoL0kvF538sLfDf66jDzeNRAEykJswL8d1SaoH
+	WudquRwTrwxA9pPgPoQDPKAShtyzbNWvN12X8gL/KKtRub3ePfk5kcHlAWWqHOdWubCzmRTsGmX
+	/Ib5NLogVNfAZf4xgM2vnv93Wzfpna2PdT+gAVw=
+X-Received: by 2002:a05:6000:2b92:b0:4a9:cbb5:803f with SMTP id ffacd0b85a97d-4abb400a6c6mr28239649f8f.37.1795708547139;
+        Thu, 26 Nov 2026 07:55:47 -0800 (PST)
+Received: from [10.11.12.111] ([79.115.63.240])
+        by smtp.gmail.com with ESMTPSA id ffacd0b85a97d-4ab69bf6804sm40824853f8f.10.2026.11.26.07.55.45
+        (version=TLS1_3 cipher=TLS_AES_128_GCM_SHA256 bits=128/128);
+        Thu, 26 Nov 2026 07:55:46 -0800 (PST)
+Message-ID: <e113453d-4ef2-447d-ab83-d5baadf2be4e@linaro.org>
+Date: Thu, 26 Nov 2026 17:55:43 +0200
+X-Mailing-List: linux-pm@vger.kernel.org
+List-Id: <linux-pm.vger.kernel.org>
+List-Post: <mailto:linux-pm@vger.kernel.org>
+List-Help: <mailto:linux-pm+help@vger.kernel.org>
+List-Subscribe: <mailto:linux-pm+subscribe@vger.kernel.org>
+List-Unsubscribe: <mailto:linux-pm+unsubscribe@vger.kernel.org>
+List-Owner: <mailto:linux-pm+owner@vger.kernel.org>
+Precedence: list
+MIME-Version: 1.0
+User-Agent: Mozilla Thunderbird
+Subject: Re: [PATCHv3] thermal/drivers/samsung/acpm-tmu: Fix spurious CPU
+ throttling
+To: Alexey Klimov <alexey.klimov@linaro.org>,
+ Christian Loehle <christian.loehle@arm.com>
+Cc: bzolnier@gmail.com, krzk@kernel.org, rafael@kernel.org,
+ daniel.lezcano@kernel.org, lukasz.luba@arm.com,
+ linux-kernel@vger.kernel.org, linux-samsung-soc@vger.kernel.org,
+ linux-pm@vger.kernel.org, =?UTF-8?Q?Andr=C3=A9_Draszik?=
+ <andre.draszik@linaro.org>, Peter Griffin <peter.griffin@linaro.org>,
+ Juan Yescas <jyescas@google.com>
+References: <20261125173959.2198116-1-christian.loehle@arm.com>
+ <CANgGJDp02H7-wLv6DoaPMeiy4UvDUC2nvSR=+mngEZ+Z4Hqgog@mail.gmail.com>
+ <2162b02c-642a-446c-973e-ca80607da294@arm.com>
+ <CANgGJDrnH7R9aTXhH-nj710OjwNcUTfpxE7eWGSP=9a3eoUnug@mail.gmail.com>
+ <4adc1712-3608-4fd7-9eba-79b129c67b77@linaro.org>
+ <DN586284T46G.271ABU0A683IZ@linaro.org>
+ <e329ce21-5a24-4301-9328-917d0ae4fdb1@linaro.org>
+ <DN58TGCM0EUJ.2DYM0M51C78MI@linaro.org>
+Content-Language: en-US
+From: Tudor Ambarus <tudor.ambarus@linaro.org>
+In-Reply-To: <DN58TGCM0EUJ.2DYM0M51C78MI@linaro.org>
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 7bit
+
+
+
+On 11/26/26 5:21 PM, Alexey Klimov wrote:
+> Which returns wrongs frequency for the situation described in the commit
+> message and in this discussion => doesn't work?
+
+Yes, it seems linux can't see the hardware throttle. I need to study whether
+there's a notification mechanism. On a first looks GS101 lacks it.
+Let's keep the hot trip as a last-resort backstop, as downstream does.
+
+Will try to ask around, maybe we find out what the firmware does. I'll add
+the topic to my todo list, but it's not something that I'll get to soon.
+
+Cheers,
+ta
+
+From mboxrd@z Thu Jan  1 00:00:00 1970
+Authentication-Results: smtp.subspace.kernel.org; arc=none smtp.remote-ip=217.140.110.172
+ARC-Seal: i=1; d=subspace.kernel.org; s=arc20261015; a=rsa-sha256; cv=none;
+	t=1796744210;
+	b=QnCkk6MQgZysKDZvQN0ThnE8sHl3+qnzr+C2oS0d6BOgcOp0/w6GDwj6asohGemI4SZe
+	 zoFfcWttwiquaDglbFtZh2WP/OUjb2UHweivRCjVlv2q4IAhvjwbXi8yXabv3PVJETz6O
+	 +RVUeoJKwp60FsQcgPIgzrQpLQjRM4YYAvbfapWcuZQ/FdP90GLGbF1iBVKa1tk4K08k3
+	 5uoy7LUzBN5FXT8D5b56O3FnzyqL4xGd1Bws4JZ4sd5EVjLbVGEJ4hD5UdrTe0/9VVNKJ
+	 6+Trx4H6ecbe7MnDWrTdj5TTFDN9fsIr/r+bKqvdrFZM8nRzgEcnuaExuG5U3GX1Thw==
+ARC-Message-Signature: i=1; d=subspace.kernel.org; s=arc20261015;
+	a=rsa-sha256; c=relaxed/relaxed; t=1796744210;
+	h=DMARC-Filter:Received:Received:DKIM-Signature:Message-ID:Date:
+	 MIME-Version:User-Agent:Subject:To:Cc:References:From:
+	 Content-Language:In-Reply-To:Content-Type:Content-Transfer-Encoding;
+	bh=kVta6BrUEH7f7yOwoJROg7f0ldwz5iXX8UXuol/knJQ=;
+	b=nSIuR4r5DEUwWi3agKhp/fy7z/Amic/z1CbjihuMF6iK3ByZlbOsJwN6ilC4QZmlCQWg
+	 xAPTa5N2dqDDvh1ZvpAy5nyRpzy8fgZu02RwS8lIxasjYaPkyq9npMgOSPr7pfW2PuAyf
+	 mO6wqCfc+RA+N0HH44pbSOi1YGJDNOFppfPxmwBe6WWkZkS2TVzAqSIU6fjbSWudqKsjA
+	 W5DqGebgI4W5KTAAMnqpNofgIOChv+56lqu5CIUiS1exlwdoTHbYBvRbqtmzImoSlHM7k
+	 pdBebB2dZuAT03vPc06zZjweguTZ0ZhzrTykNqKp7Ci/qjqhNd8uz14iBv+pwGTxBFQ==
+ARC-Authentication-Results: i=1; smtp.subspace.kernel.org; 
+	dmarc=pass header.from=arm.com;
+	spf=pass smtp.mailfrom=arm.com;
+	dkim=pass header.d=arm.com header.i=@arm.com header.a=rsa-sha256 header.s=foss header.b=dAd7tsz6;
+	arc=none smtp.remote-ip=217.140.110.172
+Received: from foss.arm.com (foss.arm.com [217.140.110.172])
+	by smtp.subspace.kernel.org (Postfix) with ESMTP id E69B1606A31D;
+	Tue,  8 Dec 2026 15:36:49 +0000 (UTC)
+DMARC-Filter: OpenDMARC Filter v1.4.2 smtp.subspace.kernel.org E69B1606A31D
+Authentication-Results: smtp.subspace.kernel.org; dmarc=pass (p=none dis=none) header.from=arm.com
+Authentication-Results: smtp.subspace.kernel.org; spf=pass smtp.mailfrom=arm.com
+Authentication-Results: smtp.subspace.kernel.org;
+	dkim=pass (1024-bit key) header.d=arm.com header.i=@arm.com header.a=rsa-sha256 header.s=foss header.b=dAd7tsz6
+Received: from usa-sjc-imap-foss1.foss.arm.com (unknown [10.121.207.14])
+	by usa-sjc-mx-foss1.foss.arm.com (Postfix) with ESMTP id 522811476;
+	Tue,  8 Dec 2026 07:36:46 -0800 (PST)
+Received: from [10.0.130.226] (e127648.arm.com [10.0.130.226])
+	by usa-sjc-imap-foss1.foss.arm.com (Postfix) with ESMTPSA id A28DE3F632;
+	Tue,  8 Dec 2026 07:36:46 -0800 (PST)
+DKIM-Signature: v=1; a=rsa-sha256; c=simple/simple; d=arm.com; s=foss;
+	t=1796744209; bh=hKtuRkR85msnssyVIYKVYNQUFL2muNoT5civ5X3gifc=;
+	h=Date:Subject:To:Cc:References:From:In-Reply-To:From;
+	b=dAd7tsz6RPHHbgV2iyQKUMGwQZwEXZsyf1zf0iN5Cni5vHjVF65Hli3N1y369Kkqx
+	 TDS6SUUJGt7SB5rM02RnlbDhdJjPrrQLMBSoaxPTHqnvGDX5SCubT/z+Uu0Dx9OaCd
+	 HCDo59fZs93/+rHw4A9RW+lVMEQTxNAgD/xUrxyk=
+Message-ID: <d5dc9289-12fd-4827-8d94-59e97b338f41@arm.com>
+Date: Tue, 8 Dec 2026 15:36:44 +0000
+X-Mailing-List: linux-pm@vger.kernel.org
+List-Id: <linux-pm.vger.kernel.org>
+List-Post: <mailto:linux-pm@vger.kernel.org>
+List-Help: <mailto:linux-pm+help@vger.kernel.org>
+List-Subscribe: <mailto:linux-pm+subscribe@vger.kernel.org>
+List-Unsubscribe: <mailto:linux-pm+unsubscribe@vger.kernel.org>
+List-Owner: <mailto:linux-pm+owner@vger.kernel.org>
+Precedence: list
+MIME-Version: 1.0
+User-Agent: Mozilla Thunderbird
+Subject: Re: [PATCHv3] thermal/drivers/samsung/acpm-tmu: Fix spurious CPU
+ throttling
+To: Tudor Ambarus <tudor.ambarus@linaro.org>,
+ Alexey Klimov <alexey.klimov@linaro.org>
+Cc: bzolnier@gmail.com, krzk@kernel.org, rafael@kernel.org,
+ daniel.lezcano@kernel.org, lukasz.luba@arm.com,
+ linux-kernel@vger.kernel.org, linux-samsung-soc@vger.kernel.org,
+ linux-pm@vger.kernel.org, =?UTF-8?Q?Andr=C3=A9_Draszik?=
+ <andre.draszik@linaro.org>, Peter Griffin <peter.griffin@linaro.org>,
+ Juan Yescas <jyescas@google.com>
+References: <20261125173959.2198116-1-christian.loehle@arm.com>
+ <CANgGJDp02H7-wLv6DoaPMeiy4UvDUC2nvSR=+mngEZ+Z4Hqgog@mail.gmail.com>
+ <2162b02c-642a-446c-973e-ca80607da294@arm.com>
+ <CANgGJDrnH7R9aTXhH-nj710OjwNcUTfpxE7eWGSP=9a3eoUnug@mail.gmail.com>
+ <4adc1712-3608-4fd7-9eba-79b129c67b77@linaro.org>
+From: Christian Loehle <christian.loehle@arm.com>
+Content-Language: en-US
+In-Reply-To: <4adc1712-3608-4fd7-9eba-79b129c67b77@linaro.org>
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+On 11/26/26 14:43, Tudor Ambarus wrote:
+> 
+> 
+> On 11/26/26 1:51 PM, Alexey Klimov wrote:
+>> On Thu, 26 Nov 2026 at 10:50, Christian Loehle <christian.loehle@arm.com> wrote:
+>>>
+>>> On 11/26/26 09:16, Alexey Klimov wrote:
+>>>> Hi Christian, Tudor,
+>>>>
+>>>> On Wed, 25 Nov 2026 at 17:40, Christian Loehle <christian.loehle@arm.com> wrote:
+>>>>>
+>>>>> acpm_tmu_set_trips() supplies two thresholds, but the ACPM command writes
+>>>>> all eight slots, zero-filling the rest. On GS101, slot 7 limits CPU clocks
+>>>>> independently of its interrupt mask. Setting it to 0 C limits all three
+>>>>> clusters to about 200 MHz while cpufreq reports the requested frequencies.
+>>>>> This was found through trial and error while tracking EAS regressions.
+>>>>
+>>>> Cpufreq reports the requested frequencies — are these cached values
+>>>> being reported?
+>>>> Or is this what the kernel gets via the ACPM call?
+>>>
+>>> Requested frequencies are reported. The 200MHz I only deduced from PMU counters.
+>>
+>> Tudor, your thoughts?
+>> Is ACPM reporting an incorrect rate or are those cached values?
+> 
+> Both. I checked with debug prints in cpufreq:
+> 
+> - scaling_cur_freq returns the cached policy->cur.
+> - cpuinfo_cur_freq gets the freq via ACPM call. The value always matched
+>   policy->cur
+> 
+> So ACPM reports the DVFS level it was asked to set, not the throttled
+> clock. With the hot trip lowered via sysfs so that the slot 7 throttle
+> engages, on the X1 (cpu6):
+> 
+>       zone     cycles/s (perf)   scaling_cur_freq   cpuinfo_cur_freq
+>       68 C     0.85-1.21 GHz     2802000            2802000
+> 
+> Without throttling, the three agree (e.g. 2.19 GHz measured, 2188000
+> reported).
+> 
+> It would be good to specify in the commit message that the governors
+> don't see the throttle. Something like:
+> 
+> Program slot 7 from the lowest hot trip. Above that temperature the
+> firmware throttles the CPU clusters on its own, without cpufreq or the
+> thermal governors noticing, so the hot trip must stay above the range
+> where the governors regulate. This matches the downstream setup.
+> 
+
+Do you want me to amend this? Or is fine as-is?
+FWIW the commit already reads:
+"Setting it to 0 C limits all three clusters to about 200 MHz while cpufreq
+reports the requested frequencies.
+
+
+From mboxrd@z Thu Jan  1 00:00:00 1970
+Authentication-Results: smtp.subspace.kernel.org; arc=none smtp.remote-ip=209.85.128.42
+ARC-Seal: i=1; d=subspace.kernel.org; s=arc20261015; a=rsa-sha256; cv=none;
+	t=1796746656;
+	b=FTMa8VKVWZ0sV0ORNGaBkLjo6YueUXFExw+v95guM7JMGqFnPqHeHBy53FxHyQioKytR
+	 gW0B6MJcwU/kUvG9sTPeOsZN2ZDLxBA/jxEgIJwU8leZaUaoEyOtFe3pUrKNlLiU+iqIr
+	 0FLlEhFvodh3f1M4q9jNUG5QCIXq9php6YWlGLe3IVGc/q+/tWeF5Lz15dLvysP6glkZK
+	 W9LoQMAHnfgtSMOlq7NyyqcP4MiSNbVtK2fmog49UKg4TI20EusO+VoEgFh4x2X75b8Zo
+	 O3fgarHdGN4MsYI1WpBo8KkISwaNZM1AneiIgLAvAbHf5J54oWCGbtRb7/2XYN9nivg==
+ARC-Message-Signature: i=1; d=subspace.kernel.org; s=arc20261015;
+	a=rsa-sha256; c=relaxed/relaxed; t=1796746656;
+	h=DMARC-Filter:Received:DKIM-Signature:X-Google-DKIM-Signature:
+	 X-Forwarded-Encrypted:X-Gm-Message-State:X-Gm-Gg:X-Received:Received:
+	 Message-ID:Date:MIME-Version:User-Agent:From:Subject:To:Cc:References:
+	 Content-Language:In-Reply-To:Content-Type:Content-Transfer-Encoding;
+	bh=/sK5zzkdKagvDiQg4CZPjiWskQLlCfcj1saUYU2q4UQ=;
+	b=jfGLaCzYwQDEkbTiazZZJmjwzPgcOOzsMskgWjxZRz6lpdHdBcEvJKJedqEfi1uiaSD2
+	 wKo+EnvAkTsIC6vDI+cjbKR0rGKF6KKEjbfln3FrVCvobzh9xI1c9xEzjXNNxXeoASHhu
+	 6vCafxrWaqpZdFpvffmxvNSfr1D4axh9dDMlyq5n23xqQPIRbNiRzqwjTY0uA1yDnjP0b
+	 UhAGWiugCNrjG3dDdi9ca6FiHr6vEhG4nR0UHLyTyFf2gw3HIJr5GSLBTZ/iynJQwWeVF
+	 f70/NCQwqeawLmWPrEm/ReEnvT+62wFpYqCosq2Ydx8XTPfylV/jrYD2/fN33VqrzWQ==
+ARC-Authentication-Results: i=1; smtp.subspace.kernel.org; 
+	dmarc=pass header.from=linaro.org;
+	spf=pass smtp.mailfrom=linaro.org;
+	dkim=pass header.d=linaro.org header.i=@linaro.org header.a=rsa-sha256 header.s=google header.b=VUghejef;
+	arc=none smtp.remote-ip=209.85.128.42
+Received: from mail-wm1-f42.google.com (mail-wm1-f42.google.com [209.85.128.42])
+	(using TLSv1.3 with cipher TLS_AES_128_GCM_SHA256 (128/128 bits)
+	 key-exchange X25519 server-signature ECDSA (prime256v1) server-digest SHA256)
+	(No client certificate requested)
+	by smtp.subspace.kernel.org (Postfix) with ESMTPS id 66C63606A330
+	for <linux-pm@vger.kernel.org>; Tue,  8 Dec 2026 16:17:36 +0000 (UTC)
+DMARC-Filter: OpenDMARC Filter v1.4.2 smtp.subspace.kernel.org 66C63606A330
+Authentication-Results: smtp.subspace.kernel.org; dmarc=pass (p=none dis=none) header.from=linaro.org
+Authentication-Results: smtp.subspace.kernel.org; spf=pass smtp.mailfrom=linaro.org
+Authentication-Results: smtp.subspace.kernel.org;
+	dkim=pass (2048-bit key, unprotected) header.d=linaro.org header.i=@linaro.org header.a=rsa-sha256 header.s=google header.b=VUghejef
+Received: by mail-wm1-f42.google.com with SMTP id 5b1f17b1804b1-4bb6ba3b244so36759325e9.3
+        for <linux-pm@vger.kernel.org>; Tue, 08 Dec 2026 08:17:36 -0800 (PST)
+DKIM-Signature: v=1; a=rsa-sha256; c=relaxed/relaxed;
+        d=linaro.org; s=google; t=1796746655; x=1797351455; darn=vger.kernel.org;
+        h=content-transfer-encoding:content-type:in-reply-to:content-language
+         :references:cc:to:subject:from:user-agent:mime-version:date
+         :message-id:from:to:cc:subject:date:message-id:reply-to:content-type;
+        bh=/sK5zzkdKagvDiQg4CZPjiWskQLlCfcj1saUYU2q4UQ=;
+        b=VUghejef25GYbULR2a0E8QwhCeFKmiF0ZFgHnKviy1gR7fSG4NZyjT+vI5iANOEOyR
+         e1/L1SdPbYnO00B1JySvJ0r8YsskTGwwR8P7txS8vNlb8/yql2oTYdvMqwnu/c0Mzxvj
+         haeYTqsB4KsPeGNOpB3hJjyQhkD35M5vbBUgAZfsSpXNumv7LLo7SwzZdESWu+nm3OwG
+         qQLSDV8eN/2eg0jjpa1FqngIEJp7CIDJaeA4IO5CNr5ACwVDk0AtfbfKrA/qTOLrTqXK
+         1lLgHW39YCh2XR6OQbExtTeGBlarLCqEtRCXKsC3H95tunk9x5gotUd1hTtbRuavg7N3
+         +U0Q==
+X-Google-DKIM-Signature: v=1; a=rsa-sha256; c=relaxed/relaxed;
+        d=1e100.net; s=20260707; t=1796746655; x=1797351455;
+        h=content-transfer-encoding:content-type:in-reply-to:content-language
+         :references:cc:to:subject:from:user-agent:mime-version:date
+         :message-id:x-gm-gg:x-gm-message-state:from:to:cc:subject:date
+         :message-id:reply-to:content-type;
+        bh=/sK5zzkdKagvDiQg4CZPjiWskQLlCfcj1saUYU2q4UQ=;
+        b=1LzaCrV7/a6VODWJq5an52jZPUoS0/5QYKKD3p6Zz51LjBumj3/hfoSScuF5L6gKjg
+         Tht3rJvBi8UwhaeSjJlpnV9Sq2BABIJ15U0cZ5FEf774ddRufO6boopm483A67AcPFWp
+         nzZ7pfX/ghlN5eTHjFa5W+zvEcrb2aGjnHK/5zF9pyYaVqjx8HC3cWtdeP263zqnaI7z
+         zoBG+qZW6zd5qkFyWhrDW2kbIzmgRpEjo4MI1GcxgO0Vc6my0o+WMNvT2EnzP3VDz8Da
+         Dqw4hd0VKOjVwFawm6IO8o2zBOdSvdyS7KzptN/OsrncPI4NVMR/Sw3jSMWeGgxC5Zm4
+         HZhw==
+X-Forwarded-Encrypted: i=1; AL+hErGjIw8mKa8+lFQWEerOGRqJlqG9wDz0XnJvOc/fsWpAJOXdbKbF1yEbnpNcFe8qPZD2nZ8n+erGXw==@vger.kernel.org
+X-Gm-Message-State: APuU4Z+rV4hfVj5btdaCtY2/bvJxLz5buYX+tgwxwCGmulqpdbJ3X51I
+	i8ixBAu+gnwFJoZvzV5a3tfZ6zjfoKI31cNdi4zc2qFtAMpWf9rXPpmI+7LlVCQCy6o=
+X-Gm-Gg: AZFdTZe8bxJTM9LIqDTRsijqjgeD0esQfyj51x+oNIccroRqvCWLws5nGbSzYsoiCW1
+	/FHBCkiUeSQQjXoZr4U1H6tAFVhnReRKmxmxeAK+8fXFs9LM0KjWzMRkpm7luRMH1AYMAUAGZng
+	YNLe+1bN3zm1enBPzF7iPPTMWn8zH+g0q77bjBt93/mBD6CeIAjaHnMR8gnCN5Seq6vkJEFl15e
+	+eCWmb7m5UlsYvBeN1t4LkWW2BNLiOnPb/llsni9/1UWbuD3y1sIxhj5WMQFv+v1YoSawsq22uO
+	i3QVnZIkQBHA7ewnxpYGGsJc3kehatNmCNEVPVIBQT2pUCVPHZul8Qn/GOwmTuyJ4NbEVeRqUMw
+	5h1Ac1WnuqE3pfCkzzXd8dNxCycsi+eaZLhvw2Yyf0E6kb55L4iOS6+AQExynFh2Hyg5H9+Sat0
+	9LA5Vi7DPkL+rd3H4DkPgZhgN6r6ZpHgDxsG6QEoicq2Kw+S3bv8daOH51nD4CKu7Xu+ErKQIr3
+	jJuiV+VFGExWa9nTsfdqLK15Ey+EJ5G9huFdYLHylf1nuzrN9ReDSFLdORREZ0HhbriZXcAtyyH
+	v7gWRRg/9v2DvMbUZd18bePNGagZiYK8O6ECAeAXsFxw6ChIViiuXi2Jiw==
+X-Received: by 2002:a05:600c:840d:b0:4a1:fbd2:f689 with SMTP id 5b1f17b1804b1-4bbeb8bc0f2mr345400195e9.7.1796746654622;
+        Tue, 08 Dec 2026 08:17:34 -0800 (PST)
+Received: from [10.11.12.111] ([79.115.63.240])
+        by smtp.gmail.com with ESMTPSA id 5b1f17b1804b1-4bc078c209asm74705215e9.1.2026.12.08.08.17.33
+        (version=TLS1_3 cipher=TLS_AES_128_GCM_SHA256 bits=128/128);
+        Tue, 08 Dec 2026 08:17:34 -0800 (PST)
+Message-ID: <f89af442-982f-452b-ba09-ee7b1ed98a96@linaro.org>
+Date: Tue, 8 Dec 2026 18:17:30 +0200
+X-Mailing-List: linux-pm@vger.kernel.org
+List-Id: <linux-pm.vger.kernel.org>
+List-Post: <mailto:linux-pm@vger.kernel.org>
+List-Help: <mailto:linux-pm+help@vger.kernel.org>
+List-Subscribe: <mailto:linux-pm+subscribe@vger.kernel.org>
+List-Unsubscribe: <mailto:linux-pm+unsubscribe@vger.kernel.org>
+List-Owner: <mailto:linux-pm+owner@vger.kernel.org>
+Precedence: list
+MIME-Version: 1.0
+User-Agent: Mozilla Thunderbird
+From: Tudor Ambarus <tudor.ambarus@linaro.org>
+Subject: Re: [PATCHv3] thermal/drivers/samsung/acpm-tmu: Fix spurious CPU
+ throttling
+To: Christian Loehle <christian.loehle@arm.com>,
+ Alexey Klimov <alexey.klimov@linaro.org>
+Cc: bzolnier@gmail.com, krzk@kernel.org, rafael@kernel.org,
+ daniel.lezcano@kernel.org, lukasz.luba@arm.com,
+ linux-kernel@vger.kernel.org, linux-samsung-soc@vger.kernel.org,
+ linux-pm@vger.kernel.org, =?UTF-8?Q?Andr=C3=A9_Draszik?=
+ <andre.draszik@linaro.org>, Peter Griffin <peter.griffin@linaro.org>,
+ Juan Yescas <jyescas@google.com>
+References: <20261125173959.2198116-1-christian.loehle@arm.com>
+ <CANgGJDp02H7-wLv6DoaPMeiy4UvDUC2nvSR=+mngEZ+Z4Hqgog@mail.gmail.com>
+ <2162b02c-642a-446c-973e-ca80607da294@arm.com>
+ <CANgGJDrnH7R9aTXhH-nj710OjwNcUTfpxE7eWGSP=9a3eoUnug@mail.gmail.com>
+ <4adc1712-3608-4fd7-9eba-79b129c67b77@linaro.org>
+ <d5dc9289-12fd-4827-8d94-59e97b338f41@arm.com>
+Content-Language: en-US
+In-Reply-To: <d5dc9289-12fd-4827-8d94-59e97b338f41@arm.com>
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 7bit
+
+
+
+On 12/8/26 5:36 PM, Christian Loehle wrote:
+> Do you want me to amend this? Or is fine as-is?
+
+fine as is, thanks! I gave my R-b and T-b tags.
+Daniel will consider it for next when he gets to it.
+
+Cheers,
+ta
+
+

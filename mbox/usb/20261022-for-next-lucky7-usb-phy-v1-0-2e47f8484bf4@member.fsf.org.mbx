@@ -1,0 +1,798 @@
+From mboxrd@z Thu Jan  1 00:00:00 1970
+From: Aiden Isik <aidenisik@member.fsf.org>
+Subject: [PATCH 0/2] Add Exynos5515 USB PHY support
+Date: Thu, 22 Oct 2026 17:46:35 +0100
+Message-Id: <20261022-for-next-lucky7-usb-phy-v1-0-2e47f8484bf4@member.fsf.org>
+MIME-Version: 1.0
+Content-Type: text/plain; charset="utf-8"
+Content-Transfer-Encoding: 7bit
+X-B4-Tracking: v=1; b=H4sIAOs92moC/yXMQQ6CMBBA0auQWTsJTAhFr2Jc2DKFUVNIhxoI4
+ e5WWL7F/xsoR2GFW7FB5K+ojCGjuhTghmfoGaXLBiqpqUoi9GPEwMuMn+Teq8GkFqdhRWOori1
+ 5d20Zcj1F9rIc5/vjtCb7Yjf/d7DvP+kvrUl7AAAA
+X-Change-ID: 20261022-for-next-lucky7-usb-phy-77244b2fc98e
+To: Vinod Koul <vkoul@kernel.org>, 
+ Neil Armstrong <neil.armstrong@linaro.org>, 
+ Manivannan Sadhasivam <mani@kernel.org>, Rob Herring <robh@kernel.org>, 
+ Krzysztof Kozlowski <krzk+dt@kernel.org>, 
+ Conor Dooley <conor+dt@kernel.org>, 
+ Marek Szyprowski <m.szyprowski@samsung.com>, 
+ Sylwester Nawrocki <s.nawrocki@samsung.com>, 
+ Peter Griffin <peter.griffin@linaro.org>, 
+ Alim Akhtar <alim.akhtar@samsung.com>
+Cc: Krzysztof Kozlowski <krzk@kernel.org>, linux-phy@lists.infradead.org, 
+ devicetree@vger.kernel.org, linux-kernel@vger.kernel.org, 
+ linux-arm-kernel@lists.infradead.org, linux-samsung-soc@vger.kernel.org, 
+ Aiden Isik <aidenisik@member.fsf.org>
+X-Mailer: b4 0.15.2
+X-Developer-Signature: v=1; a=openpgp-sha256; l=1831;
+ i=aidenisik@member.fsf.org; h=from:subject:message-id;
+ bh=me8mjqkDEH3k+r4GPGLnzrCNkQZFbNxiQ3wp8aaLBNU=;
+ b=owEBiQJ2/ZANAwAIAUknAbLEetfrAcsmYgBq2j3s5XBlupmzJ4a/zgSIyMg+7QLmOCmMMMq4H
+ 3sVdzbgdE+JAk8EAAEIADkWIQSDy8UkXGpc3JNbEaVJJwGyxHrX6wUCato97BsUgAAAAAAEAA5t
+ YW51MiwyLjUrMS4xMiwyLDIACgkQSScBssR61+sJbBAAytJ84YhHRR+XnuUu8QYoumKEKfprYYg
+ Hu7gNBMqyPPPHZOWq0yopgsvDpLJnyL97ZhTkLK4OgNKhcugsq+Di+lbsY1wk9koHodBB+db4oP
+ yi7S+wwCkhx7PbKzcjJXPUvmlSdzl0uXnobwKUVPMCXj5oh2OlWNrwC6ropbfeNL+726eRAs9qZ
+ 9snYCyTj0W40RWvsc52Ye7x8aq3ath/iuJZwJMVk4JV7rnN7z2L4mKEu3sHHhfrymAi9EtxR6S/
+ tFk6lmv8gESSH65GXAvTPru8modWt3P5fwD/RpIDITiJe2gIppo9qrDuYTzBNaZtHHkqpMHWLCt
+ grFKLjfJ2JV+fENCrKd97EiH8qOZ4//rcUV29mMBnaKr0MvmYuj/ZO+JYFlfPnIWeFMxTIbFIvo
+ 1GvJveA7UxEwWiiOB8ORN+jndCA7tN317WgX6FotzhLtR4Lw6zS+hcvWmYTQrHR4/iOc/os1vjn
+ Q9U5NTQF/78j/MtfGUzJ4l5ZVCrwSmPxhGOHzrcQGed16K2t72oumof33ZaxrGamJSNXk7vpVjJ
+ dVFv8/SfR1te3m/6ldQBsaIFt0j1bz3uuQSUbnJo+Nph6bB8UxgdZPHBpB4uqwhG2+yajdXALfN
+ pLZjQS9P/GcCAW2U1HxJKsHDiczkCn8MgYw+WB9ZY3zE2traehEY=
+X-Developer-Key: i=aidenisik@member.fsf.org; a=openpgp;
+ fpr=83CBC5245C6A5CDC935B11A5492701B2C47AD7EB
+X-Endpoint-Received: by B4 Relay for aidenisik@member.fsf.org/default with auth_id=956
+List-Id: B4 Relay Submissions <b4-sent.feeds.kernel.org>
+
+Hi there,
+
+This patchset adds support for the Exynos5515 USB PHY.
+
+The PHY supports High-Speed (UTMI+), and also appears to support
+Super-Speed (PIPE3) USB according to Samsung's own code to drive this PHY.
+However, none of the Exynos5515 hardware which I am aware of actually
+supports Super-Speed, therefore I am unable to test that part, hence PIPE3
+support being omitted.
+
+This patchset was tested on a Samsung Galaxy Watch FE using the USB serial
+gadget.
+
+This patchset also depends on [1], due to using an
+exynos5_usbdrd_phy_drvdata member (.n_phy_cfg) which was introduced to fix
+an out-of-bounds access bug.
+
+It also depends on [2] and [3] in that they are the clock and pinctrl
+drivers for Exynos5515, and without them this driver cannot talk to the
+PHY. It does however build without them. [2] should be close to being
+merged into Torvalds' tree, and [3] was just submitted by myself a few
+days ago.
+
+[1] - https://lore.kernel.org/all/20261020063559.3530901-1-selvarasu.g@samsung.com/
+[2] - https://lore.kernel.org/all/20260818-for-next-lucky7-clock-v2-0-cda0cc80f158@member.fsf.org/
+[3] - https://lore.kernel.org/all/20261020-for-next-lucky7-pinctrl-v2-0-b6b0e6065452@member.fsf.org/
+
+Kind regards,
+- Aiden Isik
+
+Signed-off-by: Aiden Isik <aidenisik@member.fsf.org>
+---
+Aiden Isik (2):
+      dt-bindings: phy: samsung,usb3-drd-phy: Add Exynos5515 compatible
+      phy: exynos5-usbdrd: Add support for the Exynos5515 usbdrd phy
+
+ .../bindings/phy/samsung,usb3-drd-phy.yaml         |  2 +
+ drivers/phy/samsung/phy-exynos5-usbdrd.c           | 43 ++++++++++++++++++++++
+ 2 files changed, 45 insertions(+)
+---
+base-commit: 5260a8a68459dd67262970d38f1b2496f0cad371
+change-id: 20261022-for-next-lucky7-usb-phy-77244b2fc98e
+
+Best regards,
+--  
+Aiden Isik <aidenisik@member.fsf.org>
+
+
+From mboxrd@z Thu Jan  1 00:00:00 1970
+From: Aiden Isik <aidenisik@member.fsf.org>
+Date: Thu, 22 Oct 2026 17:46:36 +0100
+Subject: [PATCH 1/2] dt-bindings: phy: samsung,usb3-drd-phy: Add Exynos5515
+ compatible
+MIME-Version: 1.0
+Content-Type: text/plain; charset="utf-8"
+Content-Transfer-Encoding: 7bit
+Message-Id: <20261022-for-next-lucky7-usb-phy-v1-1-2e47f8484bf4@member.fsf.org>
+References: <20261022-for-next-lucky7-usb-phy-v1-0-2e47f8484bf4@member.fsf.org>
+In-Reply-To: <20261022-for-next-lucky7-usb-phy-v1-0-2e47f8484bf4@member.fsf.org>
+To: Vinod Koul <vkoul@kernel.org>, 
+ Neil Armstrong <neil.armstrong@linaro.org>, 
+ Manivannan Sadhasivam <mani@kernel.org>, Rob Herring <robh@kernel.org>, 
+ Krzysztof Kozlowski <krzk+dt@kernel.org>, 
+ Conor Dooley <conor+dt@kernel.org>, 
+ Marek Szyprowski <m.szyprowski@samsung.com>, 
+ Sylwester Nawrocki <s.nawrocki@samsung.com>, 
+ Peter Griffin <peter.griffin@linaro.org>, 
+ Alim Akhtar <alim.akhtar@samsung.com>
+Cc: Krzysztof Kozlowski <krzk@kernel.org>, linux-phy@lists.infradead.org, 
+ devicetree@vger.kernel.org, linux-kernel@vger.kernel.org, 
+ linux-arm-kernel@lists.infradead.org, linux-samsung-soc@vger.kernel.org, 
+ Aiden Isik <aidenisik@member.fsf.org>
+X-Mailer: b4 0.15.2
+X-Developer-Signature: v=1; a=openpgp-sha256; l=1354;
+ i=aidenisik@member.fsf.org; h=from:subject:message-id;
+ bh=TSsA+fRx4RBo19oCHI+BqN+RycpJHWo/dLkXD94y3zQ=;
+ b=owEBiQJ2/ZANAwAIAUknAbLEetfrAcsmYgBq2j3ssieeYp5OpBBa7/6qfdEtFIdA4uG3F7T2S
+ 7t+nJe7sCeJAk8EAAEIADkWIQSDy8UkXGpc3JNbEaVJJwGyxHrX6wUCato97BsUgAAAAAAEAA5t
+ YW51MiwyLjUrMS4xMiwyLDIACgkQSScBssR61+sn+RAA5RsY9YeLzM9rKsLA3zt2qepMy9qla5K
+ 8Ym4GmxLjGv4RGD1b34/5GxOOjTG19kRdtsQQkK8Cai+N79QSEw3IcfiMIjplw/iIbdgGyLRdBo
+ X4lyTKCnB6ElPcURLBg5hdUuw5nzs820738ld96WELDcelDiZFmzfSQgjWORZYlRdZXK35ODdBA
+ 0Eo3SDYoExdOsqjcQEb7yfRdwhU5q5D3/vaub0F/JjmbaHk7JWAn48PCTOf6SLr/kAO8tA6GU56
+ Z+0G6oVqzGXSBI4TyXnXQwbWB0eMCgVYedtNByQhWs5w+GdwJKUhJVce/AloHaTBvKbj6154NeE
+ ZLFcNZ6usUTnzGQtY6tLQcHkGGYC56oJdpinpvOpzpndeLrSmP3ySjjgJDGYb8vAIeSaus8Kbg+
+ iKtSuTBqWviOXF0+IB03T6BAQ8bvaIH2LPuUrtzuGy9se5e6cx0SmJe6lRnf0mTVAoh5qDczFnJ
+ 56gC8Lvhqrq3VpqKl8oMLpREgn1qU9P810ITZjTW12Scj7tsXvojTZ/myNUzdGSRAzcrt121o1Y
+ PcpwzYnU8uJFz6VCUFBYar3Y+mX3KwjVdUsBRK92wZkpoZX5pwDcnQcHmyG9f1YI0WSGVadHQ9h
+ MJ53kzDKK+VyQmOdwT4B8ScpFh33mcRrmFTcA/flKQUU/9jCZYOs=
+X-Developer-Key: i=aidenisik@member.fsf.org; a=openpgp;
+ fpr=83CBC5245C6A5CDC935B11A5492701B2C47AD7EB
+X-Endpoint-Received: by B4 Relay for aidenisik@member.fsf.org/default with auth_id=956
+List-Id: B4 Relay Submissions <b4-sent.feeds.kernel.org>
+
+Add the compatible string for exynos5515-usbdrd-phy. This PHY is
+compatible with the Exynos5420 PHY when running in High-Speed mode,
+in that it uses two clocks, phy and ref, so document it as such.
+
+Signed-off-by: Aiden Isik <aidenisik@member.fsf.org>
+---
+ Documentation/devicetree/bindings/phy/samsung,usb3-drd-phy.yaml | 2 ++
+ 1 file changed, 2 insertions(+)
+
+diff --git a/Documentation/devicetree/bindings/phy/samsung,usb3-drd-phy.yaml b/Documentation/devicetree/bindings/phy/samsung,usb3-drd-phy.yaml
+index a1b3d9e6a094..a9af03066d8d 100644
+--- a/Documentation/devicetree/bindings/phy/samsung,usb3-drd-phy.yaml
++++ b/Documentation/devicetree/bindings/phy/samsung,usb3-drd-phy.yaml
+@@ -30,6 +30,7 @@ properties:
+       - samsung,exynos5250-usbdrd-phy
+       - samsung,exynos5420-usbdrd-phy
+       - samsung,exynos5433-usbdrd-phy
++      - samsung,exynos5515-usbdrd-phy
+       - samsung,exynos7-usbdrd-phy
+       - samsung,exynos7870-usbdrd-phy
+       - samsung,exynos850-usbdrd-phy
+@@ -233,6 +234,7 @@ allOf:
+             enum:
+               - samsung,exynos5250-usbdrd-phy
+               - samsung,exynos5420-usbdrd-phy
++              - samsung,exynos5515-usbdrd-phy
+               - samsung,exynos7870-usbdrd-phy
+               - samsung,exynos850-usbdrd-phy
+               - samsung,exynos990-usbdrd-phy
+
+-- 
+2.54.0
+
+
+From mboxrd@z Thu Jan  1 00:00:00 1970
+From: Aiden Isik <aidenisik@member.fsf.org>
+Date: Thu, 22 Oct 2026 17:46:37 +0100
+Subject: [PATCH 2/2] phy: exynos5-usbdrd: Add support for the Exynos5515
+ usbdrd phy
+MIME-Version: 1.0
+Content-Type: text/plain; charset="utf-8"
+Content-Transfer-Encoding: 7bit
+Message-Id: <20261022-for-next-lucky7-usb-phy-v1-2-2e47f8484bf4@member.fsf.org>
+References: <20261022-for-next-lucky7-usb-phy-v1-0-2e47f8484bf4@member.fsf.org>
+In-Reply-To: <20261022-for-next-lucky7-usb-phy-v1-0-2e47f8484bf4@member.fsf.org>
+To: Vinod Koul <vkoul@kernel.org>, 
+ Neil Armstrong <neil.armstrong@linaro.org>, 
+ Manivannan Sadhasivam <mani@kernel.org>, Rob Herring <robh@kernel.org>, 
+ Krzysztof Kozlowski <krzk+dt@kernel.org>, 
+ Conor Dooley <conor+dt@kernel.org>, 
+ Marek Szyprowski <m.szyprowski@samsung.com>, 
+ Sylwester Nawrocki <s.nawrocki@samsung.com>, 
+ Peter Griffin <peter.griffin@linaro.org>, 
+ Alim Akhtar <alim.akhtar@samsung.com>
+Cc: Krzysztof Kozlowski <krzk@kernel.org>, linux-phy@lists.infradead.org, 
+ devicetree@vger.kernel.org, linux-kernel@vger.kernel.org, 
+ linux-arm-kernel@lists.infradead.org, linux-samsung-soc@vger.kernel.org, 
+ Aiden Isik <aidenisik@member.fsf.org>
+X-Mailer: b4 0.15.2
+X-Developer-Signature: v=1; a=openpgp-sha256; l=2950;
+ i=aidenisik@member.fsf.org; h=from:subject:message-id;
+ bh=Kiiu/e8JIBqj1FtLrHXUkttonZWwk3f0gSxzSjnt6Ys=;
+ b=owEBiQJ2/ZANAwAIAUknAbLEetfrAcsmYgBq2j3tvjE8eTgCSASSGRDwhLex1H6pqWKT0Iw0O
+ pESfG41hkSJAk8EAAEIADkWIQSDy8UkXGpc3JNbEaVJJwGyxHrX6wUCato97RsUgAAAAAAEAA5t
+ YW51MiwyLjUrMS4xMiwyLDIACgkQSScBssR61+sMHhAAsUopH+oG44TXLb0KyNZ1uxDtgyammvw
+ MARBRATeyeRUvvyAxR+ENdfAOfQYAoBKDAuo0s2R0jHI8CEzYvzkQ/w8it1CnQjU/j84Ni9j2k5
+ o55ZGjUZggmKNDKtjIRG36rtrkQKcu9zWIN6A+55PfCf1c3FMXf78tKycXPO+pngBm9EgsDD5xd
+ lAHyTOqxxV9EEjd30IQiq2Riey5A0R/5q37GgGPFhEyTzeIfIILPozVq7cg465VfEhpIxzb+zo4
+ ZtYy5tJPU6FicZn1jGewertAY/IfcXQSbdg08kYcgT73zeBL1KXP+Zshiiu5kM+4SZ3Sp9dgoCd
+ 1wS06y7CeLuyRsZHHUAnh348rqbp93z0cjKqhe9Ywz47kHjKBQGNr5Wp7Ar5DRNHtBs7WA9BEd6
+ KH4nChgwGQLetqtmQowuge88XNMiiNmO8TmaQBJynxK5VurmCcWUjt3EL4JE4Kg7kezAWKHecA6
+ izygaxwmaDEIzmRkjFFXY8EKbEtrtP2dzsKi6JPy8Ve0PgZ00daJgeo9Ugx5YQpxGMjOJfh30gG
+ Cb/r58KUUZKVa0ujhjTyXzitf0CBPS2omURAxka7Z5Zilhcs5/a15xfc+3/dYTy1oH0vrF0sDwX
+ iyiBUvLkOJ51XEsg4TRYNw1NlwjQyoDkVMe4V9ASelqVrhbv7u40=
+X-Developer-Key: i=aidenisik@member.fsf.org; a=openpgp;
+ fpr=83CBC5245C6A5CDC935B11A5492701B2C47AD7EB
+X-Endpoint-Received: by B4 Relay for aidenisik@member.fsf.org/default with auth_id=956
+List-Id: B4 Relay Submissions <b4-sent.feeds.kernel.org>
+
+The Exynos5515 USBDRD PHY is a USB PHY which supports USB Super-Speed
+and High-Speed. Add support for High-Speed (UTMI+) operation.
+
+Signed-off-by: Aiden Isik <aidenisik@member.fsf.org>
+---
+ drivers/phy/samsung/phy-exynos5-usbdrd.c | 43 ++++++++++++++++++++++++++++++++
+ 1 file changed, 43 insertions(+)
+
+diff --git a/drivers/phy/samsung/phy-exynos5-usbdrd.c b/drivers/phy/samsung/phy-exynos5-usbdrd.c
+index f10cf7b6e0aa..8718e8f01e46 100644
+--- a/drivers/phy/samsung/phy-exynos5-usbdrd.c
++++ b/drivers/phy/samsung/phy-exynos5-usbdrd.c
+@@ -2075,6 +2075,46 @@ static const struct exynos5_usbdrd_phy_drvdata exynos5433_usbdrd_phy = {
+ 	.n_regulators		= ARRAY_SIZE(exynos5_regulator_names),
+ };
+ 
++static const struct exynos5_usbdrd_phy_tuning exynos5515_tunes_utmi_postinit[] = {
++	PHY_TUNING_ENTRY_PHY(EXYNOS850_DRD_HSPPARACON,
++			     (HSPPARACON_TXVREF | HSPPARACON_TXRISE |
++			      HSPPARACON_TXRES |
++			      HSPPARACON_TXPREEMPPULSE |
++			      HSPPARACON_TXPREEMPAMP |
++			      HSPPARACON_TXHSXV | HSPPARACON_TXFSLS |
++			      HSPPARACON_SQRX | HSPPARACON_OTG |
++			      HSPPARACON_COMPDIS),
++			     (FIELD_PREP_CONST(HSPPARACON_TXVREF, 15) |
++			      FIELD_PREP_CONST(HSPPARACON_TXRISE, 3) |
++			      FIELD_PREP_CONST(HSPPARACON_TXRES, 3) |
++			      FIELD_PREP_CONST(HSPPARACON_TXPREEMPPULSE, 0) |
++			      FIELD_PREP_CONST(HSPPARACON_TXPREEMPAMP, 3) |
++			      FIELD_PREP_CONST(HSPPARACON_TXHSXV, 3) |
++			      FIELD_PREP_CONST(HSPPARACON_TXFSLS, 3) |
++			      FIELD_PREP_CONST(HSPPARACON_SQRX, 7) |
++			      FIELD_PREP_CONST(HSPPARACON_OTG, 2) |
++			      FIELD_PREP_CONST(HSPPARACON_COMPDIS, 7))),
++	PHY_TUNING_ENTRY_LAST
++};
++
++static const struct exynos5_usbdrd_phy_tuning *exynos5515_tunes[PTS_MAX] = {
++	[PTS_UTMI_POSTINIT] = exynos5515_tunes_utmi_postinit,
++};
++
++static const struct exynos5_usbdrd_phy_drvdata exynos5515_usbdrd_phy = {
++	.phy_cfg		= phy_cfg_exynos850,
++	.n_phy_cfg		= ARRAY_SIZE(phy_cfg_exynos850),
++	.phy_ops		= &exynos850_usbdrd_phy_ops,
++	.phy_tunes		= exynos5515_tunes,
++	.pmu_offset_usbdrd0_phy	= EXYNOS990_PHY_CTRL_USB20,
++	.clk_names		= exynos5_clk_names,
++	.n_clks			= ARRAY_SIZE(exynos5_clk_names),
++	.core_clk_names		= exynos5_core_clk_names,
++	.n_core_clks		= ARRAY_SIZE(exynos5_core_clk_names),
++	.regulator_names	= exynos5_regulator_names,
++	.n_regulators		= ARRAY_SIZE(exynos5_regulator_names),
++};
++
+ static const struct exynos5_usbdrd_phy_drvdata exynos7_usbdrd_phy = {
+ 	.phy_cfg		= phy_cfg_exynos5,
+ 	.n_phy_cfg		= ARRAY_SIZE(phy_cfg_exynos5),
+@@ -2936,6 +2976,9 @@ static const struct of_device_id exynos5_usbdrd_phy_of_match[] = {
+ 	}, {
+ 		.compatible = "samsung,exynos5433-usbdrd-phy",
+ 		.data = &exynos5433_usbdrd_phy
++	}, {
++		.compatible = "samsung,exynos5515-usbdrd-phy",
++		.data = &exynos5515_usbdrd_phy
+ 	}, {
+ 		.compatible = "samsung,exynos7-usbdrd-phy",
+ 		.data = &exynos7_usbdrd_phy
+
+-- 
+2.54.0
+
+
+From mboxrd@z Thu Jan  1 00:00:00 1970
+Authentication-Results: smtp.subspace.kernel.org; arc=none smtp.remote-ip=100.103.45.18
+ARC-Seal: i=1; d=subspace.kernel.org; s=arc20261015; a=rsa-sha256; cv=none;
+	t=1793087356;
+	b=izcbkKxN2KkmOu4kUiLZBcIpVCqNRuBcUEI/EcCWJ8qtvDX+InGgt6FJQhtZF4oms0RC
+	 e7qY4eXeE4LjtTdM9xW0TYiwOqtzDKN8FlaHDLAQlVPqbBvlIFhkp7Lxk6CO3kVdFz1Vr
+	 nf21bA/d1m8tX3Hyn47ts2TFsP4m4TCXM/g1/Nk3uTQcV8Sgl4dslrmLInIqQNndOproP
+	 tql0OekyKKeJ2R0FBKn4+Jh59LLzV4eYcue3pCTFdhmgzAzPfEc5rS7lk/RoCZTeiwpm2
+	 nRIWxMQ3tNZDtffSrpNdUEYLJ1MpyB0qb9cSrs8y/Zk4Vf7QOVH5uoyFoZeW8zOO5XA==
+ARC-Message-Signature: i=1; d=subspace.kernel.org; s=arc20261015;
+	a=rsa-sha256; c=relaxed/relaxed; t=1793087356;
+	h=Received:DKIM-Signature:Date:From:To:Cc:Subject:Message-ID:
+	 References:MIME-Version:Content-Type:Content-Disposition:In-Reply-To;
+	bh=V2unCDaCesF7t0tCAr5s7QNJEM7FuHcgeX7X/YYseTs=;
+	b=L1xRioo1H0/zf7yaECpsLVZ49VPxPEJyCy4HlN7Bas4i13zupmyGd0Su4mGGCyDRfuVE
+	 bDUYwMIhUrNxDVGlYKV463vzN02rUXCj71Sc9Ta+BDPkr/M+JBnF07jK4Jy23JgJiKnRv
+	 3rrplOAcR0ujQTzyDyCtPNrqGMlnRdUXxUlIBifmDy9nB4Dgom3GZXRhMqb85hp5R5zQg
+	 HmtBr1goBN8jE8VNtaChhMWs04mLxx1vyyg2sswGa167tA+p+Oyh9RhvvVn+BguZg7+0a
+	 IUUrUPvUL6x8ZrPV+KRbQ80kUnZ3htY0/kra0bkQ5dZQyUAqe7fab5PDF0Jg2myrqnw==
+ARC-Authentication-Results: i=1; smtp.subspace.kernel.org; 
+	dkim=pass header.d=kernel.org header.i=@kernel.org header.a=rsa-sha256 header.s=k20260515 header.b=iBCmDAOO;
+	arc=none smtp.remote-ip=100.103.45.18
+Received: from smtp.kernel.org (quasi.space.kernel.org [100.103.45.18])
+	(using TLSv1.3 with cipher TLS_AES_256_GCM_SHA384 (256/256 bits)
+	 key-exchange X25519 server-signature ECDSA (prime256v1) server-digest SHA256)
+	(No client certificate requested)
+	by smtp.subspace.kernel.org (Postfix) with ESMTPS id 3A16E606A31D;
+	Tue, 27 Oct 2026 07:49:16 +0000 (UTC)
+Authentication-Results: smtp.subspace.kernel.org;
+	dkim=pass (2048-bit key, unprotected) header.d=kernel.org header.i=@kernel.org header.a=rsa-sha256 header.s=k20260515 header.b=iBCmDAOO
+Received: by smtp.kernel.org (Postfix) with ESMTPSA id DB37C1F01825;
+	Tue, 27 Oct 2026 07:49:14 +0000 (UTC)
+DKIM-Signature: v=1; a=rsa-sha256; c=relaxed/relaxed; d=kernel.org;
+	s=k20260515; t=1793087356;
+	bh=V2unCDaCesF7t0tCAr5s7QNJEM7FuHcgeX7X/YYseTs=;
+	h=Date:From:To:Cc:Subject:References:In-Reply-To;
+	b=iBCmDAOO67sb0Djvtmfo2ldqbCyvm8yU4IKQCZ0pEs1bcqtdhkQpD1mqApsbC459t
+	 Q58V4/XW1cdGmDbFH97Gm8uafVK1fo+0D6kn+l+acHSMgmgXQXx9o6AORojhYEhZcs
+	 vuZyxZWH1WvaWypWG99Hsf3xZTTHHhONQp11BRuIlwuAstD5fk+fkhmBRr3NNbmOyo
+	 K3gEn/Eta5KdV54q8nZl+AmZgggSDdD/FBqHQKO/SKgaSUUz0AncpaMg6gSIELsNnY
+	 jSFY5keXFW5mbplvc03P6LxKCcbA8PAG0APF7xsG0qaUeumkdD82i73H8We1al44k1
+	 TFcNJKYZGUBHQ==
+Date: Tue, 27 Oct 2026 08:49:12 +0100
+From: Krzysztof Kozlowski <krzk@kernel.org>
+To: Aiden Isik <aidenisik@member.fsf.org>
+Cc: Vinod Koul <vkoul@kernel.org>, 
+	Neil Armstrong <neil.armstrong@linaro.org>, Manivannan Sadhasivam <mani@kernel.org>, 
+	Rob Herring <robh@kernel.org>, Krzysztof Kozlowski <krzk+dt@kernel.org>, 
+	Conor Dooley <conor+dt@kernel.org>, Marek Szyprowski <m.szyprowski@samsung.com>, 
+	Sylwester Nawrocki <s.nawrocki@samsung.com>, Peter Griffin <peter.griffin@linaro.org>, 
+	Alim Akhtar <alim.akhtar@samsung.com>, linux-phy@lists.infradead.org, devicetree@vger.kernel.org, 
+	linux-kernel@vger.kernel.org, linux-arm-kernel@lists.infradead.org, 
+	linux-samsung-soc@vger.kernel.org
+Subject: Re: [PATCH 1/2] dt-bindings: phy: samsung,usb3-drd-phy: Add
+ Exynos5515 compatible
+Message-ID: <20261027-misty-artificial-nuthatch-9fd82b@quoll>
+References: <20261022-for-next-lucky7-usb-phy-v1-0-2e47f8484bf4@member.fsf.org>
+ <20261022-for-next-lucky7-usb-phy-v1-1-2e47f8484bf4@member.fsf.org>
+X-Mailing-List: devicetree@vger.kernel.org
+List-Id: <devicetree.vger.kernel.org>
+List-Post: <mailto:devicetree@vger.kernel.org>
+List-Help: <mailto:devicetree+help@vger.kernel.org>
+List-Subscribe: <mailto:devicetree+subscribe@vger.kernel.org>
+List-Unsubscribe: <mailto:devicetree+unsubscribe@vger.kernel.org>
+List-Owner: <mailto:devicetree+owner@vger.kernel.org>
+Precedence: list
+MIME-Version: 1.0
+Content-Type: text/plain; charset=utf-8
+Content-Disposition: inline
+In-Reply-To: <20261022-for-next-lucky7-usb-phy-v1-1-2e47f8484bf4@member.fsf.org>
+
+On Thu, Oct 22, 2026 at 05:46:36PM +0100, Aiden Isik wrote:
+> Add the compatible string for exynos5515-usbdrd-phy. This PHY is
+> compatible with the Exynos5420 PHY when running in High-Speed mode,
+> in that it uses two clocks, phy and ref, so document it as such.
+> 
+> Signed-off-by: Aiden Isik <aidenisik@member.fsf.org>
+> ---
+>  Documentation/devicetree/bindings/phy/samsung,usb3-drd-phy.yaml | 2 ++
+>  1 file changed, 2 insertions(+)
+
+Reviewed-by: Krzysztof Kozlowski <krzysztof.kozlowski@oss.qualcomm.com>
+
+Best regards,
+Krzysztof
+
+
+From mboxrd@z Thu Jan  1 00:00:00 1970
+Authentication-Results: smtp.subspace.kernel.org; arc=none smtp.remote-ip=100.103.45.18
+ARC-Seal: i=1; d=subspace.kernel.org; s=arc20261015; a=rsa-sha256; cv=none;
+	t=1793531051;
+	b=hbm4xMW0F1U3S7rzZln2w4j4na7/UEWhUiZjcJ/9TiLRMX+wyBvN2fRqoC4J509VyXLq
+	 bligdKwLchGQyxLfFG7cyuweExwvrATRWqTKSyVEQ9dqfOR4Hi03tbi+HSfDFw9w3672/
+	 fKKuQscqye1pE11VQW8iIFdFDby7t8uigWV2wzib8EpGO83HfR3Bm4tKmn6kGdkqDY1MN
+	 myQ08BX9qAEXWrag6HfIEy9+Uxp+M9xewhZXD1bca0F62lltYilkIam5a9FxXhp6K0Ni+
+	 9tkqgO0idj33C1QXZMGVwuWt0k4pffMQrvQogYSUxzU0y6WV8357IR9mje/QYgx6WAA==
+ARC-Message-Signature: i=1; d=subspace.kernel.org; s=arc20261015;
+	a=rsa-sha256; c=relaxed/relaxed; t=1793531051;
+	h=Received:DKIM-Signature:MIME-Version:Content-Type:
+	 Content-Transfer-Encoding:Subject:From:To:Cc:In-Reply-To:References:
+	 Date:Message-Id:X-Mailer:X-Developer-Signature:X-Developer-Key;
+	bh=YvFQlOUFIJL8wjzKncMYMsofkDAlkEk9YwsTQ2MFUHc=;
+	b=Dlug7Syq6CymlLT+z2zvJBG7jEXiZPqDyDuq8fB6B9vpiuXJrgk2iiikAD4lRqek7atJ
+	 tP5zqiuEePm0OuBJ7fTXShc4085lUEENzalERoCqiBK+hHLuQKqenlJY9nrdwDGMr7y8a
+	 6MCpenjctNIkIVHSPXnHzZ/G9LBAJbUdxQQG50gv6kcwtiS435FtRya5F9dEpm0HpbEQp
+	 zE0bJ0xO0ypvy3dqEpJty+jbQ6Nw1Xozbm71dmRF21B/X5AI6eWhE+EDP0aYTGNCIEclA
+	 oiqnf+NlWkNtkn80qAmnnRvs1S6EbXO3u462kHtPUaxWL3BHUabgZNoV9XCa/Qdwd2Q==
+ARC-Authentication-Results: i=1; smtp.subspace.kernel.org; 
+	dkim=pass header.d=kernel.org header.i=@kernel.org header.a=rsa-sha256 header.s=k20260515 header.b="L5CiVr/G";
+	arc=none smtp.remote-ip=100.103.45.18
+Received: from smtp.kernel.org (quasi.space.kernel.org [100.103.45.18])
+	(using TLSv1.3 with cipher TLS_AES_256_GCM_SHA384 (256/256 bits)
+	 key-exchange X25519 server-signature ECDSA (prime256v1) server-digest SHA256)
+	(No client certificate requested)
+	by smtp.subspace.kernel.org (Postfix) with ESMTPS id D4912606A324;
+	Sun,  1 Nov 2026 11:04:10 +0000 (UTC)
+Authentication-Results: smtp.subspace.kernel.org;
+	dkim=pass (2048-bit key, unprotected) header.d=kernel.org header.i=@kernel.org header.a=rsa-sha256 header.s=k20260515 header.b=L5CiVr/G
+Received: by smtp.kernel.org (Postfix) with ESMTPSA id AAC401F000C1;
+	Sun,  1 Nov 2026 11:04:06 +0000 (UTC)
+DKIM-Signature: v=1; a=rsa-sha256; c=relaxed/relaxed; d=kernel.org;
+	s=k20260515; t=1793531050;
+	bh=YvFQlOUFIJL8wjzKncMYMsofkDAlkEk9YwsTQ2MFUHc=;
+	h=Subject:From:To:Cc:In-Reply-To:References:Date;
+	b=L5CiVr/Gt/fKSnAbUV4j0TATCnPGEWPLW8svHuajzcZRLKoPaUMy5X6l2mzT24mn+
+	 xRpp6KI27XfsW5cm8imiG54eGTjCbQ1avu71JjBfO6Uwv+rrKebjAUOB1hEFSwBLUR
+	 gTsGXTy1AoTEHbHnPGplBUTzGE5/pTNZDutAX/7TpMp2IkyFqDdqTQ5sBglAzQO3aX
+	 jT4UcUEI6Uzbt8iAW00YOmyqV1yTr+8tZbxsJef1d8ua++GIRBSmkY7/Mbcegi8wuY
+	 bk791VEzRcK/DOmw2fkp7xTBlv+1lr+6FwOudFz4WOg3zaQHMjh4RI1kRYZuaxz77/
+	 FxUpnRx0Uh/tQ==
+X-Mailing-List: devicetree@vger.kernel.org
+List-Id: <devicetree.vger.kernel.org>
+List-Post: <mailto:devicetree@vger.kernel.org>
+List-Help: <mailto:devicetree+help@vger.kernel.org>
+List-Subscribe: <mailto:devicetree+subscribe@vger.kernel.org>
+List-Unsubscribe: <mailto:devicetree+unsubscribe@vger.kernel.org>
+List-Owner: <mailto:devicetree+owner@vger.kernel.org>
+Precedence: list
+MIME-Version: 1.0
+Content-Type: text/plain; charset="utf-8"
+Content-Transfer-Encoding: 7bit
+Subject: Re: [PATCH 2/2] phy: exynos5-usbdrd: Add support for the
+ Exynos5515 usbdrd phy
+From: Manivannan Sadhasivam <mani@kernel.org>
+To: Aiden Isik <aidenisik@member.fsf.org>
+Cc: Vinod Koul <vkoul@kernel.org>, 
+ Neil Armstrong <neil.armstrong@linaro.org>, 
+ Manivannan Sadhasivam <mani@kernel.org>, Rob Herring <robh@kernel.org>, 
+ Krzysztof Kozlowski <krzk+dt@kernel.org>, 
+ Conor Dooley <conor+dt@kernel.org>, 
+ Marek Szyprowski <m.szyprowski@samsung.com>, 
+ Sylwester Nawrocki <s.nawrocki@samsung.com>, 
+ Peter Griffin <peter.griffin@linaro.org>, 
+ Alim Akhtar <alim.akhtar@samsung.com>, 
+ Krzysztof Kozlowski <krzk@kernel.org>, linux-phy@lists.infradead.org, 
+ devicetree@vger.kernel.org, linux-kernel@vger.kernel.org, 
+ linux-arm-kernel@lists.infradead.org, linux-samsung-soc@vger.kernel.org
+In-Reply-To: <20261022-for-next-lucky7-usb-phy-v1-2-2e47f8484bf4@member.fsf.org>
+References: <20261022-for-next-lucky7-usb-phy-v1-0-2e47f8484bf4@member.fsf.org>
+ <20261022-for-next-lucky7-usb-phy-v1-2-2e47f8484bf4@member.fsf.org>
+Date: Sun, 01 Nov 2026 16:34:03 +0530
+Message-Id: <179353104399.2955.18059371046251578542.b4-reply@b4>
+X-Mailer: b4 0.16.0
+X-Developer-Signature: v=1; a=openpgp-sha256; l=333; i=mani@kernel.org;
+ h=from:subject:message-id; bh=k0kivXC91YJ9ydGLFjgg9cV2aYT/3fbfHC2TkzZeQL4=;
+ b=owEBbQGS/pANAwAKAVWfEeb+kc71AcsmYgBq5xylPm/36572fC7jalo3M7lGxtto6fI6GyvDS
+ QmfTEoLEcCJATMEAAEKAB0WIQRnpUMqgUjL2KRYJ5dVnxHm/pHO9QUCauccpQAKCRBVnxHm/pHO
+ 9ei7B/996lzB9IF8yZ1xlFjW/Q9LgKlADFgT+zK7F884JdRlmnuRYi4YD+5xiwF8H3rz+e15C2q
+ JG+CXo0X/Aj/Yvm/kK4m0t+GdYTVNiLvWofC+YarL/m0YIU4ybxZvWsZTIJrj/VE0tLbsBxQmDa
+ dtanz5ce4gLop0Q6/mV7v44Qn3/9GdIcyV4OUaktdACKRDTyXJIlm/NxjsPwIaoYfyKXCkInPc+
+ jZCFGc1ODDYsSVN3mmnAcjwfQan/bR6OLzd1yp1YOPzVn9nkDDG57GwR2y1lhreXKGQGdBvbCvB
+ bw+Z82YI7RvuAIet5jKu7Y8EbuPSjxipnnKHP7XItfdDEufi
+X-Developer-Key: i=mani@kernel.org; a=openpgp;
+ fpr=C668AEC3C3188E4C611465E7488550E901166008
+
+On 2026-10-22 17:46 +0100, Aiden Isik wrote:
+> The Exynos5515 USBDRD PHY is a USB PHY which supports USB Super-Speed
+> and High-Speed. Add support for High-Speed (UTMI+) operation.
+> 
+> Signed-off-by: Aiden Isik <aidenisik@member.fsf.org>
+
+Reviewed-by: Manivannan Sadhasivam <manivannan.sadhasivam@oss.qualcomm.com>
+
+- Mani
+
+
+
+From mboxrd@z Thu Jan  1 00:00:00 1970
+Authentication-Results: smtp.subspace.kernel.org; arc=none smtp.remote-ip=100.103.45.18
+ARC-Seal: i=1; d=subspace.kernel.org; s=arc20261015; a=rsa-sha256; cv=none;
+	t=1794481706;
+	b=VF185SZnGc+Jkomwh4U82T99kSrymmYEdOcvE+VIOSnAGWuHPTH6By6fuYZWog6vNVxL
+	 UfLWIkEtkaY15PdCIJwaoKAEVA1YoV4QcDUlW/sQFGfbMKSmzIm2BQf/oH3b4M0V5Jln1
+	 mW+HWH8y46SHILBqcHpdNlt9Gs1giv6Kth2LhOc96kdUh3Am04tm6IHqOicsmCm7BENlH
+	 0zCDWwDlEEukUboQJlJdt1J38K7L4WTRBXMUEwPNNcYdva36v8/l9T+0rKcKAMj4LA1Kc
+	 TNOn2Sz6UTZibxRXLkMRrFFPbV6ezbs1fCw7YHnYjLGrqpYqbKhNxm8zyiv1EZe9tLQ==
+ARC-Message-Signature: i=1; d=subspace.kernel.org; s=arc20261015;
+	a=rsa-sha256; c=relaxed/relaxed; t=1794481706;
+	h=Received:DKIM-Signature:Date:From:To:Cc:Subject:Message-ID:
+	 References:MIME-Version:Content-Type:Content-Disposition:In-Reply-To;
+	bh=CwOsftxfNPZqsPWmATYl8H3Jcuwt3wJErixQ5+qMlpE=;
+	b=ykd+fLSKQS5xFbmU04Yw1oaINwbfoBy+XF2UkZvFibfQZj8Tu41JPIKDZ9U+mm5yw245
+	 X+RJmCt2sbatP0sOSq2QGDoFyY+bS0A1mUmEVV1qCxrF5v3DNEAMmVrlLCtpdGFTbI4mz
+	 9d9i4Iye+pxv+z2OIZMhMcdcHFT9KaktHcUE5xYHIp4X5qi/bp9y195DmQAYmkWJ5oJqz
+	 UtpCtDOHb+75qwdQj7LvAnw+RDj1pJgGvFMXrK0WdILAr5BYfycwXjR+9jrW7+XrNk7Fr
+	 KE/veMYr/ezh7SPkAp2rRKPsSiwo6bjb7dSaYLgwZ0M93Qc/I9U0roWH7zbFadmOzGQ==
+ARC-Authentication-Results: i=1; smtp.subspace.kernel.org; 
+	dkim=pass header.d=kernel.org header.i=@kernel.org header.a=rsa-sha256 header.s=k20260515 header.b="DyW/n0qa";
+	arc=none smtp.remote-ip=100.103.45.18
+Received: from smtp.kernel.org (quasi.space.kernel.org [100.103.45.18])
+	(using TLSv1.3 with cipher TLS_AES_256_GCM_SHA384 (256/256 bits)
+	 key-exchange X25519 server-signature ECDSA (prime256v1))
+	(No client certificate requested)
+	by smtp.subspace.kernel.org (Postfix) with ESMTPS id ADEB5606A327;
+	Thu, 12 Nov 2026 11:08:26 +0000 (UTC)
+Authentication-Results: smtp.subspace.kernel.org;
+	dkim=pass (2048-bit key) header.d=kernel.org header.i=@kernel.org header.a=rsa-sha256 header.s=k20260515 header.b=DyW/n0qa
+Received: by smtp.kernel.org (Postfix) with ESMTPSA id 7B1711F00A05;
+	Thu, 12 Nov 2026 11:08:25 +0000 (UTC)
+DKIM-Signature: v=1; a=rsa-sha256; c=relaxed/relaxed; d=kernel.org;
+	s=k20260515; t=1794481706;
+	bh=CwOsftxfNPZqsPWmATYl8H3Jcuwt3wJErixQ5+qMlpE=;
+	h=Date:From:To:Cc:Subject:References:In-Reply-To;
+	b=DyW/n0qa91KOXYIdySgHj3eIEbcxiNLeNpFJQeJIhuco7rqZhcUrZWt85zW2HvkZ9
+	 2wHcJEktysymXTF6HagokqiVhCbjwDWD8yix6rDxMSGsopa8pZHnoxnrvLe/8Hz+2u
+	 /Oeg3+Wul0MlRp1g521fXX3TFW07X/L5HX5Qvh0aSubdGVt08DH7GwnuO2LSJ2KXau
+	 RPAXXyI2D8ChNftplFJpDpNSn2iMeD5JkQihuDtFyl16gS3OoJJvQR25xqK55OoY+3
+	 gzGIr1nwOPmi+95UfGmefDWE5eByHd4cmfi1D0Ti6MIdqFXLTfEYjZ7WsHvUTpW7GR
+	 EzmSUwBmBxA8g==
+Date: Thu, 12 Nov 2026 16:38:22 +0530
+From: Vinod Koul <vkoul@kernel.org>
+To: aidenisik@member.fsf.org
+Cc: Neil Armstrong <neil.armstrong@linaro.org>,
+	Manivannan Sadhasivam <mani@kernel.org>,
+	Rob Herring <robh@kernel.org>,
+	Krzysztof Kozlowski <krzk+dt@kernel.org>,
+	Conor Dooley <conor+dt@kernel.org>,
+	Marek Szyprowski <m.szyprowski@samsung.com>,
+	Sylwester Nawrocki <s.nawrocki@samsung.com>,
+	Peter Griffin <peter.griffin@linaro.org>,
+	Alim Akhtar <alim.akhtar@samsung.com>,
+	Krzysztof Kozlowski <krzk@kernel.org>,
+	linux-phy@lists.infradead.org, devicetree@vger.kernel.org,
+	linux-kernel@vger.kernel.org, linux-arm-kernel@lists.infradead.org,
+	linux-samsung-soc@vger.kernel.org
+Subject: Re: [PATCH 2/2] phy: exynos5-usbdrd: Add support for the Exynos5515
+ usbdrd phy
+Message-ID: <avWeJqbpbLcWgq_R@parshuram>
+References: <20261022-for-next-lucky7-usb-phy-v1-0-2e47f8484bf4@member.fsf.org>
+ <20261022-for-next-lucky7-usb-phy-v1-2-2e47f8484bf4@member.fsf.org>
+X-Mailing-List: devicetree@vger.kernel.org
+List-Id: <devicetree.vger.kernel.org>
+List-Post: <mailto:devicetree@vger.kernel.org>
+List-Help: <mailto:devicetree+help@vger.kernel.org>
+List-Subscribe: <mailto:devicetree+subscribe@vger.kernel.org>
+List-Unsubscribe: <mailto:devicetree+unsubscribe@vger.kernel.org>
+List-Owner: <mailto:devicetree+owner@vger.kernel.org>
+Precedence: list
+MIME-Version: 1.0
+Content-Type: text/plain; charset=us-ascii
+Content-Disposition: inline
+In-Reply-To: <20261022-for-next-lucky7-usb-phy-v1-2-2e47f8484bf4@member.fsf.org>
+
+On 22-10-26, 17:46, Aiden Isik via B4 Relay wrote:
+> From: Aiden Isik <aidenisik@member.fsf.org>
+> 
+> The Exynos5515 USBDRD PHY is a USB PHY which supports USB Super-Speed
+> and High-Speed. Add support for High-Speed (UTMI+) operation.
+> 
+> Signed-off-by: Aiden Isik <aidenisik@member.fsf.org>
+> ---
+>  drivers/phy/samsung/phy-exynos5-usbdrd.c | 43 ++++++++++++++++++++++++++++++++
+>  1 file changed, 43 insertions(+)
+> 
+> diff --git a/drivers/phy/samsung/phy-exynos5-usbdrd.c b/drivers/phy/samsung/phy-exynos5-usbdrd.c
+> index f10cf7b6e0aa..8718e8f01e46 100644
+> --- a/drivers/phy/samsung/phy-exynos5-usbdrd.c
+> +++ b/drivers/phy/samsung/phy-exynos5-usbdrd.c
+> @@ -2075,6 +2075,46 @@ static const struct exynos5_usbdrd_phy_drvdata exynos5433_usbdrd_phy = {
+>  	.n_regulators		= ARRAY_SIZE(exynos5_regulator_names),
+>  };
+>  
+> +static const struct exynos5_usbdrd_phy_tuning exynos5515_tunes_utmi_postinit[] = {
+> +	PHY_TUNING_ENTRY_PHY(EXYNOS850_DRD_HSPPARACON,
+> +			     (HSPPARACON_TXVREF | HSPPARACON_TXRISE |
+> +			      HSPPARACON_TXRES |
+> +			      HSPPARACON_TXPREEMPPULSE |
+> +			      HSPPARACON_TXPREEMPAMP |
+> +			      HSPPARACON_TXHSXV | HSPPARACON_TXFSLS |
+> +			      HSPPARACON_SQRX | HSPPARACON_OTG |
+> +			      HSPPARACON_COMPDIS),
+> +			     (FIELD_PREP_CONST(HSPPARACON_TXVREF, 15) |
+> +			      FIELD_PREP_CONST(HSPPARACON_TXRISE, 3) |
+> +			      FIELD_PREP_CONST(HSPPARACON_TXRES, 3) |
+> +			      FIELD_PREP_CONST(HSPPARACON_TXPREEMPPULSE, 0) |
+> +			      FIELD_PREP_CONST(HSPPARACON_TXPREEMPAMP, 3) |
+> +			      FIELD_PREP_CONST(HSPPARACON_TXHSXV, 3) |
+> +			      FIELD_PREP_CONST(HSPPARACON_TXFSLS, 3) |
+> +			      FIELD_PREP_CONST(HSPPARACON_SQRX, 7) |
+> +			      FIELD_PREP_CONST(HSPPARACON_OTG, 2) |
+> +			      FIELD_PREP_CONST(HSPPARACON_COMPDIS, 7))),
+> +	PHY_TUNING_ENTRY_LAST
+> +};
+> +
+> +static const struct exynos5_usbdrd_phy_tuning *exynos5515_tunes[PTS_MAX] = {
+> +	[PTS_UTMI_POSTINIT] = exynos5515_tunes_utmi_postinit,
+> +};
+> +
+> +static const struct exynos5_usbdrd_phy_drvdata exynos5515_usbdrd_phy = {
+> +	.phy_cfg		= phy_cfg_exynos850,
+> +	.n_phy_cfg		= ARRAY_SIZE(phy_cfg_exynos850),
+
+.n_phy_cfg does not exist.. Please fix this
+
+-- 
+~Vinod
+
+From mboxrd@z Thu Jan  1 00:00:00 1970
+Authentication-Results: smtp.subspace.kernel.org; arc=none smtp.remote-ip=185.70.43.167
+ARC-Seal: i=1; d=subspace.kernel.org; s=arc20261015; a=rsa-sha256; cv=none;
+	t=1794488000;
+	b=SamWCeUHO5PdcRb0rxemtbwfZ1VbDLeeSk9s0VMLFS1lXhUfgY0ZwCPoVUSeRpzRbbsc
+	 er0PcfvT59Fdkrdn4z7ADviKD32YFoFFtnNwxzlT8nMM7sWSJl+s4n2orzbkORky+Citb
+	 gxqII/74b5QIu3yJF/iinRtqvCJUG4Oc/1HKv80/vkUlVwMGe1p/cZV2A15PzLmJ2fC5f
+	 GJOJr5Wi2BtzuunPNbIbNOUpT15zhKrn4jSdpBHGfZdknXUEZNkKJC9J8JJK3GgkbqzU2
+	 cMv0Y1Qxx2e0dXl1Yn2BNivr1GsZu3C1ZVFbp09UcrngIzWYaXWucDwngyCg1PxC4FA==
+ARC-Message-Signature: i=1; d=subspace.kernel.org; s=arc20261015;
+	a=rsa-sha256; c=relaxed/relaxed; t=1794488000;
+	h=DMARC-Filter:DKIM-Signature:Date:To:From:Cc:Subject:Message-ID:
+	 In-Reply-To:References:Feedback-ID:X-Pm-Message-ID:MIME-Version:
+	 Content-Type:Content-Transfer-Encoding;
+	bh=jGP1b9jLSQAhw1LFbHdnVE1Cm2LzDCydg1pHvlgHSlU=;
+	b=S6N3iE0ugusS9kHHcTpL2D+k7q/NUR0yJKsH6AdfhhcvjRmzCLBWUJmappw5vkuMH2Ea
+	 +LO04Uc933bgBUy8Yj1b8zAoj4hs4wvhfcq4tcmxHNQ52xnJUpr/tLJw2c+LLPpzUHyMm
+	 LeVlqlmLF4F/1nfLYeTGXrlDjszccyGjac0b+IVz09PX+KzZdQwgNp0mytiWz1Y0hZmjl
+	 cOqYN4hxn1KToiR3Mjyo6XYINn6XNdRIZusLNjpuLWDCmDDWvo9F0Jq9jy2AY86QBPrrO
+	 lYKQBdI0qWOA8szoqcBn9tIbqlGIkcG4rtehHyKZPetJje3khB0NfHb0luQgHOLHv/Q==
+ARC-Authentication-Results: i=1; smtp.subspace.kernel.org; 
+	dmarc=pass header.from=protonmail.com;
+	spf=pass smtp.mailfrom=protonmail.com;
+	dkim=pass header.d=protonmail.com header.i=@protonmail.com header.a=rsa-sha256 header.s=protonmail3 header.b=m0BvharU;
+	arc=none smtp.remote-ip=185.70.43.167
+Received: from mail-43167.protonmail.ch (mail-43167.protonmail.ch [185.70.43.167])
+	(using TLSv1.3 with cipher TLS_AES_256_GCM_SHA384 (256/256 bits)
+	 key-exchange X25519 server-signature ECDSA (prime256v1) server-digest SHA256)
+	(No client certificate requested)
+	by smtp.subspace.kernel.org (Postfix) with ESMTPS id D3604606A333
+	for <devicetree@vger.kernel.org>; Thu, 12 Nov 2026 12:53:19 +0000 (UTC)
+DMARC-Filter: OpenDMARC Filter v1.4.2 smtp.subspace.kernel.org D3604606A333
+Authentication-Results: smtp.subspace.kernel.org; dmarc=pass (p=quarantine dis=none) header.from=protonmail.com
+Authentication-Results: smtp.subspace.kernel.org; spf=pass smtp.mailfrom=protonmail.com
+Authentication-Results: smtp.subspace.kernel.org;
+	dkim=pass (2048-bit key, unprotected) header.d=protonmail.com header.i=@protonmail.com header.a=rsa-sha256 header.s=protonmail3 header.b=m0BvharU
+DKIM-Signature: v=1; a=rsa-sha256; c=relaxed/relaxed; d=protonmail.com;
+	s=protonmail3; t=1794487998; x=1794747198;
+	bh=jGP1b9jLSQAhw1LFbHdnVE1Cm2LzDCydg1pHvlgHSlU=;
+	h=Date:To:From:Cc:Subject:Message-ID:In-Reply-To:References:
+	 Feedback-ID:From:To:Cc:Date:Subject:Reply-To:Feedback-ID:
+	 Message-ID:BIMI-Selector;
+	b=m0BvharUtArG4OstXIzrvNfYNCC4VZhvXTlvV9msTyo7x6bfiVWEAQE3QcXUBin17
+	 ub8mMN8L6PHCPEYXlNqEhJS7oBDtkHv3VVY5cd/r7f1MAqwfu7EMSRcowTj2HnZtnl
+	 LU/ZuilRJb+1nmqI6MvC5mGv8VCGVWCVpgKVgIRozLTAo6XVcdxBqwKtgsMlhC+y3v
+	 vR995jHgD6DhGvPmkZrSkwqnulBRwduA0fs4FezDJJJpflEH0e5gELUVYFkWTQ+hMV
+	 No907ESqdTkXIgLwP98X69v9GqQNY3NLuAhM+BkS2IPvKHYpetIGwegv/3QMr8da3o
+	 SLmaVZkaNGGFA==
+Date: Thu, 12 Nov 2026 12:53:13 +0000
+To: Vinod Koul <vkoul@kernel.org>
+From: Aiden Isik <aidenisik@protonmail.com>
+Cc: aidenisik@member.fsf.org, Neil Armstrong <neil.armstrong@linaro.org>, Manivannan Sadhasivam <mani@kernel.org>, Rob Herring <robh@kernel.org>, Krzysztof Kozlowski <krzk+dt@kernel.org>, Conor Dooley <conor+dt@kernel.org>, Marek Szyprowski <m.szyprowski@samsung.com>, Sylwester Nawrocki <s.nawrocki@samsung.com>, Peter Griffin <peter.griffin@linaro.org>, Alim Akhtar <alim.akhtar@samsung.com>, Krzysztof Kozlowski <krzk@kernel.org>, linux-phy@lists.infradead.org, devicetree@vger.kernel.org, linux-kernel@vger.kernel.org, linux-arm-kernel@lists.infradead.org, linux-samsung-soc@vger.kernel.org
+Subject: Re: [PATCH 2/2] phy: exynos5-usbdrd: Add support for the Exynos5515 usbdrd phy
+Message-ID: <Dhrinh2IqyBByHLyFp_SHX9igTjQgKk4G62C1vp6tHdO8QkM4kiFDLaExxnZeljVMXJ8YksFrLRDRT9voAj6LiJYqPvrUg3nFVNFzi7C9Bc=@protonmail.com>
+In-Reply-To: <avWeJqbpbLcWgq_R@parshuram>
+References: <20261022-for-next-lucky7-usb-phy-v1-0-2e47f8484bf4@member.fsf.org> <20261022-for-next-lucky7-usb-phy-v1-2-2e47f8484bf4@member.fsf.org> <avWeJqbpbLcWgq_R@parshuram>
+Feedback-ID: 46524699:user:proton
+X-Pm-Message-ID: cb3b8ddeefb938cd47e6dcf3bc37b5939fef5922
+X-Mailing-List: devicetree@vger.kernel.org
+List-Id: <devicetree.vger.kernel.org>
+List-Post: <mailto:devicetree@vger.kernel.org>
+List-Help: <mailto:devicetree+help@vger.kernel.org>
+List-Subscribe: <mailto:devicetree+subscribe@vger.kernel.org>
+List-Unsubscribe: <mailto:devicetree+unsubscribe@vger.kernel.org>
+List-Owner: <mailto:devicetree+owner@vger.kernel.org>
+Precedence: list
+MIME-Version: 1.0
+Content-Type: text/plain; charset=utf-8
+Content-Transfer-Encoding: quoted-printable
+
+Hi Vinod,
+
+> .n_phy_cfg does not exist.. Please fix this
+
+As stated in the cover letter, this is introduced by dependency [1]:
+
+> This patchset also depends on [1], due to using an
+> exynos5_usbdrd_phy_drvdata member > (.n_phy_cfg) which was introduced to =
+fix
+> an out-of-bounds access bug.
+
+> [1] - https://lore.kernel.org/all/20261020063559.3530901-1-selvarasu.g@sa=
+msung.com/
+
+Which has since been merged by yourself. I assume you just
+looked at these patches in a different order so saw mine first?
+
+Kind Regards,
+- Aiden Isik
+
+From mboxrd@z Thu Jan  1 00:00:00 1970
+Authentication-Results: smtp.subspace.kernel.org; arc=none smtp.remote-ip=100.103.45.18
+ARC-Seal: i=1; d=subspace.kernel.org; s=arc20261015; a=rsa-sha256; cv=none;
+	t=1794492229;
+	b=oG4l2WKn5ypyXEp4wCgPUmXfhx0f8qu58aqZB0yU2jVLcL+3a6mzB/RoyMSuOnLG1uTB
+	 uk6zBSDYdaAnbEcF2h7IjCJlVnuCl8KDWNAI7GTb9pLLQEfLizixBiaG3AlqOJjimiBN6
+	 dAULwZ0IsWBzUdUkDAFM/ATEDFQmZyb4tczSTEWQEGsEGg8qKHcK0LwClN5BopOKMgR7R
+	 SGrUbg3oYf4qk1GDZ4n75hE4AvW2M50LFHjVQMYfvbmtOkHqbaL2e8sgP7lpKK/GcTwCu
+	 H//na6IW7Q1Wa5UfnumtKjj6umus+nlVVTMV9qdmoLSMayrSM7Lon/Se5NzS/P/Hz4w==
+ARC-Message-Signature: i=1; d=subspace.kernel.org; s=arc20261015;
+	a=rsa-sha256; c=relaxed/relaxed; t=1794492229;
+	h=Received:DKIM-Signature:Date:From:To:Cc:Subject:Message-ID:
+	 References:MIME-Version:Content-Type:Content-Disposition:In-Reply-To;
+	bh=m4qjcb8gdZJwkaxEoXzAOBIqfyt8ugrUmG3Eiv5qTnQ=;
+	b=mKeJDUu0riPuseDThNiigMcurjtF5t50ZtEQxtRoS8xre5b7MRrCsI0SwjAcLZnHWRDL
+	 7jJiUfduU17h7PhrpE3eXfoHKCFfqtfgYSmTaz4heIZPTz/g9icILrqads1RdHuPMCU8W
+	 gMJzWd7kS31+yEWcgTsnbbOgBGmiWlb+azfO0y+2Hm2qq3uyrpVxN1+mQ/IBz068V84+w
+	 q4j5wJCpcL/VOfRK/6fiuAcKZoMAW1TG5aLevQOdM+1bR7WibcU07bDs9CfXlbDAM8Z/J
+	 Ak2lt2c9W7tXguolAfWznMDCQN1pDA0UHXi0XyN+iUu50gbZiSxk1sETriE+UCef4ug==
+ARC-Authentication-Results: i=1; smtp.subspace.kernel.org; 
+	dkim=pass header.d=kernel.org header.i=@kernel.org header.a=rsa-sha256 header.s=k20260515 header.b=g16WEPmL;
+	arc=none smtp.remote-ip=100.103.45.18
+Received: from smtp.kernel.org (quasi.space.kernel.org [100.103.45.18])
+	(using TLSv1.3 with cipher TLS_AES_256_GCM_SHA384 (256/256 bits)
+	 key-exchange X25519 server-signature ECDSA (prime256v1))
+	(No client certificate requested)
+	by smtp.subspace.kernel.org (Postfix) with ESMTPS id B0C3260A261C;
+	Thu, 12 Nov 2026 14:03:49 +0000 (UTC)
+Authentication-Results: smtp.subspace.kernel.org;
+	dkim=pass (2048-bit key) header.d=kernel.org header.i=@kernel.org header.a=rsa-sha256 header.s=k20260515 header.b=g16WEPmL
+Received: by smtp.kernel.org (Postfix) with ESMTPSA id 495D01F00A05;
+	Thu, 12 Nov 2026 14:03:47 +0000 (UTC)
+DKIM-Signature: v=1; a=rsa-sha256; c=relaxed/relaxed; d=kernel.org;
+	s=k20260515; t=1794492229;
+	bh=m4qjcb8gdZJwkaxEoXzAOBIqfyt8ugrUmG3Eiv5qTnQ=;
+	h=Date:From:To:Cc:Subject:References:In-Reply-To;
+	b=g16WEPmLJh2qfr1y0FgQLLw3UDj+I8Xs57kLoCCMeud5BUl5MzWwBLwMzXZO3Dtrt
+	 Kp5UWBp/duCls8fuuCh011u2HBXX6esYppxVKEt45L9eStIrRL7Rf0kpHTZeGEy/iS
+	 SEy/JvO10r/qLQ6VvxOVNHjIpPMj2ttl+zR1zpykqEVjD0fo43ybVmC7fkRT/aS1pY
+	 Au9dRXTw4Fexd+5rBiWz4zo7cHPOIqACnpdMVOYCeoZDxThBgHobl2L+9BbT1xNqgd
+	 ZFaM/tUt6BBetfGfopq1EOkI9MPfHfLeUeWn3lXZsGwBkc0NyM0j+fVAyItEUiL4Qg
+	 UOT4O6qRePA4A==
+Date: Thu, 12 Nov 2026 19:33:43 +0530
+From: Vinod Koul <vkoul@kernel.org>
+To: Aiden Isik <aidenisik@protonmail.com>
+Cc: aidenisik@member.fsf.org, Neil Armstrong <neil.armstrong@linaro.org>,
+	Manivannan Sadhasivam <mani@kernel.org>,
+	Rob Herring <robh@kernel.org>,
+	Krzysztof Kozlowski <krzk+dt@kernel.org>,
+	Conor Dooley <conor+dt@kernel.org>,
+	Marek Szyprowski <m.szyprowski@samsung.com>,
+	Sylwester Nawrocki <s.nawrocki@samsung.com>,
+	Peter Griffin <peter.griffin@linaro.org>,
+	Alim Akhtar <alim.akhtar@samsung.com>,
+	Krzysztof Kozlowski <krzk@kernel.org>,
+	linux-phy@lists.infradead.org, devicetree@vger.kernel.org,
+	linux-kernel@vger.kernel.org, linux-arm-kernel@lists.infradead.org,
+	linux-samsung-soc@vger.kernel.org
+Subject: Re: [PATCH 2/2] phy: exynos5-usbdrd: Add support for the Exynos5515
+ usbdrd phy
+Message-ID: <avXHP-GPIRXqFkEv@parshuram>
+References: <20261022-for-next-lucky7-usb-phy-v1-0-2e47f8484bf4@member.fsf.org>
+ <20261022-for-next-lucky7-usb-phy-v1-2-2e47f8484bf4@member.fsf.org>
+ <avWeJqbpbLcWgq_R@parshuram>
+ <Dhrinh2IqyBByHLyFp_SHX9igTjQgKk4G62C1vp6tHdO8QkM4kiFDLaExxnZeljVMXJ8YksFrLRDRT9voAj6LiJYqPvrUg3nFVNFzi7C9Bc=@protonmail.com>
+X-Mailing-List: devicetree@vger.kernel.org
+List-Id: <devicetree.vger.kernel.org>
+List-Post: <mailto:devicetree@vger.kernel.org>
+List-Help: <mailto:devicetree+help@vger.kernel.org>
+List-Subscribe: <mailto:devicetree+subscribe@vger.kernel.org>
+List-Unsubscribe: <mailto:devicetree+unsubscribe@vger.kernel.org>
+List-Owner: <mailto:devicetree+owner@vger.kernel.org>
+Precedence: list
+MIME-Version: 1.0
+Content-Type: text/plain; charset=us-ascii
+Content-Disposition: inline
+In-Reply-To: <Dhrinh2IqyBByHLyFp_SHX9igTjQgKk4G62C1vp6tHdO8QkM4kiFDLaExxnZeljVMXJ8YksFrLRDRT9voAj6LiJYqPvrUg3nFVNFzi7C9Bc=@protonmail.com>
+
+On 12-11-26, 12:53, Aiden Isik wrote:
+> Hi Vinod,
+> 
+> > .n_phy_cfg does not exist.. Please fix this
+> 
+> As stated in the cover letter, this is introduced by dependency [1]:
+> 
+> > This patchset also depends on [1], due to using an
+> > exynos5_usbdrd_phy_drvdata member > (.n_phy_cfg) which was introduced to fix
+> > an out-of-bounds access bug.
+> 
+> > [1] - https://lore.kernel.org/all/20261020063559.3530901-1-selvarasu.g@samsung.com/
+> 
+> Which has since been merged by yourself. I assume you just
+> looked at these patches in a different order so saw mine first?
+
+Yep, picked now
+
+-- 
+~Vinod
+

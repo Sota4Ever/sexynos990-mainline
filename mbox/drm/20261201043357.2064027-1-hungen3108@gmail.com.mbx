@@ -1,0 +1,1363 @@
+From mboxrd@z Thu Jan  1 00:00:00 1970
+Authentication-Results: smtp.subspace.kernel.org; arc=none smtp.remote-ip=209.85.214.181
+ARC-Seal: i=1; d=subspace.kernel.org; s=arc20261015; a=rsa-sha256; cv=none;
+	t=1796099647;
+	b=o11vJyCp7E7OmHMvUmQHzwiGNjIY+r8YlhW92ZMSj+xEW/y/D+/O8gW1B3OX9lkybZW1
+	 rGTUzFxSr9XZ+LIwlA2/GpLx4eSZAY65fbsHTQIeOphfwEhNur52xnt0iT507irOmiyup
+	 YsmYrZ2kxjHxxGwfPjYyTOICf0CTrfIrmeOiQycZJaSHn1v0xrflaZ7cI/SYl6smQIFuZ
+	 XkCKUG+SXblVZkZjI4Im7+PMkZdHjaaH5oDK6pZPK3E7LaSf5GPHOBK7lWB2+wx5msgUr
+	 cNgkg/8UTgXxJbJii0rP269dvib2vyd8znb64Sna/aDoaKej/BADNJxbNuE2e4F5jww==
+ARC-Message-Signature: i=1; d=subspace.kernel.org; s=arc20261015;
+	a=rsa-sha256; c=relaxed/relaxed; t=1796099647;
+	h=DMARC-Filter:Received:DKIM-Signature:X-Google-DKIM-Signature:
+	 X-Forwarded-Encrypted:X-Gm-Message-State:X-Gm-Gg:X-Received:Received:
+	 From:To:Cc:Subject:Date:Message-ID:X-Mailer:MIME-Version:
+	 Content-Transfer-Encoding;
+	bh=U+7F0NLy15xDmvpVHs5UBA2SbGYS2rL4iDwsgmfj6oI=;
+	b=Gr3bzkR3Wx4WlfU1QgdRCF3NTHLko+zjm6i9yiGMALT/HxBIINZp6N3KNOGyYlf3L94a
+	 lVZffINkRwYpAfGlXLP/1RUnRKcXCgHqVcrUp5WSQrib0h3myuBLpYbzt/2JJiSNBKrZX
+	 BTBrcELdyFPLp75+oL0q9rtVaAEFFvg2lBGqwYKIU3fr4oNUtYd7sx7mtVnkzlUOPz9gl
+	 eq0JHZ05dgkPQHB9eCBJ9obbij2cdnQrkZboHXCSTikCwl+m94UVJWFqnY5ZjmohWnB76
+	 dOzpAgv8jCc0fBLhcIAeJtAzRwm3OoiZYIqxTAWHNwF1uq56GVXqVNMeu8CuhCpyTTA==
+ARC-Authentication-Results: i=1; smtp.subspace.kernel.org; 
+	dmarc=pass header.from=gmail.com;
+	spf=pass smtp.mailfrom=gmail.com;
+	dkim=pass header.d=gmail.com header.i=@gmail.com header.a=rsa-sha256 header.s=20260707 header.b=iblnHY6Z;
+	arc=none smtp.remote-ip=209.85.214.181
+Received: from mail-pl1-f181.google.com (mail-pl1-f181.google.com [209.85.214.181])
+	(using TLSv1.3 with cipher TLS_AES_128_GCM_SHA256 (128/128 bits)
+	 key-exchange X25519 server-signature ECDSA (prime256v1) server-digest SHA256)
+	(No client certificate requested)
+	by smtp.subspace.kernel.org (Postfix) with ESMTPS id DD328606A325
+	for <linux-samsung-soc@vger.kernel.org>; Tue,  1 Dec 2026 04:34:06 +0000 (UTC)
+DMARC-Filter: OpenDMARC Filter v1.4.2 smtp.subspace.kernel.org DD328606A325
+Authentication-Results: smtp.subspace.kernel.org; dmarc=pass (p=none dis=none) header.from=gmail.com
+Authentication-Results: smtp.subspace.kernel.org; spf=pass smtp.mailfrom=gmail.com
+Authentication-Results: smtp.subspace.kernel.org;
+	dkim=pass (2048-bit key) header.d=gmail.com header.i=@gmail.com header.a=rsa-sha256 header.s=20260707 header.b=iblnHY6Z
+Received: by mail-pl1-f181.google.com with SMTP id d9443c01a7336-2f04e3bf46dso84588575ad.2
+        for <linux-samsung-soc@vger.kernel.org>; Mon, 30 Nov 2026 20:34:06 -0800 (PST)
+DKIM-Signature: v=1; a=rsa-sha256; c=relaxed/relaxed;
+        d=gmail.com; s=20260707; t=1796099646; x=1796704446; darn=vger.kernel.org;
+        h=content-transfer-encoding:mime-version:message-id:date:subject:cc
+         :to:from:from:to:cc:subject:date:message-id:reply-to:content-type;
+        bh=U+7F0NLy15xDmvpVHs5UBA2SbGYS2rL4iDwsgmfj6oI=;
+        b=iblnHY6ZkZZecezBwAwG8Ey5J/OAAFZXdmVVwEQxBeRufUtkC7Lcl3tTwE8PyPmtQp
+         LtVAagyG/LB8jOIcUGtw4JhrHzkkiOHQDQLsGP6F/xnOYBM/sYaLMPsn7oYWzbN51O3i
+         Uww3iXxF9WSxN3Vd/iawFIFaV88yPH/PJEwoT/s3TD5TobxvKeSbrO2RtvUmjiEMzsXy
+         tXO9JDBrMK8qShEkfaPVaaSZYDHIL0OuLxBMGt2Jt2euwVcq4HCZtXIDzFdNl4E2YDIB
+         lBoW8wg1mHgeYGG4Hyt9NP5qC75GIfnmm4JzKaEiyttsZSsr2d+yHVjGoAAYh8tVi/br
+         QYqA==
+X-Google-DKIM-Signature: v=1; a=rsa-sha256; c=relaxed/relaxed;
+        d=1e100.net; s=20260707; t=1796099646; x=1796704446;
+        h=content-transfer-encoding:mime-version:message-id:date:subject:cc
+         :to:from:x-gm-gg:x-gm-message-state:from:to:cc:subject:date
+         :message-id:reply-to:content-type;
+        bh=U+7F0NLy15xDmvpVHs5UBA2SbGYS2rL4iDwsgmfj6oI=;
+        b=TcA7nxUSq3zktjBJSisqdj6Zfr1ZallLdsySOT4U9C+PCg+CJEgyb3XbRzdmKOOOik
+         lt27lOOKn3WtzTuUIx3eOudcmXeGfK2V1j+fZsIO4qgIN+HmSTrqKYjx9BZjuYML/6bO
+         DWaOfgP3SGgtLGGzTaSruJ95TLKxTFEEk14U2wOJ5x0Pqx9nbBpquYsqVh9UbBlvFARM
+         +TI+7BnwAiOEvhAq6+IElwf1IM2FjAtI2/kFcbloVbvGwaQPvqJiwo3ozuc07xfbA/FP
+         ZvGYXqRJeFZxdj2vdEcX77LEcc51vqtUaXuWsvIvfTA5+TUuy963ll7EUGpa3PzrAaAG
+         jINQ==
+X-Forwarded-Encrypted: i=1; AL+hErGcJ6yDOoD2u5Jo6mO2m2quuz2ZesKqrMG+pnK7DtDWGaRg7UNQVU5EhmR90mMKt4mymPw8IMdmZurfqVpbFdljMQ==@vger.kernel.org
+X-Gm-Message-State: APuU4Z8T+u9oHvEy72dHJnKI8frw5wWexmZfhgp5Yhj/uXj1mbynsJqf
+	+aMD3B5kmfiuHQZQq3ARHUCX0QVhojBfApGmlkFfwrki2ovGovncHotz
+X-Gm-Gg: AZFdTZdTuAjrTh4VPdRjLOm/7aXF6zSkbiUXZTaPGPZXJu/d8TD/8UWDycQwIydS7FS
+	wgPDfGOrBfqaXKHqKBLiHoG1Y4z7y+v9l0KcjEqihGUoUlrhoqyOvce7K1Uc26Br6n9ftPPBkEv
+	kKqPP7t/Q19RjAwsVTQbPOpowDCAToIxjVoHNv+dhi7H623lLSev9EUQvb3HPqyyjJRVMpJtUu7
+	Npbib6omxHTjlcAbCcboSI4RgxpvpJF/eqgm/bjBhs8uA+clMUmboFuiHnozPG13vlF88gmLsPx
+	14l68C90WInT7Vw8s6/ndLwAixmygCUvYldaWK2qSqbTV7OjEq4OuV1Oz3xpAqWE0rFe8ZQL9E4
+	WRmdMDEkCMw1ZLTDyjiLejLg8l6CMBmXbI0DeGiwKwwm9E2KBVc0lSUc75DSWjNx17iNQpqUqgI
+	/yYEcO0FysiHv8qM0uO8ms6tJlvLSRnRLHiWRmPxvjibuv60O2djNzwYEv/qJbeSWbiN9Um1C6l
+	mQ/jWQ9hRCXCfqb9OiKccf5F5hbjLGia1dxUto9Wy+Kv5BMcR71mtWzuG7YmIhg7ukNTERLkym0
+	pUOpongsxCZbvxFwjTenNUcgwcv73y897vaUvSuaawdEVuunK6OfirMkMXki6KdkQMcbX9smVQo
+	54IBlfPNTlWw/EDS1Z4pb20JaZ3SnST5Ru5p10slOMA==
+X-Received: by 2002:a17:903:1ce:b0:2dd:ad74:ac1d with SMTP id d9443c01a7336-2f03f1ea44bmr381944325ad.24.1796099646230;
+        Mon, 30 Nov 2026 20:34:06 -0800 (PST)
+Received: from NB150512.ADVANTECH.CORP (180-177-145-62.dynamic.kbronet.com.tw. [180.177.145.62])
+        by smtp.gmail.com with ESMTPSA id d9443c01a7336-2f03f191464sm180000515ad.1.2026.11.30.20.34.02
+        (version=TLS1_3 cipher=TLS_AES_256_GCM_SHA384 bits=256/256);
+        Mon, 30 Nov 2026 20:34:05 -0800 (PST)
+From: Hsieh Hung-En <hungen3108@gmail.com>
+To: neil.armstrong@linaro.org,
+	jesszhan0024@gmail.com,
+	dianders@chromium.org
+Cc: maarten.lankhorst@linux.intel.com,
+	mripard@kernel.org,
+	tzimmermann@suse.de,
+	airlied@gmail.com,
+	simona@ffwll.ch,
+	hoegeun.kwon@samsung.com,
+	human.hwang@samsung.com,
+	dh09.lee@samsung.com,
+	treding@nvidia.com,
+	andrzej.hajda@intel.com,
+	dri-devel@lists.freedesktop.org,
+	linux-samsung-soc@vger.kernel.org,
+	linux-kernel@vger.kernel.org,
+	Hsieh Hung-En <hungen3108@gmail.com>
+Subject: [PATCH 0/2] drm/panel: samsung-s6e3ha2: Convert to mipi_dsi_*_multi()
+Date: Tue,  1 Dec 2026 12:33:55 +0800
+Message-ID: <20261201043357.2064027-1-hungen3108@gmail.com>
+X-Mailer: git-send-email 2.43.0
+X-Mailing-List: linux-samsung-soc@vger.kernel.org
+List-Id: <linux-samsung-soc.vger.kernel.org>
+List-Post: <mailto:linux-samsung-soc@vger.kernel.org>
+List-Help: <mailto:linux-samsung-soc+help@vger.kernel.org>
+List-Subscribe: <mailto:linux-samsung-soc+subscribe@vger.kernel.org>
+List-Unsubscribe: <mailto:linux-samsung-soc+unsubscribe@vger.kernel.org>
+List-Owner: <mailto:linux-samsung-soc+owner@vger.kernel.org>
+Precedence: list
+MIME-Version: 1.0
+Content-Transfer-Encoding: 8bit
+
+This series converts the Samsung S6E3HA2 MIPI-DSI panel driver to the
+mipi_dsi_*_multi() helpers and fixes an error-handling bug in
+s6e3ha2_disable() beforehand:
+
+- Patch 1 fixes s6e3ha2_disable() so that DCS command failures are logged
+  and ignored rather than returning early and leaving panel->enabled set.
+- Patch 2 converts the driver to mipi_dsi_*_multi(), removing the custom
+  hidden-return macros and deprecated MIPI DSI helpers. Patch 2 is
+  intended to be a functional no-op apart from error logging; see the
+  patch notes for how the command sequences were verified.
+
+Note: While converting s6e3ha2_enable(), I noticed that it calls
+s6e3ha2_test_key_on_f0(), then calls the brightness update sequence
+which ends with s6e3ha2_test_key_off_f0(). As a result, the subsequent
+commands (s6e3ha2_aor_control() through s6e3ha2_test()) are sent after
+the F0 test key has been locked, followed by a second
+s6e3ha2_test_key_off_f0() call. I intentionally left this command
+sequence unchanged to avoid altering existing hardware behavior without
+access to the panel. Please let me know if this should be handled
+differently.
+
+Compile-tested on arm64 with W=1, building each patch individually; not
+tested on hardware.
+
+Hsieh Hung-En (2):
+  drm/panel: samsung-s6e3ha2: Ignore DCS errors in disable()
+  drm/panel: samsung-s6e3ha2: Use mipi_dsi_*_multi() functions
+
+ drivers/gpu/drm/panel/panel-samsung-s6e3ha2.c | 286 ++++++++----------
+ 1 file changed, 124 insertions(+), 162 deletions(-)
+
+
+base-commit: 5de4885dae61a0e1708402e1fbf8f9d600ef1f4f
+-- 
+2.43.0
+
+
+From mboxrd@z Thu Jan  1 00:00:00 1970
+Authentication-Results: smtp.subspace.kernel.org; arc=none smtp.remote-ip=209.85.214.181
+ARC-Seal: i=1; d=subspace.kernel.org; s=arc20261015; a=rsa-sha256; cv=none;
+	t=1796099651;
+	b=WIlahpQSa8u/Z7l3dRCXVFyx5UI2YCyEt/cw/xwmfRbeAavyFs2JNEx02naJu98SPZ2g
+	 YbFcF5dWZbv20hkv0/0aJ3mBQX4D1Gj3uDM0z4179vi5KFDS3/39J51rUR3ilCD36GFMA
+	 C9dotVyI0pLQmfKcgwmn5r984pbEhypHANVqTHCdwLXO0vV7+SUWC4ogbXjtUdg9oP4ml
+	 z5IaJDXzseSCEoDInH5N70RU0mk9GRqILlkF8iynKK89SrGKT6SkdG8w0NeWGRB95yNTn
+	 6YAdQOKXUFbahRW40wXihXWSMP3Jb9NrLk1cv843D0XBHxWHfL4aLKcQEIluGmIUvBw==
+ARC-Message-Signature: i=1; d=subspace.kernel.org; s=arc20261015;
+	a=rsa-sha256; c=relaxed/relaxed; t=1796099651;
+	h=DMARC-Filter:Received:DKIM-Signature:X-Google-DKIM-Signature:
+	 X-Forwarded-Encrypted:X-Gm-Message-State:X-Gm-Gg:X-Received:Received:
+	 From:To:Cc:Subject:Date:Message-ID:X-Mailer:In-Reply-To:References:
+	 MIME-Version:Content-Transfer-Encoding;
+	bh=BeDgQem4PyEOkNNWtTfQRVw7904bAA3r4Wy4RmjlnX0=;
+	b=bijK24Ra0rhds83nKaPQiyfJJDPquUD6hcUwneqPJjLoTfs7dIAts8pPJsaZ9D0laDJj
+	 ovUZBu3pBMJ+5v6RqJQA7MC826o7BSc+KmyJN+2Xnr+bakx2/NHv/vEW7sRkLQ7K1S0K9
+	 d4BSbY9A3ZPNIJHdyfSvbcsAVJDgHaT5jFluQKP/iBDyksRZQ8rsrhRFFcoDF481yAacW
+	 q07nJEVrwutyfwv4/H5i8iFNE/sE6nqVCZSXdrxI4Pnk5TmIPRL1H3f4kTTqcStmsk+Jc
+	 co6SSbp5Je6pR4lIsq/y8F3L6g8mK+mJ6pk486BkWWKgS1wYT3koXzndVESUMlFFgwQ==
+ARC-Authentication-Results: i=1; smtp.subspace.kernel.org; 
+	dmarc=pass header.from=gmail.com;
+	spf=pass smtp.mailfrom=gmail.com;
+	dkim=pass header.d=gmail.com header.i=@gmail.com header.a=rsa-sha256 header.s=20260707 header.b=wCG1RCLJ;
+	arc=none smtp.remote-ip=209.85.214.181
+Received: from mail-pl1-f181.google.com (mail-pl1-f181.google.com [209.85.214.181])
+	(using TLSv1.3 with cipher TLS_AES_128_GCM_SHA256 (128/128 bits)
+	 key-exchange X25519 server-signature ECDSA (prime256v1) server-digest SHA256)
+	(No client certificate requested)
+	by smtp.subspace.kernel.org (Postfix) with ESMTPS id B267C606A325
+	for <linux-samsung-soc@vger.kernel.org>; Tue,  1 Dec 2026 04:34:10 +0000 (UTC)
+DMARC-Filter: OpenDMARC Filter v1.4.2 smtp.subspace.kernel.org B267C606A325
+Authentication-Results: smtp.subspace.kernel.org; dmarc=pass (p=none dis=none) header.from=gmail.com
+Authentication-Results: smtp.subspace.kernel.org; spf=pass smtp.mailfrom=gmail.com
+Authentication-Results: smtp.subspace.kernel.org;
+	dkim=pass (2048-bit key) header.d=gmail.com header.i=@gmail.com header.a=rsa-sha256 header.s=20260707 header.b=wCG1RCLJ
+Received: by mail-pl1-f181.google.com with SMTP id d9443c01a7336-2f11330e550so21225085ad.0
+        for <linux-samsung-soc@vger.kernel.org>; Mon, 30 Nov 2026 20:34:10 -0800 (PST)
+DKIM-Signature: v=1; a=rsa-sha256; c=relaxed/relaxed;
+        d=gmail.com; s=20260707; t=1796099650; x=1796704450; darn=vger.kernel.org;
+        h=content-transfer-encoding:mime-version:references:in-reply-to
+         :message-id:date:subject:cc:to:from:from:to:cc:subject:date
+         :message-id:reply-to:content-type;
+        bh=BeDgQem4PyEOkNNWtTfQRVw7904bAA3r4Wy4RmjlnX0=;
+        b=wCG1RCLJGlXgBxxooGEQRtaM3iq+i59EJt/rjpv7EFj1fAzn8n+64koAhdTGgyLBWS
+         Bl2ixwQFTW4zHzjET2iwSLGkZnbsSSG26kOadR0qitaqsRG8g1DKMsPHVg4XivbNxI5+
+         KfPGbF3ovok+kxr27oHuE9Fzx16b+BZGibljNLk8YosvhxpgFebX4vSq8MKtv1gcQW1Z
+         3K3I6SZfuwKT5liWZpK7cTMb2McS1hd8uRfu2km6xEUGRblTpnbpJJgxrePJVvSa8ecp
+         xCq7t5Gd20eTBSeoZiDn7a+key6Z0uWmM0q9KM3E5cG97GzHn5pkCb/hiJcNjHyaD/mI
+         sKVg==
+X-Google-DKIM-Signature: v=1; a=rsa-sha256; c=relaxed/relaxed;
+        d=1e100.net; s=20260707; t=1796099650; x=1796704450;
+        h=content-transfer-encoding:mime-version:references:in-reply-to
+         :message-id:date:subject:cc:to:from:x-gm-gg:x-gm-message-state:from
+         :to:cc:subject:date:message-id:reply-to:content-type;
+        bh=BeDgQem4PyEOkNNWtTfQRVw7904bAA3r4Wy4RmjlnX0=;
+        b=qs4fvSz6SDD1EoY0NsfyEVeMizAcBaIBp/wuoHdC4PUG7lrrplXUQn45brABBvUzRA
+         oSAg7otLDpWumaWR/w6L/P90Vx0KHXYNSz7Arw1x+VdhcGklwxr189Ej8b251ujZlrku
+         kMLJiIpJLqjI0BceGxvVFaeXBIrbqUQSWciH68/pq1wRae903ri19b9ayTD0mhOpV49D
+         rWhyndlk2B+YGJI+cjBEFyudaXOcqxcEOzGdUv4M6aQu2ZdMJVNHVCxkCIQ4NuM7f5Pp
+         UDylU9kNAvzygwWHWH1f/Av1PiZH2l9lsoXr3aUVzWRBjQhoxMjwDbQPtpNScG0KwkZw
+         3v9w==
+X-Forwarded-Encrypted: i=1; AL+hErG0mkQKs76G4IVcpBpFJr7L72olSI8MeaqMffJe5BLoxjIx3vATuGqXz/6F8fx3Ya7w0zN69eydpCQ8LPK9ozEWUQ==@vger.kernel.org
+X-Gm-Message-State: APuU4Z+YWYUOr/XPQQKsFNK12mrk6Bf8obqtf01lPtfDKyP0LipdaOZI
+	PPPvzdmcdsUaLe/Sj543nvVSOjpBGjcuJjIAGUAMY9y1FAd1SItm+6px
+X-Gm-Gg: AZFdTZevje23Boa36di/VEqRfsZsDt9iO90eVhXw2g/bte/QkTDN6S3qotk3B++pDAI
+	3wsoT0HE/U21dmZTh2WROhd6mKq+aJ05G+pYNJnpyYfpU5zbSdADoP1KeE7N5FOgtsF5Y9TTsWn
+	NDz5Dlun/mR7peIt0z3qH6U9VxPkMGvuVgUo7ETJ3XisCo+rv9rmTkAy/Jvdn0xe30LdZi3Y+D8
+	n1AYkehBcfibIDmwaYy/Rb0pRdVM1DrGKBcTfaapjaW+dSD1H2BmqO8qnSYltbhGGr5Y1eORf4E
+	XQq6QsStONQH2c0r/xQla+fakz+sm6eQkvFy2EQ11ZvCx9z+IezuDZdsYgn92S7L8cAb8MwexwI
+	rWjBRX25tBOMVWvNJwBndPEHqhZJsCqMLlvn79p/BhxolVFroy+6sCYQ+Jfee709+s1CMLBYi2L
+	aR1Umz5G5dkDL8G2lSjHNUp4sCYEloEg98AO/0wegSGxryxVIcGuXd0wEXTMc7BHq8mCPwOWptV
+	ws5Ch0EIxsb38OLXgItGqzHFG4x/qhKPz4birR4nuLZnsHSJoxBMLtzNuWWkxraxDusUHoQ0CaU
+	wK0apgwAe/YCAG6sGtsP0Te0cQLbSd6vGAwVfHoedVjVGix0onhmvU1amBTukvZlDcgNr6VxuCi
+	AgH4hufaPmQCNd2SkX+as7SCbBhg2OowwqhUx4vY3UU2i6zkJqn34L58GPJdnqvM=
+X-Received: by 2002:a17:903:32ce:b0:2e9:7ff5:5459 with SMTP id d9443c01a7336-2f03f17d17amr405275745ad.15.1796099650086;
+        Mon, 30 Nov 2026 20:34:10 -0800 (PST)
+Received: from NB150512.ADVANTECH.CORP (180-177-145-62.dynamic.kbronet.com.tw. [180.177.145.62])
+        by smtp.gmail.com with ESMTPSA id d9443c01a7336-2f03f191464sm180000515ad.1.2026.11.30.20.34.06
+        (version=TLS1_3 cipher=TLS_AES_256_GCM_SHA384 bits=256/256);
+        Mon, 30 Nov 2026 20:34:09 -0800 (PST)
+From: Hsieh Hung-En <hungen3108@gmail.com>
+To: neil.armstrong@linaro.org,
+	jesszhan0024@gmail.com,
+	dianders@chromium.org
+Cc: maarten.lankhorst@linux.intel.com,
+	mripard@kernel.org,
+	tzimmermann@suse.de,
+	airlied@gmail.com,
+	simona@ffwll.ch,
+	hoegeun.kwon@samsung.com,
+	human.hwang@samsung.com,
+	dh09.lee@samsung.com,
+	treding@nvidia.com,
+	andrzej.hajda@intel.com,
+	dri-devel@lists.freedesktop.org,
+	linux-samsung-soc@vger.kernel.org,
+	linux-kernel@vger.kernel.org,
+	Hsieh Hung-En <hungen3108@gmail.com>
+Subject: [PATCH 1/2] drm/panel: samsung-s6e3ha2: Ignore DCS errors in disable()
+Date: Tue,  1 Dec 2026 12:33:56 +0800
+Message-ID: <20261201043357.2064027-2-hungen3108@gmail.com>
+X-Mailer: git-send-email 2.43.0
+In-Reply-To: <20261201043357.2064027-1-hungen3108@gmail.com>
+References: <20261201043357.2064027-1-hungen3108@gmail.com>
+X-Mailing-List: linux-samsung-soc@vger.kernel.org
+List-Id: <linux-samsung-soc.vger.kernel.org>
+List-Post: <mailto:linux-samsung-soc@vger.kernel.org>
+List-Help: <mailto:linux-samsung-soc+help@vger.kernel.org>
+List-Subscribe: <mailto:linux-samsung-soc+subscribe@vger.kernel.org>
+List-Unsubscribe: <mailto:linux-samsung-soc+unsubscribe@vger.kernel.org>
+List-Owner: <mailto:linux-samsung-soc+owner@vger.kernel.org>
+Precedence: list
+MIME-Version: 1.0
+Content-Transfer-Encoding: 8bit
+
+If s6e3ha2_disable() returns an error from mipi_dsi_dcs_enter_sleep_mode()
+or mipi_dsi_dcs_set_display_off(), drm_panel_disable() skips clearing
+panel->enabled and s6e3ha2_disable() also skips updating
+bl_dev->props.power. unprepare() still powers the panel off, but the next
+drm_panel_enable() sees the panel as already enabled and does nothing,
+leaving the panel dark.
+
+Log any DCS command failure, continue with the remaining disable sequence,
+and always return 0 from s6e3ha2_disable().
+
+Fixes: ed29f9426d9b ("drm/panel: Add support for S6E3HA2 panel driver on TM2 board")
+Signed-off-by: Hsieh Hung-En <hungen3108@gmail.com>
+---
+ drivers/gpu/drm/panel/panel-samsung-s6e3ha2.c | 9 +++++++--
+ 1 file changed, 7 insertions(+), 2 deletions(-)
+
+diff --git a/drivers/gpu/drm/panel/panel-samsung-s6e3ha2.c b/drivers/gpu/drm/panel/panel-samsung-s6e3ha2.c
+index cede897ff69d..3a90b83002e5 100644
+--- a/drivers/gpu/drm/panel/panel-samsung-s6e3ha2.c
++++ b/drivers/gpu/drm/panel/panel-samsung-s6e3ha2.c
+@@ -504,8 +504,13 @@ static int s6e3ha2_disable(struct drm_panel *panel)
+ 	struct mipi_dsi_device *dsi = to_mipi_dsi_device(ctx->dev);
+ 	int ret;
+ 
+-	s6e3ha2_call_write_func(ret, mipi_dsi_dcs_enter_sleep_mode(dsi));
+-	s6e3ha2_call_write_func(ret, mipi_dsi_dcs_set_display_off(dsi));
++	ret = mipi_dsi_dcs_enter_sleep_mode(dsi);
++	if (ret < 0)
++		dev_err(ctx->dev, "failed to enter sleep mode: %d\n", ret);
++
++	ret = mipi_dsi_dcs_set_display_off(dsi);
++	if (ret < 0)
++		dev_err(ctx->dev, "failed to set display off: %d\n", ret);
+ 
+ 	msleep(40);
+ 	ctx->bl_dev->props.power = BACKLIGHT_POWER_REDUCED;
+-- 
+2.43.0
+
+
+From mboxrd@z Thu Jan  1 00:00:00 1970
+Authentication-Results: smtp.subspace.kernel.org; arc=none smtp.remote-ip=209.85.214.177
+ARC-Seal: i=1; d=subspace.kernel.org; s=arc20261015; a=rsa-sha256; cv=none;
+	t=1796099655;
+	b=EYY8/wipE1AlLLFx6sNVQKUr3+jWt7zVT8I9lDjSSERgX/ftXtIqQR6P57SHzVgDfNHI
+	 k7TNUXa7447uAxLGx0WxsWRujvzWtWo6l9lq0BOXLBdNUCJiSEHIKW1XSvGAv7SUAH4Y3
+	 qr9EWT0hEuiPBsmZWjCWgnvkv+65Jyic4eYlURBApU9+k4Op3fjcYXko8BrRz+dseZpIT
+	 J3TiJZ2j8Eyj4e36oTf3hTBIqj5/JDDsn3Ab0k4XoGXigBPngFpxlkaY+y1I6fTK+vpDa
+	 6L6hIGmf9CbEBxGDXFulsBN33935X9PSXLXbvuEBP+w5ojYx9eauI0KNGHaixdymHoA==
+ARC-Message-Signature: i=1; d=subspace.kernel.org; s=arc20261015;
+	a=rsa-sha256; c=relaxed/relaxed; t=1796099655;
+	h=DMARC-Filter:Received:DKIM-Signature:X-Google-DKIM-Signature:
+	 X-Forwarded-Encrypted:X-Gm-Message-State:X-Gm-Gg:X-Received:Received:
+	 From:To:Cc:Subject:Date:Message-ID:X-Mailer:In-Reply-To:References:
+	 MIME-Version:Content-Transfer-Encoding;
+	bh=5ldOWtJRlodwxfiGen66FPdSppnaO77Wf5EJDoWQVEk=;
+	b=jTomwQCCaQu9IFjXGP3sMs7tnbvoM3vEdNuUIMAr77girVGrY/LP4cQPaFAQesPaFGr7
+	 2n/NNhfXRJI0ccFxHLsb98MyB4Lu5Ogx4afib7Nvj75DHWmy3WvZ+yWrWm6mfvQRBr3ZM
+	 EziOQJ/wD2zcF97E37yFNdwTTcaH28BI5GasUapLlsR+Tqvuk5swMTHtBz4B7IMU9A2Mz
+	 DfV3FDeWXt9BstkcSU7x7bTOTs7fWSR0zCJYnOhKY57rDbVvS1/gutGn3qf3GS2uPsakW
+	 Sy8Du3BF91XqllTabzI1CuzQQkoF2iA2C70Rl/cBFNZUYmukrHIhhdb7BYnXWGZlkNA==
+ARC-Authentication-Results: i=1; smtp.subspace.kernel.org; 
+	dmarc=pass header.from=gmail.com;
+	spf=pass smtp.mailfrom=gmail.com;
+	dkim=pass header.d=gmail.com header.i=@gmail.com header.a=rsa-sha256 header.s=20260707 header.b=QZz29Nwn;
+	arc=none smtp.remote-ip=209.85.214.177
+Received: from mail-pl1-f177.google.com (mail-pl1-f177.google.com [209.85.214.177])
+	(using TLSv1.3 with cipher TLS_AES_128_GCM_SHA256 (128/128 bits)
+	 key-exchange X25519 server-signature ECDSA (prime256v1) server-digest SHA256)
+	(No client certificate requested)
+	by smtp.subspace.kernel.org (Postfix) with ESMTPS id A7C69606A689
+	for <linux-samsung-soc@vger.kernel.org>; Tue,  1 Dec 2026 04:34:14 +0000 (UTC)
+DMARC-Filter: OpenDMARC Filter v1.4.2 smtp.subspace.kernel.org A7C69606A689
+Authentication-Results: smtp.subspace.kernel.org; dmarc=pass (p=none dis=none) header.from=gmail.com
+Authentication-Results: smtp.subspace.kernel.org; spf=pass smtp.mailfrom=gmail.com
+Authentication-Results: smtp.subspace.kernel.org;
+	dkim=pass (2048-bit key) header.d=gmail.com header.i=@gmail.com header.a=rsa-sha256 header.s=20260707 header.b=QZz29Nwn
+Received: by mail-pl1-f177.google.com with SMTP id d9443c01a7336-2f0426a65e0so63944925ad.3
+        for <linux-samsung-soc@vger.kernel.org>; Mon, 30 Nov 2026 20:34:14 -0800 (PST)
+DKIM-Signature: v=1; a=rsa-sha256; c=relaxed/relaxed;
+        d=gmail.com; s=20260707; t=1796099654; x=1796704454; darn=vger.kernel.org;
+        h=content-transfer-encoding:mime-version:references:in-reply-to
+         :message-id:date:subject:cc:to:from:from:to:cc:subject:date
+         :message-id:reply-to:content-type;
+        bh=5ldOWtJRlodwxfiGen66FPdSppnaO77Wf5EJDoWQVEk=;
+        b=QZz29Nwnj5tsQAF4xdrAJIxTVAokOMz0g04GepMnqnrzCBzna5zbf49jAMb629BMCP
+         hXIEbN6id8PmZ90HIsBqjtKxDqSkJtCX3oHyCJWjQTlfJFbLiz7WdyVhEJ1d5qOeEJNQ
+         AwDauldFzCe6lNVdVizP7SXbfeB6QOLS16boha17pyrSQkTnn1sdMF7qGZt3CLRyf2JB
+         qGOHoF1mVhgf+34QlVJe8TK4BzlkzfoyY3EAaS1fVJm2w/xtZyDSYrz9jhNdqqDcrki+
+         qeepIPuzINEpnu+DdUBdKGvS4sP2yGCDSmQemGjoORWOca4fcXBztV5Wj+A8meEW1fxz
+         VXig==
+X-Google-DKIM-Signature: v=1; a=rsa-sha256; c=relaxed/relaxed;
+        d=1e100.net; s=20260707; t=1796099654; x=1796704454;
+        h=content-transfer-encoding:mime-version:references:in-reply-to
+         :message-id:date:subject:cc:to:from:x-gm-gg:x-gm-message-state:from
+         :to:cc:subject:date:message-id:reply-to:content-type;
+        bh=5ldOWtJRlodwxfiGen66FPdSppnaO77Wf5EJDoWQVEk=;
+        b=QyV5sWWpxlAYqufMvCHeYssfIf1uDvML19jLc3nzNVbOEeO62LpqE5ROGq1ZAgnxBZ
+         +uWG5T+tW7gDeHbC77+TgoRODrcKg6s/Jz6YAqOrwVMwy9SizqMNpfSpUA0ntTniGvmn
+         +mgLkF4H+yqxSiNwoEpMvAcDhq7TY7Q8hxUXV/MdQJeQxzOi8iPf5gitpI9PA+oE1qcI
+         k1r25JXH0BwcoV358LPOp6klXZ5UkJH4WPV6NzrBNCgEg+ZOVuDoILuBqmUwiWlW9OVj
+         0GB6GzxPPwHYXglxUMC/KaXxzSmmWA7Nqp+4bKd3MBBiIrc+cS4e7oY5uiBNg323aWhP
+         L4yw==
+X-Forwarded-Encrypted: i=1; AL+hErGdv5nnsdYdwBGL03FqkxDDEidyNfuJF5jp9tTDCmynM07v5K1u0mn5fQ+QjEQ9v0I2iH/rlA/XXYEHUTkKwdlzFg==@vger.kernel.org
+X-Gm-Message-State: APuU4Z/Q/HPwY/Eu1o4hOJvYGeiFTFEDkmc1j9veCWmTPdnKgF9I61cW
+	cCL6rQs0+W2xqx0QZZp2QFuW0UrOok+kDONWpdCfq/HJ+GPhVi6bzk17
+X-Gm-Gg: AZFdTZfhiizwlLA7EdRD5NflmQ0LByFDu4J4JdhgWjylcMlycK3QmOO9I23hUHQXM+Y
+	4m/mDR5M2+0Yi585W6CnaMq4amDK6T9Y2JVV8z16wWkLEQrrz2zJm8YD+Oxza+GeMFO2qF24EuC
+	lhCezHPq3BQyaT0633pX55BMuHm1CzoACInfJCotNpLu/7bl6ATmMagB21pEo67nbNL+zKkF648
+	Et0zuaJMEwRjTRD1+2lj0pCnIvmRZpqN8x5LhpzBCHt5GFFf4FRHkZ4b8iLHQHosUrM8fx+5XjR
+	UQ0gFxeH4b5KPBEkqi0IdtVeykhySvr4z5BKL56Iu5F3fV4ecNK4k+mzdrVR0W4T4a1Q2wBHh+Z
+	jUAy0856DcpnlOB4orHPVkrEiiVrqs2hgR1wy3IodS3fif/iQ5dcW0tOpitwKFdm7Pp5rHWApHT
+	bGPoYigtqCbqoEDXNcO/gryb0753TFpHhhSx4qdmd/zaka5cPiBzo91Q0+jkFsP04lcHaBgLeQb
+	geevNLsdcqRuNVhZlddng5z1dN9tQgIisRW8JkSQXeNsyAiuDRIKv8RXn5PiEVDiWeAuDbrXiOo
+	sEGwSwK1WWK9g8nrNJYjBVGrS84xV1GIDbQkeQCKwmN35RjnZyjiQoCbLkWs24MUHUMhHWwVfnQ
+	fW+L2XtYJkBgjHac5t28Vik9crHFcFj6okiGdcbUcJg==
+X-Received: by 2002:a17:902:e802:b0:2ef:d9b8:469 with SMTP id d9443c01a7336-2f03f21e8b9mr337500605ad.43.1796099653899;
+        Mon, 30 Nov 2026 20:34:13 -0800 (PST)
+Received: from NB150512.ADVANTECH.CORP (180-177-145-62.dynamic.kbronet.com.tw. [180.177.145.62])
+        by smtp.gmail.com with ESMTPSA id d9443c01a7336-2f03f191464sm180000515ad.1.2026.11.30.20.34.10
+        (version=TLS1_3 cipher=TLS_AES_256_GCM_SHA384 bits=256/256);
+        Mon, 30 Nov 2026 20:34:13 -0800 (PST)
+From: Hsieh Hung-En <hungen3108@gmail.com>
+To: neil.armstrong@linaro.org,
+	jesszhan0024@gmail.com,
+	dianders@chromium.org
+Cc: maarten.lankhorst@linux.intel.com,
+	mripard@kernel.org,
+	tzimmermann@suse.de,
+	airlied@gmail.com,
+	simona@ffwll.ch,
+	hoegeun.kwon@samsung.com,
+	human.hwang@samsung.com,
+	dh09.lee@samsung.com,
+	treding@nvidia.com,
+	andrzej.hajda@intel.com,
+	dri-devel@lists.freedesktop.org,
+	linux-samsung-soc@vger.kernel.org,
+	linux-kernel@vger.kernel.org,
+	Hsieh Hung-En <hungen3108@gmail.com>
+Subject: [PATCH 2/2] drm/panel: samsung-s6e3ha2: Use mipi_dsi_*_multi() functions
+Date: Tue,  1 Dec 2026 12:33:57 +0800
+Message-ID: <20261201043357.2064027-3-hungen3108@gmail.com>
+X-Mailer: git-send-email 2.43.0
+In-Reply-To: <20261201043357.2064027-1-hungen3108@gmail.com>
+References: <20261201043357.2064027-1-hungen3108@gmail.com>
+X-Mailing-List: linux-samsung-soc@vger.kernel.org
+List-Id: <linux-samsung-soc.vger.kernel.org>
+List-Post: <mailto:linux-samsung-soc@vger.kernel.org>
+List-Help: <mailto:linux-samsung-soc+help@vger.kernel.org>
+List-Subscribe: <mailto:linux-samsung-soc+subscribe@vger.kernel.org>
+List-Unsubscribe: <mailto:linux-samsung-soc+unsubscribe@vger.kernel.org>
+List-Owner: <mailto:linux-samsung-soc+owner@vger.kernel.org>
+Precedence: list
+MIME-Version: 1.0
+Content-Transfer-Encoding: 8bit
+
+Replace the deprecated MIPI DSI DCS helpers and the custom
+s6e3ha2_dcs_write(), s6e3ha2_dcs_write_seq_static(), and
+s6e3ha2_call_write_func() wrappers with the mipi_dsi_*_multi() helpers,
+as suggested in Documentation/gpu/todo.rst.
+
+Convert the static command helpers to void functions taking a
+struct mipi_dsi_multi_context pointer, keeping their original names and
+command sequences intact. Use mipi_dsi_usleep_range() in
+s6e3ha2_panel_init(), while keeping plain msleep(40) in
+s6e3ha2_disable() and clearing accum_err between commands so
+SET_DISPLAY_OFF is still attempted if ENTER_SLEEP_MODE fails.
+
+Split the DSI brightness write sequence out of s6e3ha2_set_brightness()
+into s6e3ha2_apply_brightness() so that s6e3ha2_enable() can share its
+own mipi_dsi_multi_context. This skips brightness writes if any earlier
+command in s6e3ha2_enable() failed and propagates the first error. The
+range and bl_dev->props.power checks remain in s6e3ha2_set_brightness()
+for backlight core callers; when called from s6e3ha2_enable(),
+brightness is already bounded by backlight core and props.power is set
+to BACKLIGHT_POWER_REDUCED in prepare() and disable(), so behavior is
+unchanged. Removing bl_dev from s6e3ha2_update_gamma() also drops the
+redundant self-assignment of bl_dev->props.brightness.
+
+The _multi() helpers now log failed DCS transfers automatically;
+s6e3ha2_panel_init(), s6e3ha2_enable(), and s6e3ha2_set_brightness()
+previously did not log errors, and s6e3ha2_disable() no longer needs
+manual dev_err() calls.
+
+Signed-off-by: Hsieh Hung-En <hungen3108@gmail.com>
+---
+
+Notes:
+    - Mechanically extracted all 29 static DCS command byte sequences
+      from s6e3ha2_dcs_write_seq_static() before and
+      mipi_dsi_dcs_write_seq_multi() after, verifying that every
+      sequence and byte value matches identically.
+    - Mechanically verified the call order in s6e3ha2_panel_init(),
+      s6e3ha2_disable(), and s6e3ha2_enable(), and that
+      s6e3ha2_apply_brightness() issues the exact same command
+      sequence previously in s6e3ha2_set_brightness().
+    - For the two non-static writes, s6e3ha2_update_gamma() and
+      s6e3ha2_set_vint() keep the same payload computation and only
+      switch to mipi_dsi_dcs_write_buffer_multi() and
+      mipi_dsi_dcs_write_var_seq_multi().
+
+ drivers/gpu/drm/panel/panel-samsung-s6e3ha2.c | 289 ++++++++----------
+ 1 file changed, 123 insertions(+), 166 deletions(-)
+
+diff --git a/drivers/gpu/drm/panel/panel-samsung-s6e3ha2.c b/drivers/gpu/drm/panel/panel-samsung-s6e3ha2.c
+index 3a90b83002e5..01661428bfac 100644
+--- a/drivers/gpu/drm/panel/panel-samsung-s6e3ha2.c
++++ b/drivers/gpu/drm/panel/panel-samsung-s6e3ha2.c
+@@ -241,170 +241,129 @@ struct s6e3ha2 {
+ 	const struct s6e3ha2_panel_desc *desc;
+ };
+ 
+-static int s6e3ha2_dcs_write(struct s6e3ha2 *ctx, const void *data, size_t len)
++static void s6e3ha2_test_key_on_f0(struct mipi_dsi_multi_context *dsi_ctx)
+ {
+-	struct mipi_dsi_device *dsi = to_mipi_dsi_device(ctx->dev);
+-
+-	return mipi_dsi_dcs_write_buffer(dsi, data, len);
+-}
+-
+-#define s6e3ha2_dcs_write_seq_static(ctx, seq...) do {	\
+-	static const u8 d[] = { seq };			\
+-	int ret;					\
+-	ret = s6e3ha2_dcs_write(ctx, d, ARRAY_SIZE(d));	\
+-	if (ret < 0)					\
+-		return ret;				\
+-} while (0)
+-
+-#define s6e3ha2_call_write_func(ret, func) do {	\
+-	ret = (func);				\
+-	if (ret < 0)				\
+-		return ret;			\
+-} while (0)
+-
+-static int s6e3ha2_test_key_on_f0(struct s6e3ha2 *ctx)
+-{
+-	s6e3ha2_dcs_write_seq_static(ctx, 0xf0, 0x5a, 0x5a);
+-	return 0;
++	mipi_dsi_dcs_write_seq_multi(dsi_ctx, 0xf0, 0x5a, 0x5a);
+ }
+ 
+-static int s6e3ha2_test_key_off_f0(struct s6e3ha2 *ctx)
++static void s6e3ha2_test_key_off_f0(struct mipi_dsi_multi_context *dsi_ctx)
+ {
+-	s6e3ha2_dcs_write_seq_static(ctx, 0xf0, 0xa5, 0xa5);
+-	return 0;
++	mipi_dsi_dcs_write_seq_multi(dsi_ctx, 0xf0, 0xa5, 0xa5);
+ }
+ 
+-static int s6e3ha2_test_key_on_fc(struct s6e3ha2 *ctx)
++static void s6e3ha2_test_key_on_fc(struct mipi_dsi_multi_context *dsi_ctx)
+ {
+-	s6e3ha2_dcs_write_seq_static(ctx, 0xfc, 0x5a, 0x5a);
+-	return 0;
++	mipi_dsi_dcs_write_seq_multi(dsi_ctx, 0xfc, 0x5a, 0x5a);
+ }
+ 
+-static int s6e3ha2_test_key_off_fc(struct s6e3ha2 *ctx)
++static void s6e3ha2_test_key_off_fc(struct mipi_dsi_multi_context *dsi_ctx)
+ {
+-	s6e3ha2_dcs_write_seq_static(ctx, 0xfc, 0xa5, 0xa5);
+-	return 0;
++	mipi_dsi_dcs_write_seq_multi(dsi_ctx, 0xfc, 0xa5, 0xa5);
+ }
+ 
+-static int s6e3ha2_single_dsi_set(struct s6e3ha2 *ctx)
++static void s6e3ha2_single_dsi_set(struct mipi_dsi_multi_context *dsi_ctx)
+ {
+-	s6e3ha2_dcs_write_seq_static(ctx, 0xf2, 0x67);
+-	s6e3ha2_dcs_write_seq_static(ctx, 0xf9, 0x09);
+-	return 0;
++	mipi_dsi_dcs_write_seq_multi(dsi_ctx, 0xf2, 0x67);
++	mipi_dsi_dcs_write_seq_multi(dsi_ctx, 0xf9, 0x09);
+ }
+ 
+-static int s6e3ha2_freq_calibration(struct s6e3ha2 *ctx)
++static void s6e3ha2_freq_calibration(struct mipi_dsi_multi_context *dsi_ctx,
++				     enum s6e3ha2_type type)
+ {
+-	s6e3ha2_dcs_write_seq_static(ctx, 0xfd, 0x1c);
+-	if (ctx->desc->type == HF2_TYPE)
+-		s6e3ha2_dcs_write_seq_static(ctx, 0xf2, 0x67, 0x40, 0xc5);
+-	s6e3ha2_dcs_write_seq_static(ctx, 0xfe, 0x20, 0x39);
+-	s6e3ha2_dcs_write_seq_static(ctx, 0xfe, 0xa0);
+-	s6e3ha2_dcs_write_seq_static(ctx, 0xfe, 0x20);
++	mipi_dsi_dcs_write_seq_multi(dsi_ctx, 0xfd, 0x1c);
++	if (type == HF2_TYPE)
++		mipi_dsi_dcs_write_seq_multi(dsi_ctx, 0xf2, 0x67, 0x40, 0xc5);
++	mipi_dsi_dcs_write_seq_multi(dsi_ctx, 0xfe, 0x20, 0x39);
++	mipi_dsi_dcs_write_seq_multi(dsi_ctx, 0xfe, 0xa0);
++	mipi_dsi_dcs_write_seq_multi(dsi_ctx, 0xfe, 0x20);
+ 
+-	if (ctx->desc->type == HA2_TYPE)
+-		s6e3ha2_dcs_write_seq_static(ctx, 0xce, 0x03, 0x3b, 0x12, 0x62,
+-						  0x40, 0x80, 0xc0, 0x28, 0x28,
+-						  0x28, 0x28, 0x39, 0xc5);
++	if (type == HA2_TYPE)
++		mipi_dsi_dcs_write_seq_multi(dsi_ctx, 0xce, 0x03, 0x3b, 0x12,
++					     0x62, 0x40, 0x80, 0xc0, 0x28, 0x28,
++					     0x28, 0x28, 0x39, 0xc5);
+ 	else
+-		s6e3ha2_dcs_write_seq_static(ctx, 0xce, 0x03, 0x3b, 0x14, 0x6d,
+-						  0x40, 0x80, 0xc0, 0x28, 0x28,
+-						  0x28, 0x28, 0x39, 0xc5);
+-
+-	return 0;
++		mipi_dsi_dcs_write_seq_multi(dsi_ctx, 0xce, 0x03, 0x3b, 0x14,
++					     0x6d, 0x40, 0x80, 0xc0, 0x28, 0x28,
++					     0x28, 0x28, 0x39, 0xc5);
+ }
+ 
+-static int s6e3ha2_aor_control(struct s6e3ha2 *ctx)
++static void s6e3ha2_aor_control(struct mipi_dsi_multi_context *dsi_ctx)
+ {
+-	s6e3ha2_dcs_write_seq_static(ctx, 0xb2, 0x03, 0x10);
+-	return 0;
++	mipi_dsi_dcs_write_seq_multi(dsi_ctx, 0xb2, 0x03, 0x10);
+ }
+ 
+-static int s6e3ha2_caps_elvss_set(struct s6e3ha2 *ctx)
++static void s6e3ha2_caps_elvss_set(struct mipi_dsi_multi_context *dsi_ctx)
+ {
+-	s6e3ha2_dcs_write_seq_static(ctx, 0xb6, 0x9c, 0x0a);
+-	return 0;
++	mipi_dsi_dcs_write_seq_multi(dsi_ctx, 0xb6, 0x9c, 0x0a);
+ }
+ 
+-static int s6e3ha2_acl_off(struct s6e3ha2 *ctx)
++static void s6e3ha2_acl_off(struct mipi_dsi_multi_context *dsi_ctx)
+ {
+-	s6e3ha2_dcs_write_seq_static(ctx, 0x55, 0x00);
+-	return 0;
++	mipi_dsi_dcs_write_seq_multi(dsi_ctx, 0x55, 0x00);
+ }
+ 
+-static int s6e3ha2_acl_off_opr(struct s6e3ha2 *ctx)
++static void s6e3ha2_acl_off_opr(struct mipi_dsi_multi_context *dsi_ctx)
+ {
+-	s6e3ha2_dcs_write_seq_static(ctx, 0xb5, 0x40);
+-	return 0;
++	mipi_dsi_dcs_write_seq_multi(dsi_ctx, 0xb5, 0x40);
+ }
+ 
+-static int s6e3ha2_test_global(struct s6e3ha2 *ctx)
++static void s6e3ha2_test_global(struct mipi_dsi_multi_context *dsi_ctx)
+ {
+-	s6e3ha2_dcs_write_seq_static(ctx, 0xb0, 0x07);
+-	return 0;
++	mipi_dsi_dcs_write_seq_multi(dsi_ctx, 0xb0, 0x07);
+ }
+ 
+-static int s6e3ha2_test(struct s6e3ha2 *ctx)
++static void s6e3ha2_test(struct mipi_dsi_multi_context *dsi_ctx)
+ {
+-	s6e3ha2_dcs_write_seq_static(ctx, 0xb8, 0x19);
+-	return 0;
++	mipi_dsi_dcs_write_seq_multi(dsi_ctx, 0xb8, 0x19);
+ }
+ 
+-static int s6e3ha2_touch_hsync_on1(struct s6e3ha2 *ctx)
++static void s6e3ha2_touch_hsync_on1(struct mipi_dsi_multi_context *dsi_ctx)
+ {
+-	s6e3ha2_dcs_write_seq_static(ctx, 0xbd, 0x33, 0x11, 0x02,
+-					0x16, 0x02, 0x16);
+-	return 0;
++	mipi_dsi_dcs_write_seq_multi(dsi_ctx, 0xbd, 0x33, 0x11, 0x02,
++				     0x16, 0x02, 0x16);
+ }
+ 
+-static int s6e3ha2_pentile_control(struct s6e3ha2 *ctx)
++static void s6e3ha2_pentile_control(struct mipi_dsi_multi_context *dsi_ctx)
+ {
+-	s6e3ha2_dcs_write_seq_static(ctx, 0xc0, 0x00, 0x00, 0xd8, 0xd8);
+-	return 0;
++	mipi_dsi_dcs_write_seq_multi(dsi_ctx, 0xc0, 0x00, 0x00, 0xd8, 0xd8);
+ }
+ 
+-static int s6e3ha2_poc_global(struct s6e3ha2 *ctx)
++static void s6e3ha2_poc_global(struct mipi_dsi_multi_context *dsi_ctx)
+ {
+-	s6e3ha2_dcs_write_seq_static(ctx, 0xb0, 0x20);
+-	return 0;
++	mipi_dsi_dcs_write_seq_multi(dsi_ctx, 0xb0, 0x20);
+ }
+ 
+-static int s6e3ha2_poc_setting(struct s6e3ha2 *ctx)
++static void s6e3ha2_poc_setting(struct mipi_dsi_multi_context *dsi_ctx)
+ {
+-	s6e3ha2_dcs_write_seq_static(ctx, 0xfe, 0x08);
+-	return 0;
++	mipi_dsi_dcs_write_seq_multi(dsi_ctx, 0xfe, 0x08);
+ }
+ 
+-static int s6e3ha2_pcd_set_off(struct s6e3ha2 *ctx)
++static void s6e3ha2_pcd_set_off(struct mipi_dsi_multi_context *dsi_ctx)
+ {
+-	s6e3ha2_dcs_write_seq_static(ctx, 0xcc, 0x40, 0x51);
+-	return 0;
++	mipi_dsi_dcs_write_seq_multi(dsi_ctx, 0xcc, 0x40, 0x51);
+ }
+ 
+-static int s6e3ha2_err_fg_set(struct s6e3ha2 *ctx)
++static void s6e3ha2_err_fg_set(struct mipi_dsi_multi_context *dsi_ctx)
+ {
+-	s6e3ha2_dcs_write_seq_static(ctx, 0xed, 0x44);
+-	return 0;
++	mipi_dsi_dcs_write_seq_multi(dsi_ctx, 0xed, 0x44);
+ }
+ 
+-static int s6e3ha2_hbm_off(struct s6e3ha2 *ctx)
++static void s6e3ha2_hbm_off(struct mipi_dsi_multi_context *dsi_ctx)
+ {
+-	s6e3ha2_dcs_write_seq_static(ctx, 0x53, 0x00);
+-	return 0;
++	mipi_dsi_dcs_write_seq_multi(dsi_ctx, 0x53, 0x00);
+ }
+ 
+-static int s6e3ha2_te_start_setting(struct s6e3ha2 *ctx)
++static void s6e3ha2_te_start_setting(struct mipi_dsi_multi_context *dsi_ctx)
+ {
+-	s6e3ha2_dcs_write_seq_static(ctx, 0xb9, 0x10, 0x09, 0xff, 0x00, 0x09);
+-	return 0;
++	mipi_dsi_dcs_write_seq_multi(dsi_ctx, 0xb9, 0x10, 0x09, 0xff, 0x00,
++				     0x09);
+ }
+ 
+-static int s6e3ha2_gamma_update(struct s6e3ha2 *ctx)
++static void s6e3ha2_gamma_update(struct mipi_dsi_multi_context *dsi_ctx)
+ {
+-	s6e3ha2_dcs_write_seq_static(ctx, 0xf7, 0x03);
++	mipi_dsi_dcs_write_seq_multi(dsi_ctx, 0xf7, 0x03);
+ 	ndelay(100); /* need for 100ns delay */
+-	s6e3ha2_dcs_write_seq_static(ctx, 0xf7, 0x00);
+-	return 0;
++	mipi_dsi_dcs_write_seq_multi(dsi_ctx, 0xf7, 0x00);
+ }
+ 
+ static int s6e3ha2_get_brightness(struct backlight_device *bl_dev)
+@@ -412,15 +371,13 @@ static int s6e3ha2_get_brightness(struct backlight_device *bl_dev)
+ 	return bl_dev->props.brightness;
+ }
+ 
+-static int s6e3ha2_set_vint(struct s6e3ha2 *ctx)
++static void s6e3ha2_set_vint(struct mipi_dsi_multi_context *dsi_ctx,
++			     unsigned int brightness)
+ {
+-	struct backlight_device *bl_dev = ctx->bl_dev;
+-	unsigned int brightness = bl_dev->props.brightness;
+-	unsigned char data[] = { 0xf4, 0x8b,
+-			vint_table[brightness * (S6E3HA2_VINT_STATUS_MAX - 1) /
+-			S6E3HA2_MAX_BRIGHTNESS] };
++	unsigned int idx = brightness * (S6E3HA2_VINT_STATUS_MAX - 1) /
++			   S6E3HA2_MAX_BRIGHTNESS;
+ 
+-	return s6e3ha2_dcs_write(ctx, data, ARRAY_SIZE(data));
++	mipi_dsi_dcs_write_var_seq_multi(dsi_ctx, 0xf4, 0x8b, vint_table[idx]);
+ }
+ 
+ static unsigned int s6e3ha2_get_brightness_index(unsigned int brightness)
+@@ -429,28 +386,33 @@ static unsigned int s6e3ha2_get_brightness_index(unsigned int brightness)
+ 		S6E3HA2_MAX_BRIGHTNESS;
+ }
+ 
+-static int s6e3ha2_update_gamma(struct s6e3ha2 *ctx, unsigned int brightness)
++static void s6e3ha2_update_gamma(struct mipi_dsi_multi_context *dsi_ctx,
++				 unsigned int brightness)
+ {
+-	struct backlight_device *bl_dev = ctx->bl_dev;
+ 	unsigned int index = s6e3ha2_get_brightness_index(brightness);
+ 	u8 data[S6E3HA2_GAMMA_CMD_CNT + 1] = { 0xca, };
+-	int ret;
+ 
+ 	memcpy(data + 1, gamma_tbl + index, S6E3HA2_GAMMA_CMD_CNT);
+-	s6e3ha2_call_write_func(ret,
+-				s6e3ha2_dcs_write(ctx, data, ARRAY_SIZE(data)));
+-
+-	s6e3ha2_call_write_func(ret, s6e3ha2_gamma_update(ctx));
+-	bl_dev->props.brightness = brightness;
++	mipi_dsi_dcs_write_buffer_multi(dsi_ctx, data, ARRAY_SIZE(data));
++	s6e3ha2_gamma_update(dsi_ctx);
++}
+ 
+-	return 0;
++static void s6e3ha2_apply_brightness(struct mipi_dsi_multi_context *dsi_ctx,
++				     unsigned int brightness)
++{
++	s6e3ha2_test_key_on_f0(dsi_ctx);
++	s6e3ha2_update_gamma(dsi_ctx, brightness);
++	s6e3ha2_aor_control(dsi_ctx);
++	s6e3ha2_set_vint(dsi_ctx, brightness);
++	s6e3ha2_test_key_off_f0(dsi_ctx);
+ }
+ 
+ static int s6e3ha2_set_brightness(struct backlight_device *bl_dev)
+ {
+ 	struct s6e3ha2 *ctx = bl_get_data(bl_dev);
++	struct mipi_dsi_device *dsi = to_mipi_dsi_device(ctx->dev);
++	struct mipi_dsi_multi_context dsi_ctx = { .dsi = dsi };
+ 	unsigned int brightness = bl_dev->props.brightness;
+-	int ret;
+ 
+ 	if (brightness < S6E3HA2_MIN_BRIGHTNESS ||
+ 		brightness > bl_dev->props.max_brightness) {
+@@ -461,13 +423,9 @@ static int s6e3ha2_set_brightness(struct backlight_device *bl_dev)
+ 	if (bl_dev->props.power > BACKLIGHT_POWER_REDUCED)
+ 		return -EPERM;
+ 
+-	s6e3ha2_call_write_func(ret, s6e3ha2_test_key_on_f0(ctx));
+-	s6e3ha2_call_write_func(ret, s6e3ha2_update_gamma(ctx, brightness));
+-	s6e3ha2_call_write_func(ret, s6e3ha2_aor_control(ctx));
+-	s6e3ha2_call_write_func(ret, s6e3ha2_set_vint(ctx));
+-	s6e3ha2_call_write_func(ret, s6e3ha2_test_key_off_f0(ctx));
++	s6e3ha2_apply_brightness(&dsi_ctx, brightness);
+ 
+-	return 0;
++	return dsi_ctx.accum_err;
+ }
+ 
+ static const struct backlight_ops s6e3ha2_bl_ops = {
+@@ -478,19 +436,19 @@ static const struct backlight_ops s6e3ha2_bl_ops = {
+ static int s6e3ha2_panel_init(struct s6e3ha2 *ctx)
+ {
+ 	struct mipi_dsi_device *dsi = to_mipi_dsi_device(ctx->dev);
+-	int ret;
++	struct mipi_dsi_multi_context dsi_ctx = { .dsi = dsi };
+ 
+-	s6e3ha2_call_write_func(ret, mipi_dsi_dcs_exit_sleep_mode(dsi));
+-	usleep_range(5000, 6000);
++	mipi_dsi_dcs_exit_sleep_mode_multi(&dsi_ctx);
++	mipi_dsi_usleep_range(&dsi_ctx, 5000, 6000);
+ 
+-	s6e3ha2_call_write_func(ret, s6e3ha2_test_key_on_f0(ctx));
+-	s6e3ha2_call_write_func(ret, s6e3ha2_single_dsi_set(ctx));
+-	s6e3ha2_call_write_func(ret, s6e3ha2_test_key_on_fc(ctx));
+-	s6e3ha2_call_write_func(ret, s6e3ha2_freq_calibration(ctx));
+-	s6e3ha2_call_write_func(ret, s6e3ha2_test_key_off_fc(ctx));
+-	s6e3ha2_call_write_func(ret, s6e3ha2_test_key_off_f0(ctx));
++	s6e3ha2_test_key_on_f0(&dsi_ctx);
++	s6e3ha2_single_dsi_set(&dsi_ctx);
++	s6e3ha2_test_key_on_fc(&dsi_ctx);
++	s6e3ha2_freq_calibration(&dsi_ctx, ctx->desc->type);
++	s6e3ha2_test_key_off_fc(&dsi_ctx);
++	s6e3ha2_test_key_off_f0(&dsi_ctx);
+ 
+-	return 0;
++	return dsi_ctx.accum_err;
+ }
+ 
+ static int s6e3ha2_power_off(struct s6e3ha2 *ctx)
+@@ -502,15 +460,13 @@ static int s6e3ha2_disable(struct drm_panel *panel)
+ {
+ 	struct s6e3ha2 *ctx = container_of(panel, struct s6e3ha2, panel);
+ 	struct mipi_dsi_device *dsi = to_mipi_dsi_device(ctx->dev);
+-	int ret;
++	struct mipi_dsi_multi_context dsi_ctx = { .dsi = dsi };
+ 
+-	ret = mipi_dsi_dcs_enter_sleep_mode(dsi);
+-	if (ret < 0)
+-		dev_err(ctx->dev, "failed to enter sleep mode: %d\n", ret);
++	mipi_dsi_dcs_enter_sleep_mode_multi(&dsi_ctx);
+ 
+-	ret = mipi_dsi_dcs_set_display_off(dsi);
+-	if (ret < 0)
+-		dev_err(ctx->dev, "failed to set display off: %d\n", ret);
++	/* Attempt to turn display off even if enter sleep mode failed. */
++	dsi_ctx.accum_err = 0;
++	mipi_dsi_dcs_set_display_off_multi(&dsi_ctx);
+ 
+ 	msleep(40);
+ 	ctx->bl_dev->props.power = BACKLIGHT_POWER_REDUCED;
+@@ -572,43 +528,44 @@ static int s6e3ha2_enable(struct drm_panel *panel)
+ {
+ 	struct s6e3ha2 *ctx = container_of(panel, struct s6e3ha2, panel);
+ 	struct mipi_dsi_device *dsi = to_mipi_dsi_device(ctx->dev);
+-	int ret;
++	struct mipi_dsi_multi_context dsi_ctx = { .dsi = dsi };
+ 
+ 	/* common setting */
+-	s6e3ha2_call_write_func(ret,
+-		mipi_dsi_dcs_set_tear_on(dsi, MIPI_DSI_DCS_TEAR_MODE_VBLANK));
++	mipi_dsi_dcs_set_tear_on_multi(&dsi_ctx, MIPI_DSI_DCS_TEAR_MODE_VBLANK);
+ 
+-	s6e3ha2_call_write_func(ret, s6e3ha2_test_key_on_f0(ctx));
+-	s6e3ha2_call_write_func(ret, s6e3ha2_test_key_on_fc(ctx));
+-	s6e3ha2_call_write_func(ret, s6e3ha2_touch_hsync_on1(ctx));
+-	s6e3ha2_call_write_func(ret, s6e3ha2_pentile_control(ctx));
+-	s6e3ha2_call_write_func(ret, s6e3ha2_poc_global(ctx));
+-	s6e3ha2_call_write_func(ret, s6e3ha2_poc_setting(ctx));
+-	s6e3ha2_call_write_func(ret, s6e3ha2_test_key_off_fc(ctx));
++	s6e3ha2_test_key_on_f0(&dsi_ctx);
++	s6e3ha2_test_key_on_fc(&dsi_ctx);
++	s6e3ha2_touch_hsync_on1(&dsi_ctx);
++	s6e3ha2_pentile_control(&dsi_ctx);
++	s6e3ha2_poc_global(&dsi_ctx);
++	s6e3ha2_poc_setting(&dsi_ctx);
++	s6e3ha2_test_key_off_fc(&dsi_ctx);
+ 
+ 	/* pcd setting off for TB */
+-	s6e3ha2_call_write_func(ret, s6e3ha2_pcd_set_off(ctx));
+-	s6e3ha2_call_write_func(ret, s6e3ha2_err_fg_set(ctx));
+-	s6e3ha2_call_write_func(ret, s6e3ha2_te_start_setting(ctx));
++	s6e3ha2_pcd_set_off(&dsi_ctx);
++	s6e3ha2_err_fg_set(&dsi_ctx);
++	s6e3ha2_te_start_setting(&dsi_ctx);
+ 
+ 	/* brightness setting */
+-	s6e3ha2_call_write_func(ret, s6e3ha2_set_brightness(ctx->bl_dev));
+-	s6e3ha2_call_write_func(ret, s6e3ha2_aor_control(ctx));
+-	s6e3ha2_call_write_func(ret, s6e3ha2_caps_elvss_set(ctx));
+-	s6e3ha2_call_write_func(ret, s6e3ha2_gamma_update(ctx));
+-	s6e3ha2_call_write_func(ret, s6e3ha2_acl_off(ctx));
+-	s6e3ha2_call_write_func(ret, s6e3ha2_acl_off_opr(ctx));
+-	s6e3ha2_call_write_func(ret, s6e3ha2_hbm_off(ctx));
++	s6e3ha2_apply_brightness(&dsi_ctx, ctx->bl_dev->props.brightness);
++	s6e3ha2_aor_control(&dsi_ctx);
++	s6e3ha2_caps_elvss_set(&dsi_ctx);
++	s6e3ha2_gamma_update(&dsi_ctx);
++	s6e3ha2_acl_off(&dsi_ctx);
++	s6e3ha2_acl_off_opr(&dsi_ctx);
++	s6e3ha2_hbm_off(&dsi_ctx);
+ 
+ 	/* elvss temp compensation */
+-	s6e3ha2_call_write_func(ret, s6e3ha2_test_global(ctx));
+-	s6e3ha2_call_write_func(ret, s6e3ha2_test(ctx));
+-	s6e3ha2_call_write_func(ret, s6e3ha2_test_key_off_f0(ctx));
++	s6e3ha2_test_global(&dsi_ctx);
++	s6e3ha2_test(&dsi_ctx);
++	s6e3ha2_test_key_off_f0(&dsi_ctx);
+ 
+-	s6e3ha2_call_write_func(ret, mipi_dsi_dcs_set_display_on(dsi));
+-	ctx->bl_dev->props.power = BACKLIGHT_POWER_ON;
++	mipi_dsi_dcs_set_display_on_multi(&dsi_ctx);
+ 
+-	return 0;
++	if (!dsi_ctx.accum_err)
++		ctx->bl_dev->props.power = BACKLIGHT_POWER_ON;
++
++	return dsi_ctx.accum_err;
+ }
+ 
+ static const struct drm_display_mode s6e3ha2_mode = {
+-- 
+2.43.0
+
+
+From mboxrd@z Thu Jan  1 00:00:00 1970
+Authentication-Results: smtp.subspace.kernel.org; arc=none smtp.remote-ip=209.85.218.47
+ARC-Seal: i=1; d=subspace.kernel.org; s=arc20261015; a=rsa-sha256; cv=none;
+	t=1796180468;
+	b=zX4zzdzxEoTH6dxnmNROoV27567PtjA33w8E/vabo+xuBt7Y/6jV6kGlssSDOXsJzpUr
+	 zPGgGWMc1fK2+CWTO7mL7hqjjOzNgieQON0lryP733/hqFALAM/qCJU8YR8ZMumaXRqwZ
+	 gKBT5AzycztySvhzlRb1z7RPPJ41aVfAIoHHUGHT6ktawZnKI3zEQW9jXpJ36/rDqqyTO
+	 gKdPM6taj9LJsVZ6L5aAYvcCUMf+FBOqDHseQFVctH5QrWLSoNjs5RF3KtmVZvgfM9F+A
+	 8mASfMGB8mq7JpostBwZXU36zXvKVPouiUPQo9ax2rMizT6NGaem2gJZoKCagYsyqWQ==
+ARC-Message-Signature: i=1; d=subspace.kernel.org; s=arc20261015;
+	a=rsa-sha256; c=relaxed/relaxed; t=1796180468;
+	h=DMARC-Filter:Received:DKIM-Signature:X-Google-DKIM-Signature:
+	 X-Forwarded-Encrypted:X-Gm-Message-State:X-Gm-Gg:X-Received:Received:
+	 Received:X-Forwarded-Encrypted:X-Received:MIME-Version:References:
+	 In-Reply-To:From:Date:X-Gmail-Original-Message-ID:X-Gm-Features:
+	 Message-ID:Subject:To:Cc:Content-Type:Content-Transfer-Encoding;
+	bh=TzSV7LNaPQ0p9DaXZMTXkYGWecfyfye0kB700RgTeLo=;
+	b=KuR1yG02dySWTJG/jp76bOfYIsyoebYP0sIj1f9Yv6eYRVFVPYq4SZeIe2oyHO9Zsulr
+	 dU3wHxKu0nGezLqwUMi0yaltUON04XyWHrElevSsvf8lksQcv2xhvgQHVgZUvaplliuho
+	 jbgUbv+hdYqcBCAbNqL+ibadQzaw8meFqMn0mWwEoXczuxfSWTkDUkakvMakvQjCnh5KB
+	 vItqWx8ujGw8jnwHDymqS3kBP2fYJxrRUvoplV9IBTNaCkyRt0xgW7Z1z8NoB3oQI0fXK
+	 bLpF3WUeSuMj1a/yumDpfH7RvTpwGumd0WvZ1zYEECaA3xCE/4e5RGuZhOc4p1TlwhQ==
+ARC-Authentication-Results: i=1; smtp.subspace.kernel.org; 
+	dmarc=pass header.from=chromium.org;
+	spf=pass smtp.mailfrom=chromium.org;
+	dkim=pass header.d=chromium.org header.i=@chromium.org header.a=rsa-sha256 header.s=google header.b=Z+tOmYFb;
+	arc=none smtp.remote-ip=209.85.218.47
+Received: from mail-ej1-f47.google.com (mail-ej1-f47.google.com [209.85.218.47])
+	(using TLSv1.3 with cipher TLS_AES_128_GCM_SHA256 (128/128 bits)
+	 key-exchange X25519 server-signature ECDSA (prime256v1) server-digest SHA256)
+	(No client certificate requested)
+	by smtp.subspace.kernel.org (Postfix) with ESMTPS id B8F6C606A327
+	for <linux-samsung-soc@vger.kernel.org>; Wed,  2 Dec 2026 03:01:07 +0000 (UTC)
+DMARC-Filter: OpenDMARC Filter v1.4.2 smtp.subspace.kernel.org B8F6C606A327
+Authentication-Results: smtp.subspace.kernel.org; dmarc=pass (p=none dis=none) header.from=chromium.org
+Authentication-Results: smtp.subspace.kernel.org; spf=pass smtp.mailfrom=chromium.org
+Authentication-Results: smtp.subspace.kernel.org;
+	dkim=pass (1024-bit key) header.d=chromium.org header.i=@chromium.org header.a=rsa-sha256 header.s=google header.b=Z+tOmYFb
+Received: by mail-ej1-f47.google.com with SMTP id a640c23a62f3a-c516a194350so49890866b.3
+        for <linux-samsung-soc@vger.kernel.org>; Tue, 01 Dec 2026 19:01:07 -0800 (PST)
+DKIM-Signature: v=1; a=rsa-sha256; c=relaxed/relaxed;
+        d=chromium.org; s=google; t=1796180466; x=1796785266; darn=vger.kernel.org;
+        h=content-transfer-encoding:content-type:cc:to:subject:message-id
+         :date:from:in-reply-to:references:mime-version:from:to:cc:subject
+         :date:message-id:reply-to:content-type;
+        bh=TzSV7LNaPQ0p9DaXZMTXkYGWecfyfye0kB700RgTeLo=;
+        b=Z+tOmYFblBquuzu5F0AkOVVngPt0KH9387MpdzrfT5AwLFT9Okak5p2+U6SLwobWtW
+         PNgNxuYU7FAteknojcXZNA9Y8AblP0VErnnTfnfBcvU4mOBgBNHKFYGXqwJ/B6zoJtFg
+         bkuVIVCdX96IwYRwgUzC04cV07P/yrkoPdSH0=
+X-Google-DKIM-Signature: v=1; a=rsa-sha256; c=relaxed/relaxed;
+        d=1e100.net; s=20260707; t=1796180466; x=1796785266;
+        h=content-transfer-encoding:content-type:cc:to:subject:message-id
+         :date:from:in-reply-to:references:mime-version:x-gm-gg
+         :x-gm-message-state:from:to:cc:subject:date:message-id:reply-to
+         :content-type;
+        bh=TzSV7LNaPQ0p9DaXZMTXkYGWecfyfye0kB700RgTeLo=;
+        b=oZHmtpynvmgxJQdSVzRzQWQg/USR38FpBvWi+SgOTGtkF9/I9TCjwsecLaQ7pBwTLU
+         ormzloLtOuLTzciKspN1qV4jRanDYab3jmedpCrpP4zCXskJwgDp328FxvcDYHLTknIP
+         T5ynWro7/3g3wRyx2yydKSNdhUVruKir/Mv2r8fbaPBuCdsVltJYYa5FlcFxkM5O8fjT
+         ptXelACJlPM6W0yeyQElA3u6qCwH2U7bVnp1vDHvlBS2GOGzZRbNVzz1Vy70WClypsvL
+         +M2JGmXPnxUEdIx+Q/LzFwQ/ag5h886b5FgUaA2yu1RLUyUgUhaLWkLpjaxHIEM2reoI
+         a9hw==
+X-Forwarded-Encrypted: i=1; AL+hErFPuGnzhifCeGmQ1FM/RSOYQRxFmB/GtIpvtdiuTwKk8DuwSgz9fJ61HoktaXnsEFy2fzF6Oc1pc+IJZ7UW3lVTWQ==@vger.kernel.org
+X-Gm-Message-State: APuU4Z8vNt/xfRZYrNVz2tEXIqmmmf32esqxdYS5Ib50fOXZbitBLJWE
+	1Qqr8RgZSGqlsmSiVgWsPqgB5UA4kobwtrYw9XACvoS7M65ODMHtgPwk55HRZwEdMARZUNcbgfO
+	IAkqLvg==
+X-Gm-Gg: AZFdTZeOCKZFiP4kFvcI7hrA+gYqtyzVhbQ2w5yL1Ik5negVH1jfhpTUeX4wIr32uqf
+	IhwelzLYC2pCnpilX+NAUyYawYbXqBGsR/Bh7mfkwACsYBBwzt3PCmqJAk9tnAJk3zJ0MZwCXhi
+	dw2aNBiMmgge8Q7yR5gii723fwCX1FQrmpUEFkgCTN9PemJ4/EoD6/mD1PshhzOI+SPOy/hPk9D
+	0KAsxvh3ORoac/6F7KhidGAiso8EiUj+/BiVZrBq0ARmv12va6U+aQxL7kqcd1Jq8FT9qecl4xl
+	AkVRL9Jb3aOFIzQEJqp2I0kY5JvF7yoRNPBFWJp2OJKTuwZ2LG2fOFpUfwiR4TRdN7dMxtrPMCk
+	zrGoO5mkZXsKLMCX9bE4Fx06NE8yU5zjcVMgTi5qWhqSU0QLs6XVV6aFjH8h0doiyLcFO5dP7bE
+	5gy+TQFTh4sw5TAFVMNNmtVMBOidEsPbiGvioTFCYLeNPXSfV0+pRRDVimeBdv6ACE+s1qVxkFc
+	qzM4cHeqa+jyK8anNEknZDjUF4wuYum5Gb+paKCsG7lMDewo1zzZ3aRo4y9vGKHmOf8Hz2PSZ3v
+	czkY/TJMAZGWz5lsMnEaFSM0H72nY/S3B91s1u3/eijHOEgkhWFrzymM9n6i3icnJsA=
+X-Received: by 2002:a17:907:1187:b0:c49:903e:1e19 with SMTP id a640c23a62f3a-c513a8595d0mr2425749566b.26.1796180466274;
+        Tue, 01 Dec 2026 19:01:06 -0800 (PST)
+Received: from mail-wr1-f52.google.com (mail-wr1-f52.google.com. [209.85.221.52])
+        by smtp.gmail.com with ESMTPSA id a640c23a62f3a-c513afec08asm1308729366b.73.2026.12.01.19.01.03
+        for <linux-samsung-soc@vger.kernel.org>
+        (version=TLS1_3 cipher=TLS_AES_128_GCM_SHA256 bits=128/128);
+        Tue, 01 Dec 2026 19:01:03 -0800 (PST)
+Received: by mail-wr1-f52.google.com with SMTP id ffacd0b85a97d-4ac109a8a12so7409873f8f.3
+        for <linux-samsung-soc@vger.kernel.org>; Tue, 01 Dec 2026 19:01:03 -0800 (PST)
+X-Forwarded-Encrypted: i=1; AL+hErF8x4tTUsiVjhR2KbSFntSteJarkJtTfw6mnZfP+WjubN2i0Gr/jTkPa07SUOX2jm3fErdU5Jse1me/xAUprXCheA==@vger.kernel.org
+X-Received: by 2002:a05:6000:2605:b0:4c1:62a7:175d with SMTP id
+ ffacd0b85a97d-4c162a7180cmr24876380f8f.40.1796180462680; Tue, 01 Dec 2026
+ 19:01:02 -0800 (PST)
+X-Mailing-List: linux-samsung-soc@vger.kernel.org
+List-Id: <linux-samsung-soc.vger.kernel.org>
+List-Post: <mailto:linux-samsung-soc@vger.kernel.org>
+List-Help: <mailto:linux-samsung-soc+help@vger.kernel.org>
+List-Subscribe: <mailto:linux-samsung-soc+subscribe@vger.kernel.org>
+List-Unsubscribe: <mailto:linux-samsung-soc+unsubscribe@vger.kernel.org>
+List-Owner: <mailto:linux-samsung-soc+owner@vger.kernel.org>
+Precedence: list
+MIME-Version: 1.0
+References: <20261201043357.2064027-1-hungen3108@gmail.com> <20261201043357.2064027-2-hungen3108@gmail.com>
+In-Reply-To: <20261201043357.2064027-2-hungen3108@gmail.com>
+From: Doug Anderson <dianders@chromium.org>
+Date: Tue, 1 Dec 2026 19:00:51 -0800
+X-Gmail-Original-Message-ID: <CAD=FV=Xyac+ZVznMehg3L0ZsHpMbHGquT-yC6aZM0F2vFPQ+Ew@mail.gmail.com>
+X-Gm-Features: Aa3M54qW68ASmvg2uutZu5VL4AG80sZWksh2-PxSjHwK5mr7p1lXXFsIVXpSOhQ
+Message-ID: <CAD=FV=Xyac+ZVznMehg3L0ZsHpMbHGquT-yC6aZM0F2vFPQ+Ew@mail.gmail.com>
+Subject: Re: [PATCH 1/2] drm/panel: samsung-s6e3ha2: Ignore DCS errors in disable()
+To: Hsieh Hung-En <hungen3108@gmail.com>
+Cc: neil.armstrong@linaro.org, jesszhan0024@gmail.com, 
+	maarten.lankhorst@linux.intel.com, mripard@kernel.org, tzimmermann@suse.de, 
+	airlied@gmail.com, simona@ffwll.ch, hoegeun.kwon@samsung.com, 
+	human.hwang@samsung.com, dh09.lee@samsung.com, treding@nvidia.com, 
+	andrzej.hajda@intel.com, dri-devel@lists.freedesktop.org, 
+	linux-samsung-soc@vger.kernel.org, linux-kernel@vger.kernel.org
+Content-Type: text/plain; charset="UTF-8"
+Content-Transfer-Encoding: quoted-printable
+
+Hi,
+
+On Mon, Nov 30, 2026 at 8:34=E2=80=AFPM Hsieh Hung-En <hungen3108@gmail.com=
+> wrote:
+>
+> If s6e3ha2_disable() returns an error from mipi_dsi_dcs_enter_sleep_mode(=
+)
+> or mipi_dsi_dcs_set_display_off(), drm_panel_disable() skips clearing
+> panel->enabled and s6e3ha2_disable() also skips updating
+> bl_dev->props.power. unprepare() still powers the panel off, but the next
+> drm_panel_enable() sees the panel as already enabled and does nothing,
+> leaving the panel dark.
+>
+> Log any DCS command failure, continue with the remaining disable sequence=
+,
+> and always return 0 from s6e3ha2_disable().
+>
+> Fixes: ed29f9426d9b ("drm/panel: Add support for S6E3HA2 panel driver on =
+TM2 board")
+> Signed-off-by: Hsieh Hung-En <hungen3108@gmail.com>
+> ---
+>  drivers/gpu/drm/panel/panel-samsung-s6e3ha2.c | 9 +++++++--
+>  1 file changed, 7 insertions(+), 2 deletions(-)
+
+Reviewed-by: Douglas Anderson <dianders@chromium.org>
+
+From mboxrd@z Thu Jan  1 00:00:00 1970
+Authentication-Results: smtp.subspace.kernel.org; arc=none smtp.remote-ip=209.85.208.54
+ARC-Seal: i=1; d=subspace.kernel.org; s=arc20261015; a=rsa-sha256; cv=none;
+	t=1796180474;
+	b=SGChMQH6yC8EhGUt8vwCosuTD6/lnav48AX2eRA18HSv9LZCsu1+2YiS4joIPmI+ndEr
+	 Bctz9H+rlys6xqlxzwCrO3VopQnoM7XTxYiTbBHjJEfkPVarbZMd2f+exXekjhgyccPZd
+	 qQR5eZp2E57/6wP9r7xKoaZo5+N269tELdBU/QY+TAlnI98yRbmmF1mXrQ5jCsnjd27TU
+	 yAklk15zTyHmR1ficHqS8Q5MtdyhAHhMX3hiLpDJEzfKhl0Uqu+mPvFW8p2OVRi/uX0nM
+	 vvU6UFcd3kZesAgaz69ln+t2Y5jFx0akfm2htFjeIEmQlPGzmZMIT6WYLEhLVBppl8w==
+ARC-Message-Signature: i=1; d=subspace.kernel.org; s=arc20261015;
+	a=rsa-sha256; c=relaxed/relaxed; t=1796180474;
+	h=DMARC-Filter:Received:DKIM-Signature:X-Google-DKIM-Signature:
+	 X-Forwarded-Encrypted:X-Gm-Message-State:X-Gm-Gg:X-Received:Received:
+	 Received:X-Forwarded-Encrypted:X-Received:MIME-Version:References:
+	 In-Reply-To:From:Date:X-Gmail-Original-Message-ID:X-Gm-Features:
+	 Message-ID:Subject:To:Cc:Content-Type:Content-Transfer-Encoding;
+	bh=7wbDhYLNpraz4db873+KKFVE6i2DKlTf2ipKHZM/yNw=;
+	b=aNZKoazWGaZr8pEAMHTVhN1BNSgOuFkVhdzbp7/S+MOSwiNrL8W3fr10q1Y/2b8h2pO8
+	 357nFHqYvcjaepuSD+EK6XNCeTWRDlT2BvogRRiw6w0P+Es51KNid0rvnrRyUSM8S38cF
+	 7krbIAJWtETJhEpZ2CqA37iIk4axF/WL0MRRH1Q/MOEH0uDKteRf9ZRNCkv5LhX452cUm
+	 5fR+7ME2GQxrEx8rL0af/6GFZVbCApZStRZfmw9pQIdQhTOAuJMv5hyMHjllTgOmcuOB0
+	 yh5QQZZYKCmZ4BeuLP+6x32f7bSJ9XWo5iGEp/Q+vVUIzcjheJdGNVyc4aEu7eX6aoA==
+ARC-Authentication-Results: i=1; smtp.subspace.kernel.org; 
+	dmarc=pass header.from=chromium.org;
+	spf=pass smtp.mailfrom=chromium.org;
+	dkim=pass header.d=chromium.org header.i=@chromium.org header.a=rsa-sha256 header.s=google header.b=lS4utFO4;
+	arc=none smtp.remote-ip=209.85.208.54
+Received: from mail-ed1-f54.google.com (mail-ed1-f54.google.com [209.85.208.54])
+	(using TLSv1.3 with cipher TLS_AES_128_GCM_SHA256 (128/128 bits)
+	 key-exchange X25519 server-signature ECDSA (prime256v1) server-digest SHA256)
+	(No client certificate requested)
+	by smtp.subspace.kernel.org (Postfix) with ESMTPS id 5BB14606A31A
+	for <linux-samsung-soc@vger.kernel.org>; Wed,  2 Dec 2026 03:01:14 +0000 (UTC)
+DMARC-Filter: OpenDMARC Filter v1.4.2 smtp.subspace.kernel.org 5BB14606A31A
+Authentication-Results: smtp.subspace.kernel.org; dmarc=pass (p=none dis=none) header.from=chromium.org
+Authentication-Results: smtp.subspace.kernel.org; spf=pass smtp.mailfrom=chromium.org
+Authentication-Results: smtp.subspace.kernel.org;
+	dkim=pass (1024-bit key) header.d=chromium.org header.i=@chromium.org header.a=rsa-sha256 header.s=google header.b=lS4utFO4
+Received: by mail-ed1-f54.google.com with SMTP id 4fb4d7f45d1cf-6b894a5ce3dso8639020a12.2
+        for <linux-samsung-soc@vger.kernel.org>; Tue, 01 Dec 2026 19:01:14 -0800 (PST)
+DKIM-Signature: v=1; a=rsa-sha256; c=relaxed/relaxed;
+        d=chromium.org; s=google; t=1796180473; x=1796785273; darn=vger.kernel.org;
+        h=content-transfer-encoding:content-type:cc:to:subject:message-id
+         :date:from:in-reply-to:references:mime-version:from:to:cc:subject
+         :date:message-id:reply-to:content-type;
+        bh=7wbDhYLNpraz4db873+KKFVE6i2DKlTf2ipKHZM/yNw=;
+        b=lS4utFO4NXUvPOiQqQynj90IxrtmO1luGSi5s8X0vJgzvdmVBvFhJFS+KXKbO0CDaS
+         n0W4a2htQm/Qe5uh4ekKkFGR8upKCyIbreqP+01Z0qapG+45CnWzN1qWfNNOEDp8Tay4
+         +fTyO7nhXwur0KCI8Yg5bpD6qIbjV+5fwe2eE=
+X-Google-DKIM-Signature: v=1; a=rsa-sha256; c=relaxed/relaxed;
+        d=1e100.net; s=20260707; t=1796180473; x=1796785273;
+        h=content-transfer-encoding:content-type:cc:to:subject:message-id
+         :date:from:in-reply-to:references:mime-version:x-gm-gg
+         :x-gm-message-state:from:to:cc:subject:date:message-id:reply-to
+         :content-type;
+        bh=7wbDhYLNpraz4db873+KKFVE6i2DKlTf2ipKHZM/yNw=;
+        b=0uORT4ao7DEK+7CquBfme1qEun/iwAWPYaLre8JUxQUKNsq0Uc/fcOcG4XieDG+sjO
+         nncpl1atLiuSCS6djsXQ16HnEQCT9q32YyUIDwJCM2R5x02MxVymnl7JTX9RgsNS0luu
+         bfEYzppKmH5lk3RfCMcZ2wJMZ4CBX+WIdNPDYkPZpq/tM3IiYtKwosytVqu7Y6L5ZKf/
+         dkjyjBOR6JqsZlKxJyRssrBC8SA/j1EC4uVhHhOpiMyZTHlldWkHVTczk74+Qpc1MSXM
+         Uuko9fER16hJ1MRUyhyTPAhYEztYagZ3AlgAr8bWlbg7qoa2kSTU8FIRoNdo5fza1Dwx
+         PrEw==
+X-Forwarded-Encrypted: i=1; AL+hErHW/ewQmMmsYxsWZG+3DEVJGmhQbtKlLfEOwyQW0SpSppO4GhyF2zCF0SAa9DgibomIQybQraA1KlSpDncGcfAy4Q==@vger.kernel.org
+X-Gm-Message-State: APuU4Z/wn+5lgz1C9SMUmgpY2Bn/eeCW8o7uJ61EzM8EpvxGuJRm6lRt
+	ioMXfU3D8cheYLWfLZizljjNitAt02GLsM2SRYY02wSzndLBZkbpIiOJOWb+xM2oypktEoKeT4+
+	WCJwMYw==
+X-Gm-Gg: AZFdTZfkWZ67Cb9nk9igA0lIaHCZnWx4IU+tt3GDEXn/04sVbYCi7Efsm6D2fj+5rOu
+	tki4W3k8eCcfQMqcCbD2YaAc3PcofK1GzP6ErGdwhmYeFz+fM4QfiuBMnlvsmFwWZU2dJS19Vho
+	nmJ9t/5dnYoU+75EYX/6qgRKms7TVLLTQIlo75RvmRBwcydzp4E9FOSDC/Pcn6+d/SBJdIy+XVB
+	4wQciG2cIS098sCS/SgsAf2dtNEE7TB7lRiqjFWldGC22f1ZugMOxf6DwkLuLhrovsO/+nMRP8c
+	vzxc/LgRoEmj2rTVpTD6tfyCRn+6dvNibeLkWrFvxT2bOS3rxJCRxK3sbExGtIvnquoETGhZLLF
+	HqfIwXjJy2L1weO5YAPMKz7otfMKYEqMdcFv5vKC01uL1qNFNnuov27KxSYFNwMXPb40bQ8fYab
+	xNh6qH1Dn9MkIVnJ5nA6dSV5yv79YIhfyDcReuaWCjS90y98asnIlTNfvMgprC46wNyqkIHoYh4
+	3JDprls6eCXLer02HyEtz2BrK2UUQZMokRtTOCvWUoNJpxmD+fVhq1DgsBy4pkgY3tnnb5N+lD4
+	3hNRWMsXjeO4nGa/L6UpkEDdAtYxKk2wXFXgm+UAfl7ron6VxW/bT39T6r/ggDBvXBU=
+X-Received: by 2002:aa7:df08:0:b0:6b7:1c:eae6 with SMTP id 4fb4d7f45d1cf-6ba37d63d91mr20613354a12.10.1796180472882;
+        Tue, 01 Dec 2026 19:01:12 -0800 (PST)
+Received: from mail-wm1-f48.google.com (mail-wm1-f48.google.com. [209.85.128.48])
+        by smtp.gmail.com with ESMTPSA id 4fb4d7f45d1cf-6bc604de8a7sm344313a12.17.2026.12.01.19.01.11
+        for <linux-samsung-soc@vger.kernel.org>
+        (version=TLS1_3 cipher=TLS_AES_128_GCM_SHA256 bits=128/128);
+        Tue, 01 Dec 2026 19:01:12 -0800 (PST)
+Received: by mail-wm1-f48.google.com with SMTP id 5b1f17b1804b1-4bb5b8ef642so103209085e9.1
+        for <linux-samsung-soc@vger.kernel.org>; Tue, 01 Dec 2026 19:01:11 -0800 (PST)
+X-Forwarded-Encrypted: i=1; AL+hErF5S/h41ytBzm+G2cfTPNsWFp4tDbK4TnxrxgwDqHM87nmQYQ9TgQVaswswfZrhq2oVyPFbnnDzdlAetcZ9npZfug==@vger.kernel.org
+X-Received: by 2002:a05:600c:3b8a:b0:4bb:76d9:f81a with SMTP id
+ 5b1f17b1804b1-4bb88824fc8mr801091535e9.34.1796180470841; Tue, 01 Dec 2026
+ 19:01:10 -0800 (PST)
+X-Mailing-List: linux-samsung-soc@vger.kernel.org
+List-Id: <linux-samsung-soc.vger.kernel.org>
+List-Post: <mailto:linux-samsung-soc@vger.kernel.org>
+List-Help: <mailto:linux-samsung-soc+help@vger.kernel.org>
+List-Subscribe: <mailto:linux-samsung-soc+subscribe@vger.kernel.org>
+List-Unsubscribe: <mailto:linux-samsung-soc+unsubscribe@vger.kernel.org>
+List-Owner: <mailto:linux-samsung-soc+owner@vger.kernel.org>
+Precedence: list
+MIME-Version: 1.0
+References: <20261201043357.2064027-1-hungen3108@gmail.com> <20261201043357.2064027-3-hungen3108@gmail.com>
+In-Reply-To: <20261201043357.2064027-3-hungen3108@gmail.com>
+From: Doug Anderson <dianders@chromium.org>
+Date: Tue, 1 Dec 2026 19:00:59 -0800
+X-Gmail-Original-Message-ID: <CAD=FV=XM04NJa=W1r8j_Uz0MSKWDoF-tHckiPsq9c73K7A7V3g@mail.gmail.com>
+X-Gm-Features: Aa3M54pPHc2pkwL4xoecx3zI3zGwZUcFV0RNftK9qwSiXCwOCtC7AYZY5HzrWk4
+Message-ID: <CAD=FV=XM04NJa=W1r8j_Uz0MSKWDoF-tHckiPsq9c73K7A7V3g@mail.gmail.com>
+Subject: Re: [PATCH 2/2] drm/panel: samsung-s6e3ha2: Use mipi_dsi_*_multi() functions
+To: Hsieh Hung-En <hungen3108@gmail.com>
+Cc: neil.armstrong@linaro.org, jesszhan0024@gmail.com, 
+	maarten.lankhorst@linux.intel.com, mripard@kernel.org, tzimmermann@suse.de, 
+	airlied@gmail.com, simona@ffwll.ch, hoegeun.kwon@samsung.com, 
+	human.hwang@samsung.com, dh09.lee@samsung.com, treding@nvidia.com, 
+	andrzej.hajda@intel.com, dri-devel@lists.freedesktop.org, 
+	linux-samsung-soc@vger.kernel.org, linux-kernel@vger.kernel.org
+Content-Type: text/plain; charset="UTF-8"
+Content-Transfer-Encoding: quoted-printable
+
+Hi,
+
+On Mon, Nov 30, 2026 at 8:34=E2=80=AFPM Hsieh Hung-En <hungen3108@gmail.com=
+> wrote:
+>
+> Replace the deprecated MIPI DSI DCS helpers and the custom
+> s6e3ha2_dcs_write(), s6e3ha2_dcs_write_seq_static(), and
+> s6e3ha2_call_write_func() wrappers with the mipi_dsi_*_multi() helpers,
+> as suggested in Documentation/gpu/todo.rst.
+>
+> Convert the static command helpers to void functions taking a
+> struct mipi_dsi_multi_context pointer, keeping their original names and
+> command sequences intact. Use mipi_dsi_usleep_range() in
+> s6e3ha2_panel_init(), while keeping plain msleep(40) in
+> s6e3ha2_disable() and clearing accum_err between commands so
+> SET_DISPLAY_OFF is still attempted if ENTER_SLEEP_MODE fails.
+>
+> Split the DSI brightness write sequence out of s6e3ha2_set_brightness()
+> into s6e3ha2_apply_brightness() so that s6e3ha2_enable() can share its
+> own mipi_dsi_multi_context. This skips brightness writes if any earlier
+> command in s6e3ha2_enable() failed and propagates the first error. The
+> range and bl_dev->props.power checks remain in s6e3ha2_set_brightness()
+> for backlight core callers; when called from s6e3ha2_enable(),
+> brightness is already bounded by backlight core and props.power is set
+> to BACKLIGHT_POWER_REDUCED in prepare() and disable(), so behavior is
+> unchanged. Removing bl_dev from s6e3ha2_update_gamma() also drops the
+> redundant self-assignment of bl_dev->props.brightness.
+>
+> The _multi() helpers now log failed DCS transfers automatically;
+> s6e3ha2_panel_init(), s6e3ha2_enable(), and s6e3ha2_set_brightness()
+> previously did not log errors, and s6e3ha2_disable() no longer needs
+> manual dev_err() calls.
+>
+> Signed-off-by: Hsieh Hung-En <hungen3108@gmail.com>
+> ---
+>
+> Notes:
+>     - Mechanically extracted all 29 static DCS command byte sequences
+>       from s6e3ha2_dcs_write_seq_static() before and
+>       mipi_dsi_dcs_write_seq_multi() after, verifying that every
+>       sequence and byte value matches identically.
+>     - Mechanically verified the call order in s6e3ha2_panel_init(),
+>       s6e3ha2_disable(), and s6e3ha2_enable(), and that
+>       s6e3ha2_apply_brightness() issues the exact same command
+>       sequence previously in s6e3ha2_set_brightness().
+>     - For the two non-static writes, s6e3ha2_update_gamma() and
+>       s6e3ha2_set_vint() keep the same payload computation and only
+>       switch to mipi_dsi_dcs_write_buffer_multi() and
+>       mipi_dsi_dcs_write_var_seq_multi().
+>
+>  drivers/gpu/drm/panel/panel-samsung-s6e3ha2.c | 289 ++++++++----------
+>  1 file changed, 123 insertions(+), 166 deletions(-)
+
+Reviewed-by: Douglas Anderson <dianders@chromium.org>
+
+From mboxrd@z Thu Jan  1 00:00:00 1970
+Authentication-Results: smtp.subspace.kernel.org; arc=none smtp.remote-ip=209.85.128.49
+ARC-Seal: i=1; d=subspace.kernel.org; s=arc20261015; a=rsa-sha256; cv=none;
+	t=1796326610;
+	b=QvQMHg4j/Aw2+5xYQhRtNrVoKJD+Aw1hUkSSTPm1GPRIWKaYsjZeuMPiA2Semc6kxMWr
+	 2/Q2+sq57phsAr9Pitd5xKNtTf+fMM+9mMgMa+IH1yLR4R29YpLAijK30q5RcOuB6p5Jf
+	 Am2YDDY7HcrrYfkPE1QvBaSspLdTOIA8+3I0J6O0lEzbyA81NqbhXEN+aqCoGF9ZAc592
+	 sl2TmgVEiLUzYeEgwGb2JC2HgtEYeoIzbzbYHcKJzwhsqFUXokxh0wHnEvEroPGhtGoZw
+	 NhJJUdGXl2ria7XtJlYacR8QTSh3YSJf+HpKZTrxnuWyyTVsX6ZLOqjnlr8umfDls5g==
+ARC-Message-Signature: i=1; d=subspace.kernel.org; s=arc20261015;
+	a=rsa-sha256; c=relaxed/relaxed; t=1796326610;
+	h=DMARC-Filter:Received:DKIM-Signature:X-Google-DKIM-Signature:
+	 X-Forwarded-Encrypted:X-Gm-Message-State:X-Gm-Gg:X-Received:Received:
+	 From:To:Cc:In-Reply-To:References:Subject:Message-Id:Date:
+	 MIME-Version:Content-Type:Content-Transfer-Encoding:X-Mailer;
+	bh=iBzdhs5sGTZSSmKHYMzXtqc9Wce7hq9m+xqnG7rk7tY=;
+	b=voWE33L4+9MDDNKzsYc4kdfbDyQkWQuvzwit9AaUT9hRJ4P83AeIZI3nGvqk2Sk4KVkJ
+	 bM+bh1X3WCg3oes50cLXRHTcyMd5Ryvx45vPdcqYwlUvX3XKfqfZEiQrOuL1kIB6F5s5o
+	 HckmSPmTtOhwjmpbA8B08x8TKMRmD23x4fhxf8BjvRqAlsFXDBscXlphmF2gd8ab6yOrf
+	 9QL02it+SJl31/GecXdsk3+K7fBSsxOuqXTEHFnwxzdmdg/GYyzFKg9KZsg9hgEMHgtRH
+	 L+2qbnWO5Gz43B4Kh+GOg9/UE6tkoPex5chz7edpUonv+wrPFiYMATLrDA2+EPbF8Cw==
+ARC-Authentication-Results: i=1; smtp.subspace.kernel.org; 
+	dmarc=pass header.from=linaro.org;
+	spf=pass smtp.mailfrom=linaro.org;
+	dkim=pass header.d=linaro.org header.i=@linaro.org header.a=rsa-sha256 header.s=google header.b=WbW2CdPW;
+	arc=none smtp.remote-ip=209.85.128.49
+Received: from mail-wm1-f49.google.com (mail-wm1-f49.google.com [209.85.128.49])
+	(using TLSv1.3 with cipher TLS_AES_128_GCM_SHA256 (128/128 bits)
+	 key-exchange X25519 server-signature ECDSA (prime256v1) server-digest SHA256)
+	(No client certificate requested)
+	by smtp.subspace.kernel.org (Postfix) with ESMTPS id E044F606A6B5
+	for <linux-samsung-soc@vger.kernel.org>; Thu,  3 Dec 2026 19:36:49 +0000 (UTC)
+DMARC-Filter: OpenDMARC Filter v1.4.2 smtp.subspace.kernel.org E044F606A6B5
+Authentication-Results: smtp.subspace.kernel.org; dmarc=pass (p=none dis=none) header.from=linaro.org
+Authentication-Results: smtp.subspace.kernel.org; spf=pass smtp.mailfrom=linaro.org
+Authentication-Results: smtp.subspace.kernel.org;
+	dkim=pass (2048-bit key) header.d=linaro.org header.i=@linaro.org header.a=rsa-sha256 header.s=google header.b=WbW2CdPW
+Received: by mail-wm1-f49.google.com with SMTP id 5b1f17b1804b1-4a2000d5fb1so739085e9.1
+        for <linux-samsung-soc@vger.kernel.org>; Thu, 03 Dec 2026 11:36:49 -0800 (PST)
+DKIM-Signature: v=1; a=rsa-sha256; c=relaxed/relaxed;
+        d=linaro.org; s=google; t=1796326608; x=1796931408; darn=vger.kernel.org;
+        h=content-transfer-encoding:content-type:mime-version:date:message-id
+         :subject:references:in-reply-to:cc:to:from:from:to:cc:subject:date
+         :message-id:reply-to:content-type;
+        bh=iBzdhs5sGTZSSmKHYMzXtqc9Wce7hq9m+xqnG7rk7tY=;
+        b=WbW2CdPWpyMxQ8fCl5UBauQuwMCOF0oXHdRSuEWEkkobdKf0LQgK5f/IGxPiAUPTl7
+         C7djk1eLYnPZN3IyuwgWV7ZDa51v8z00XH9rJsTMm2t2NHLrE5djzTZGo15r6PPgyULr
+         /Sy/rDYdTd7StPCqgN5i6hrnR/R0aB7MIFYR3NdaWrxIotHF3FSa5+IEyoqtukfg+osT
+         hOXJsQFA9E7RIxY7fZ/MnzTFXs3e0EiRsvLovFqtpfAbnSHhP7Kv5aC/Gg+ES8s+exaM
+         jNX5Z54cPHqJDqRcxvayv4+hNx9KfoBkHr7Hdgrg88zV+AulqGK1JBBQEU0rJc6m7oGS
+         b/Eg==
+X-Google-DKIM-Signature: v=1; a=rsa-sha256; c=relaxed/relaxed;
+        d=1e100.net; s=20260707; t=1796326608; x=1796931408;
+        h=content-transfer-encoding:content-type:mime-version:date:message-id
+         :subject:references:in-reply-to:cc:to:from:x-gm-gg
+         :x-gm-message-state:from:to:cc:subject:date:message-id:reply-to
+         :content-type;
+        bh=iBzdhs5sGTZSSmKHYMzXtqc9Wce7hq9m+xqnG7rk7tY=;
+        b=EArIw3lkUDHTXVXwC0X1BlmWsGtfB5+/ZMiK2tVaI3LzpjEBLB+FiJKeYufkby3Q5I
+         f8aWwxRYoUMlzNVXssVTWXeSOG7xq7fyZxEFTIV3nSvBqsOhkc1cQDNOvGKsq1vd8i3U
+         DdnH9w1+n8pIUWy+G0k/wSIt24WxB74+dSGcEwBW51xv0eaX1D0D/T6xHojlllk/iSr6
+         ZLdr3C9IOiGHVigkA7SwNROebnGAineI/5dOjJhl+/ZggHbkY31yxMUjIKRX+lhsXKL+
+         7eT2PV/PqwMlvHhZ8JR8iLWvGhABN8M+kp7XMKf6aGh2qAhEtSXlxGddgIe4TAq0fPwi
+         DARw==
+X-Forwarded-Encrypted: i=1; AL+hErGallrZcGLMtA3ZKYev7sbf5s7ihCZY7GrM4WrQ5QQzzQC0Rcew1+E4e8bIot+SnvM12WAxJuLX71oWaJZau3sVjQ==@vger.kernel.org
+X-Gm-Message-State: APuU4Z806UJ9nt3/g15jBm6vhyFppixvJ/AeBgvFEaeaCwbXQu6ZxQjW
+	D9K5Qc5Jh/fPA544kSLc3EQq8/VJPq1uJU/ZcrvxR15zl2UiLGM/Cnpt3qPLPOc4OZQ=
+X-Gm-Gg: AZFdTZd0LgCb/q7JsH2WiRWZtXNJt9nELmhJFM0uIzVqF/9i6nWVHG8Aq7U0bg0Qcx7
+	y261wFKN1tANmpn0qfyjALxdwqAMRCjKT86VCXHDoT8LKdQ9CEFF+z1r3ScrlGc/U6v7flnEZ1o
+	c1hSjdHVYLR9la1bVJj8bztNCSU77Oa1squ2qSSq6sgNjTU4XQkLTUOO+TInc2tSyNa1QMKx170
+	6x63P6Si9OPk8DIFDFQgT8KuN+t8ytBdx3j5dvWVacE4X8zDa5ykf5VRM3D1pGppLo698Ppor1D
+	6jtCoLcLjgQ7BeOfndPt48AdVfSaTcOrgG2wxwBCekhmCXt5rzdBzVJ5SnhAtkd4VlN036d0Et2
+	iMRd5tJ8Tj6BI0vIlWzU1dInfrU8VgQs2VRGRRawbzg/qRqSkFLBqXhV8KEXTXqy5/7mDMi2WFQ
+	HrgwKGxp6rqpxwpZWhnfGtoUm5LLEmcyPgKymfstN5eFvhKE5hAEo2ysZG3wekUvQDsz93Htegm
+	YcImcSsZaPrYO46CmZTw8Fqv1fowIePxNXCUmkt2KJ715uFyBf3RhKC/xEpZoI6IhZUi8diuRzZ
+	ZbaJLrhoPgtPhJwxbYEjl68EKHdAKrUQFyODKtix6Kq6F67cXQ==
+X-Received: by 2002:a05:600d:82e4:b0:4bb:6847:7927 with SMTP id 5b1f17b1804b1-4bb8882677cmr906558735e9.7.1796326608236;
+        Thu, 03 Dec 2026 11:36:48 -0800 (PST)
+Received: from arrakeen.starnux.net ([2a01:e0a:106d:1080:8261:5fff:fe11:bdda])
+        by smtp.gmail.com with ESMTPSA id 5b1f17b1804b1-4bbe008d0c8sm105223395e9.6.2026.12.03.11.36.47
+        (version=TLS1_3 cipher=TLS_AES_256_GCM_SHA384 bits=256/256);
+        Thu, 03 Dec 2026 11:36:47 -0800 (PST)
+From: Neil Armstrong <neil.armstrong@linaro.org>
+To: jesszhan0024@gmail.com, dianders@chromium.org, 
+ Hsieh Hung-En <hungen3108@gmail.com>
+Cc: maarten.lankhorst@linux.intel.com, mripard@kernel.org, 
+ tzimmermann@suse.de, airlied@gmail.com, simona@ffwll.ch, 
+ hoegeun.kwon@samsung.com, human.hwang@samsung.com, dh09.lee@samsung.com, 
+ treding@nvidia.com, andrzej.hajda@intel.com, 
+ dri-devel@lists.freedesktop.org, linux-samsung-soc@vger.kernel.org, 
+ linux-kernel@vger.kernel.org
+In-Reply-To: <20261201043357.2064027-1-hungen3108@gmail.com>
+References: <20261201043357.2064027-1-hungen3108@gmail.com>
+Subject: Re: [PATCH 0/2] drm/panel: samsung-s6e3ha2: Convert to
+ mipi_dsi_*_multi()
+Message-Id: <179632660754.1541542.14872427041065876162.b4-ty@b4>
+Date: Thu, 03 Dec 2026 20:36:47 +0100
+X-Mailing-List: linux-samsung-soc@vger.kernel.org
+List-Id: <linux-samsung-soc.vger.kernel.org>
+List-Post: <mailto:linux-samsung-soc@vger.kernel.org>
+List-Help: <mailto:linux-samsung-soc+help@vger.kernel.org>
+List-Subscribe: <mailto:linux-samsung-soc+subscribe@vger.kernel.org>
+List-Unsubscribe: <mailto:linux-samsung-soc+unsubscribe@vger.kernel.org>
+List-Owner: <mailto:linux-samsung-soc+owner@vger.kernel.org>
+Precedence: list
+MIME-Version: 1.0
+Content-Type: text/plain; charset="utf-8"
+Content-Transfer-Encoding: 7bit
+X-Mailer: b4 0.15.2
+
+Hi,
+
+On Tue, 01 Dec 2026 12:33:55 +0800, Hsieh Hung-En wrote:
+> This series converts the Samsung S6E3HA2 MIPI-DSI panel driver to the
+> mipi_dsi_*_multi() helpers and fixes an error-handling bug in
+> s6e3ha2_disable() beforehand:
+> 
+> - Patch 1 fixes s6e3ha2_disable() so that DCS command failures are logged
+>   and ignored rather than returning early and leaving panel->enabled set.
+> - Patch 2 converts the driver to mipi_dsi_*_multi(), removing the custom
+>   hidden-return macros and deprecated MIPI DSI helpers. Patch 2 is
+>   intended to be a functional no-op apart from error logging; see the
+>   patch notes for how the command sequences were verified.
+> 
+> [...]
+
+Thanks, Applied to https://gitlab.freedesktop.org/drm/misc/kernel.git (drm-misc-next)
+
+[1/2] drm/panel: samsung-s6e3ha2: Ignore DCS errors in disable()
+      https://gitlab.freedesktop.org/drm/misc/kernel/-/commit/1930cb5fcf6ae1de638e7132e6f61f69cc7c7ffd
+[2/2] drm/panel: samsung-s6e3ha2: Use mipi_dsi_*_multi() functions
+      https://gitlab.freedesktop.org/drm/misc/kernel/-/commit/8eac55ec6eb82134bec6231d255d31b787b69c99
+
+-- 
+Neil
+
+
+

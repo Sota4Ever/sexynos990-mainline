@@ -1,0 +1,561 @@
+From mboxrd@z Thu Jan  1 00:00:00 1970
+Authentication-Results: smtp.subspace.kernel.org; arc=none smtp.remote-ip=209.85.221.41
+ARC-Seal: i=1; d=subspace.kernel.org; s=arc20261015; a=rsa-sha256; cv=none;
+	t=1797471111;
+	b=g8Fbl9qF/DYLRehxGUq+sbtCRFdsUV7jrz+eRb6auNWxZPPcpha6N1nE26KPggOLIJtc
+	 E/YvfQ2fbEf5loEDib3dgCF3v1UORZhVtvtGUI3Azpu0H6GJLr7CrjlNpcdCV9KtkH2V8
+	 Vy6JzMOlhJcfY9BYeYMW1EVnl6t9sTqbqPJcyqaVOGBrn8qvg78201YwW0N7IvwTHnojB
+	 b56rghObjKc6XP5WqgdsdfEx0BzRchA93HeHA7hZEbLyL8qqKz+fxeTT44VpZGDNzFKNs
+	 M8OzWrLVATBvBzOeS6CM2llPai5Qil+cz1H8HkqGsVzzEytQCCjuhyOGWawQtuUq+oA==
+ARC-Message-Signature: i=1; d=subspace.kernel.org; s=arc20261015;
+	a=rsa-sha256; c=relaxed/relaxed; t=1797471111;
+	h=DMARC-Filter:Received:DKIM-Signature:X-Google-DKIM-Signature:
+	 X-Forwarded-Encrypted:X-Gm-Message-State:X-Gm-Gg:X-Received:Received:
+	 From:Subject:Date:Message-Id:MIME-Version:Content-Type:
+	 Content-Transfer-Encoding:X-B4-Tracking:X-Change-ID:To:Cc:X-Mailer;
+	bh=0yQMOU4GAVUB7M1MvjnuNyDLJRYRRhAWgHiYSr6OITg=;
+	b=TDzJKUG3czGeLj5mpNupSfnssdw/cWdB8SnQWutX2R6x+mez8shvRioz2iQuGjb7m339
+	 hBU8mivnxjz7jjdzNLPY3/1mZiuhWX2mgwJUao/KwvE/tZ3EvKnLfho0GtmBSHHLvvM5N
+	 EX9J5zWzt3QQEr2SR7zWClT4OHk5WqWxdJMBwQO/rO5KtI+PfvdW1cK6H6vsAaj8hnRyS
+	 bLzuPos6EkvDja+8KRV374gBGp4L7bKswZYv5MLEkc3LdTZNyWKa07KDf8T8PJSbHeqIw
+	 opIX1YqurRQIJoAkWzWAvHoSghRwv2aSsXaqN9KEfiXxJTANC4e5xmXrp+TN/qU68Og==
+ARC-Authentication-Results: i=1; smtp.subspace.kernel.org; 
+	dmarc=pass header.from=gmail.com;
+	spf=pass smtp.mailfrom=gmail.com;
+	dkim=pass header.d=gmail.com header.i=@gmail.com header.a=rsa-sha256 header.s=20260707 header.b=C7+W7vkV;
+	arc=none smtp.remote-ip=209.85.221.41
+Received: from mail-wr1-f41.google.com (mail-wr1-f41.google.com [209.85.221.41])
+	(using TLSv1.3 with cipher TLS_AES_128_GCM_SHA256 (128/128 bits)
+	 key-exchange X25519 server-signature ECDSA (prime256v1) server-digest SHA256)
+	(No client certificate requested)
+	by smtp.subspace.kernel.org (Postfix) with ESMTPS id 858C9606A322
+	for <devicetree@vger.kernel.org>; Thu, 17 Dec 2026 01:31:50 +0000 (UTC)
+DMARC-Filter: OpenDMARC Filter v1.4.2 smtp.subspace.kernel.org 858C9606A322
+Authentication-Results: smtp.subspace.kernel.org; dmarc=pass (p=none dis=none) header.from=gmail.com
+Authentication-Results: smtp.subspace.kernel.org; spf=pass smtp.mailfrom=gmail.com
+Authentication-Results: smtp.subspace.kernel.org;
+	dkim=pass (2048-bit key) header.d=gmail.com header.i=@gmail.com header.a=rsa-sha256 header.s=20260707 header.b=C7+W7vkV
+Received: by mail-wr1-f41.google.com with SMTP id ffacd0b85a97d-498f5fa5103so78816f8f.2
+        for <devicetree@vger.kernel.org>; Wed, 16 Dec 2026 17:31:50 -0800 (PST)
+DKIM-Signature: v=1; a=rsa-sha256; c=relaxed/relaxed;
+        d=gmail.com; s=20260707; t=1797471109; x=1798075909; darn=vger.kernel.org;
+        h=cc:to:content-transfer-encoding:content-type:mime-version
+         :message-id:date:subject:from:from:to:cc:subject:date:message-id
+         :reply-to:content-type;
+        bh=0yQMOU4GAVUB7M1MvjnuNyDLJRYRRhAWgHiYSr6OITg=;
+        b=C7+W7vkVas52KGD+y6StIawbal4O3xW43g7wZyBqFFL+2hV+Dac1s5zsVa28wcv0FS
+         HRSJBA72R4FK4bHhwN/jsOd19G8BuPxaDBlll3oEGd9c0j3ey7rW4FEyFxz3IEhSfFpv
+         6iuuoSo0gd6/JnXWEBNW4l75bkIzHv8HMJXG7Hq4kyjvsswN3D0U0UXe0Y0hlN2nQMhe
+         E0xmqXQRygzrf19Tk9NE//SCLMeu8E/+4wNTeMZOmKP4IVfbNpuYcVJodg1OpVbEijQh
+         BXWsq3eUphjpPhqYOIZ9UyRaDPlN0DI6O7mVXA0Af7YtdnmJKKrPM2kkBkpdG03XT7u+
+         YE5Q==
+X-Google-DKIM-Signature: v=1; a=rsa-sha256; c=relaxed/relaxed;
+        d=1e100.net; s=20260707; t=1797471109; x=1798075909;
+        h=cc:to:content-transfer-encoding:content-type:mime-version
+         :message-id:date:subject:from:x-gm-gg:x-gm-message-state:from:to:cc
+         :subject:date:message-id:reply-to:content-type;
+        bh=0yQMOU4GAVUB7M1MvjnuNyDLJRYRRhAWgHiYSr6OITg=;
+        b=eC0eIifTlXWFyPZ/DfhfOmsi3B3zGWZVckDxOSK0Yovi00iHQboMQtmUMylnycj8mF
+         SrPfvid0BRNJxDWG0F3F5qLPxMn/4vcj3b/MKsOvZWc4P23F0O23uYh//KWfii+5qOoQ
+         dUt0F8d+yqkgFXTbj5ev36qrd779pQ2xlJPLLO2YVtUQVHwhfaCY4vs2BlBzeJ3EqbXl
+         Ki0Acjne4Y94MsOOCrh5Rkh1ME2gh9xeMgYE1g3sISBtdHb0qQj42KgwzBC8C/YowBe2
+         K7GCKKxRSg+PbWXeJyiHZFbzo0dkzyUTxjqAF3ZrqTj3hJHcNt0pyRMCMbif0YD+Ad8K
+         Atnw==
+X-Forwarded-Encrypted: i=1; AL+hErE8X/71Stf0XxFS4ebxdKGZCiiaASg2SrCasjmKSqBuW9na1KNCNfYAxH6LmxGZBLQVpSEJ2UdfxqaU@vger.kernel.org
+X-Gm-Message-State: AB4q+uFLpt85+Fp/7y6o94cYPhIFjxiAGTjKyuWEJ3tp5DyUuwPImWxB
+	Y5D3lE30JRxBFb2YxMQJFQUGNoZF1o5GTg1ExKHc1So3OkCUC5mYNRzt
+X-Gm-Gg: AZFdTZcZEXT5eTh/A6oJMwvKa/Q/LvJrIue6fB5kPJD3eyT69lHXH8hMoTM7JYnOw7M
+	SUyaUxFtstxEWmKv/3xMW0EQ19E4X9hVSUSTBUgoOwTEWbxPU+QDkEwxiJ0XtUV8C2seyr6nDes
+	Aw15HdnHreNANQM06KjKAOnhKoBOoNQhF2WTIBZQM1O0FRNxVeUrfnyiPSjBx/LzXXvnKB096i3
+	d+J+9tcO7TJmL14V87OOSpKaFM7ouf0aQJUp19KsRUM8PYBkcy6zTK54c3hCV8UHbaogG1lJQAv
+	Xp8owVBLaCzzUDDZ4uSi97NejrB5ZZYlE9BejhjfAxnJbzJccR9ZF7IMF/mLwJCHv3rauNm2FWv
+	EwtyemRQuxSYNbBxaheezXlUWTO2rODsrVD84fSoROW+Q3ESY5BLjkKw8hHkA7lSUsjoRs3w6U2
+	4zX7BKZsMkMAxudkPJZCGzdsepJ/JXgl1XTNu4oLM8T6T0kDMVSN7+zVjrhoDiqXyFnUmGwgb6e
+	7iYr+KaTXw9tEURu0gtJqeXitvoneQ/D03u8P63Sng7HqwQR8q4j03SaH4/WJ2dDLDaCKAkpcen
+	6PyVGPNIBYLr7bI+N3mf5K/Xxjw8V5oNZGmGSM8QgTD946hqV7GFdZc739Vph7cD4hGC+wA/YOX
+	8uBP2cmEY5iDclpP02Z7Vn9HXQhCulxED0ZpooHTUsl4/1rCepg==
+X-Received: by 2002:a05:600c:6308:b0:4bc:36a1:e30e with SMTP id 5b1f17b1804b1-4bd9e0df38dmr4416655e9.31.1797471108750;
+        Wed, 16 Dec 2026 17:31:48 -0800 (PST)
+Received: from [192.168.0.10] (catv-78-139-0-46.catv.fixed.one.hu. [78.139.0.46])
+        by smtp.googlemail.com with ESMTPSA id 5b1f17b1804b1-4bd8bfcacd4sm142621685e9.9.2026.12.16.17.31.47
+        (version=TLS1_3 cipher=TLS_AES_256_GCM_SHA384 bits=256/256);
+        Wed, 16 Dec 2026 17:31:48 -0800 (PST)
+From: David Virag <virag.david003@gmail.com>
+Subject: [PATCH v4 0/2] Add USB PHY support to Exynos7885
+Date: Thu, 17 Dec 2026 02:30:31 +0100
+Message-Id: <20261217-linux-phy-next-7885_usb_phy-v4-0-ffd69bd78024@gmail.com>
+X-Mailing-List: devicetree@vger.kernel.org
+List-Id: <devicetree.vger.kernel.org>
+List-Post: <mailto:devicetree@vger.kernel.org>
+List-Help: <mailto:devicetree+help@vger.kernel.org>
+List-Subscribe: <mailto:devicetree+subscribe@vger.kernel.org>
+List-Unsubscribe: <mailto:devicetree+unsubscribe@vger.kernel.org>
+List-Owner: <mailto:devicetree+owner@vger.kernel.org>
+Precedence: list
+MIME-Version: 1.0
+Content-Type: text/plain; charset="utf-8"
+Content-Transfer-Encoding: 7bit
+X-B4-Tracking: v=1; b=H4sIAAAAAAAC/yXMTQqDMBBA4avIrDsQ05+EXqWIGJ3UKSWVjCkp4
+ t0bdfm9xVtAKDIJ3KsFIn1Z+BMKLqcK+rELT0IeikErfat1bfDNIWWcxh8GyjMaa69tEtdu5ez
+ 8YDujPCmCcpgiec77/dEcluRe1M/bEtb1D++HH6h/AAAA
+X-Change-ID: 20261217-linux-phy-next-7885_usb_phy-3bfd8a70fe0e
+To: Vinod Koul <vkoul@kernel.org>, 
+ Neil Armstrong <neil.armstrong@linaro.org>, 
+ Manivannan Sadhasivam <mani@kernel.org>, Rob Herring <robh@kernel.org>, 
+ Krzysztof Kozlowski <krzk+dt@kernel.org>, 
+ Conor Dooley <conor+dt@kernel.org>, 
+ Marek Szyprowski <m.szyprowski@samsung.com>, 
+ Sylwester Nawrocki <s.nawrocki@samsung.com>, 
+ Peter Griffin <peter.griffin@linaro.org>, 
+ Alim Akhtar <alim.akhtar@samsung.com>
+Cc: Krzysztof Kozlowski <krzk@kernel.org>, 
+ Umer Uddin <umer.uddin@mentallysanemainliners.org>, 
+ linux-phy@lists.infradead.org, devicetree@vger.kernel.org, 
+ linux-kernel@vger.kernel.org, linux-arm-kernel@lists.infradead.org, 
+ linux-samsung-soc@vger.kernel.org, phone-devel@vger.kernel.org, 
+ David Virag <virag.david003@gmail.com>, 
+ Krzysztof Kozlowski <krzysztof.kozlowski@oss.qualcomm.com>, 
+ Paul Menzel <pmenzel@molgen.mpg.de>, Krzysztof Kozlowski <krzk@kernel.org>
+X-Mailer: b4 0.15.2
+
+This set of patches adds support for the USB PHY on the Exynos7885 SoC.
+
+It was split from a set consisting of DWC3, PHY, and DT patches to
+support USB on the Exynos7885 SoC [1].
+
+The Exynos7885 has a DWC3 compatible USB controller and an Exynos USB
+PHY that theoretically supports USB3 SuperSpeed, but is not implemented
+in any known device. The vendor kernel also stubs out USB3 functions, so
+we do not support it.
+
+Changelog is filtered to the changes relevant to the split out changes.
+
+Changes in v2:
+- Use unsigned long for set_ref_clk_rate
+- (from Umer Uddin:) Error-check clk_set_rate, and fail if returns an
+  error.
+
+Changes in v3:
+- Add Tested-by and Acked-by tags to phy driver support patch.
+
+Changes in v4:
+- Split out PHY changes to separate patchset
+- Rebase on, and fix compatibility with current linux-phy next tree,
+  and fix typo in commit message as suggested by Paul Menzel
+- Add Tested-by tag
+
+[1] https://lore.kernel.org/linux-samsung-soc/20261125145458.2594179-1-virag.david003@gmail.com/T/
+
+---
+David Virag (2):
+      dt-bindings: phy: samsung,usb3-drd-phy: Add Exynos7885 support
+      phy: exynos5-usbdrd: support Exynos7885 USB PHY
+
+ .../bindings/phy/samsung,usb3-drd-phy.yaml         |  2 ++
+ drivers/phy/samsung/phy-exynos5-usbdrd.c           | 27 ++++++++++++++++++++++
+ include/linux/soc/samsung/exynos-regs-pmu.h        |  3 +++
+ 3 files changed, 32 insertions(+)
+---
+base-commit: 495f98f8dc61da7c5d9ad11ac7d07ee2cd2154cc
+change-id: 20261217-linux-phy-next-7885_usb_phy-3bfd8a70fe0e
+
+Best regards,
+--  
+David Virag <virag.david003@gmail.com>
+
+
+From mboxrd@z Thu Jan  1 00:00:00 1970
+Authentication-Results: smtp.subspace.kernel.org; arc=none smtp.remote-ip=209.85.128.42
+ARC-Seal: i=1; d=subspace.kernel.org; s=arc20261015; a=rsa-sha256; cv=none;
+	t=1797471112;
+	b=LlXLQkznZ7hwtAhO3EVW9BE186AQYg7fA7OPPzsOjNOHSD0WK9YknnsI5kMqdrDJH0Mm
+	 /MaMie9FQzMFQUPA3o+CFkS2V5BDpCJEioHq+PU2qVRnMwxGJZzcni7EwZGpsfNZ3Do67
+	 x4VGw9g1GpsSVrFE7tULJcqjl32+ZwPVyjAR98qZ+ZTEyaho+MkdPmnJQnD2EdLB7fXvh
+	 TbJnoJ/sQboLb80TgGNF6zdls/G4jHDiXpeF3aRvXztnSIKtzikz8Pz7khDMq6LPkpyqV
+	 GP8JAKGvPgXDtkpaZSWZeTHeV6NakoqMshhmvdn8xQw24Bp24jayNc0IVBaHoZx2b5w==
+ARC-Message-Signature: i=1; d=subspace.kernel.org; s=arc20261015;
+	a=rsa-sha256; c=relaxed/relaxed; t=1797471112;
+	h=DMARC-Filter:Received:DKIM-Signature:X-Google-DKIM-Signature:
+	 X-Forwarded-Encrypted:X-Gm-Message-State:X-Gm-Gg:X-Received:Received:
+	 From:Date:Subject:MIME-Version:Content-Type:Content-Transfer-Encoding:
+	 Message-Id:References:In-Reply-To:To:Cc:X-Mailer;
+	bh=V4TBHp6ywv8WUQBEjYBpzwlvwxfgHzcvNeA6NQ9tu14=;
+	b=prE0IdvWTEGtQX/aHFXro5dQPn5lMNe3dyOl4MmETQwXt06pv6tqF+UcAr592siwm0xm
+	 HQp9hGTgN7qM44nsa67+kohPoPIuq0ewJ3lJL+xvVYKNzrlUpKkBzVkwdk4GBy3goT2mT
+	 Cn4kZKPcJyX/48AmwqD1gaBA4I8Gu3cGMuXeSiY54imBudRUjQ0f5AXU0h1Y++MQbeTmq
+	 sMC8ZbT0z8dnt2BuEby2VdBwFgJM0NK8f9/f8gQea2qMeUnx/rzoz00fULn6ah8e0wofU
+	 4yEm+lJV2e0dByFEaV3lbUbHgoh//ZnAquSwp52av1xGzgeiP4se3VcSVkm6MTKF8og==
+ARC-Authentication-Results: i=1; smtp.subspace.kernel.org; 
+	dmarc=pass header.from=gmail.com;
+	spf=pass smtp.mailfrom=gmail.com;
+	dkim=pass header.d=gmail.com header.i=@gmail.com header.a=rsa-sha256 header.s=20260707 header.b="JjZAFm9/";
+	arc=none smtp.remote-ip=209.85.128.42
+Received: from mail-wm1-f42.google.com (mail-wm1-f42.google.com [209.85.128.42])
+	(using TLSv1.3 with cipher TLS_AES_128_GCM_SHA256 (128/128 bits)
+	 key-exchange X25519 server-signature ECDSA (prime256v1) server-digest SHA256)
+	(No client certificate requested)
+	by smtp.subspace.kernel.org (Postfix) with ESMTPS id AC33B606A333
+	for <devicetree@vger.kernel.org>; Thu, 17 Dec 2026 01:31:51 +0000 (UTC)
+DMARC-Filter: OpenDMARC Filter v1.4.2 smtp.subspace.kernel.org AC33B606A333
+Authentication-Results: smtp.subspace.kernel.org; dmarc=pass (p=none dis=none) header.from=gmail.com
+Authentication-Results: smtp.subspace.kernel.org; spf=pass smtp.mailfrom=gmail.com
+Authentication-Results: smtp.subspace.kernel.org;
+	dkim=pass (2048-bit key) header.d=gmail.com header.i=@gmail.com header.a=rsa-sha256 header.s=20260707 header.b=JjZAFm9/
+Received: by mail-wm1-f42.google.com with SMTP id 5b1f17b1804b1-4bd84544573so1796905e9.0
+        for <devicetree@vger.kernel.org>; Wed, 16 Dec 2026 17:31:51 -0800 (PST)
+DKIM-Signature: v=1; a=rsa-sha256; c=relaxed/relaxed;
+        d=gmail.com; s=20260707; t=1797471110; x=1798075910; darn=vger.kernel.org;
+        h=cc:to:in-reply-to:references:message-id:content-transfer-encoding
+         :content-type:mime-version:subject:date:from:from:to:cc:subject:date
+         :message-id:reply-to:content-type;
+        bh=V4TBHp6ywv8WUQBEjYBpzwlvwxfgHzcvNeA6NQ9tu14=;
+        b=JjZAFm9/+VA0qwyHMljomMo8vVAby8A+BRLuRhBlZoRwJiovYuJe9p4gP9kbZVQ3Q1
+         lcWG1VjSKd3FeCKUlUgJkKV9Y+IoBwX8+v5teVhmRIV5G4quZhRIKSftP5WMIXZv0HsF
+         r5lEzLMkEIpn89jcLhSQoM3WQ0KtqeuHwuLYLctRwRBzEwU5pgDrBHlJWhTFQG6xBPla
+         BT8J1/1OTJB0SvJtFPCn+PvHzE+7qmjzP3JDWXY8y7KEo5LGdfMh0ER7r2AE2Jbizq2e
+         3qPc3Rthdjt4Yld+dt6Bl82FVZ7zJQDJRMUpml0cnZhYdhPvUSqkjptEw69gAy4Lb1S3
+         BTzA==
+X-Google-DKIM-Signature: v=1; a=rsa-sha256; c=relaxed/relaxed;
+        d=1e100.net; s=20260707; t=1797471110; x=1798075910;
+        h=cc:to:in-reply-to:references:message-id:content-transfer-encoding
+         :content-type:mime-version:subject:date:from:x-gm-gg
+         :x-gm-message-state:from:to:cc:subject:date:message-id:reply-to
+         :content-type;
+        bh=V4TBHp6ywv8WUQBEjYBpzwlvwxfgHzcvNeA6NQ9tu14=;
+        b=No6pPSfCqPoxwmiLsEHuqXkNOuVAoX5FSlpv+IaR72AbSkuPzm+g8/monR+MyeTSzS
+         zBMzSqYxFess6gNCslg6Ns7QRj/YpDApfpBPvMIayOye21HCsrwcl8QFsxkl3YjWpldK
+         O4UcnEsfnRaVsFwKRWEUHKLm/vYnHBuhEwVZSoiMUSPo4OLU2MLVVskazlSMDeNN5SVb
+         kLaJvNfsujm1PrF5aI/5CEK8DvMXJ2p/pgN+zl/ujmyVDOEyCz5vTJBNW/xi5+TuBL8m
+         xp0NG3aizXdAjRZ5p4d/WVAhK2r/C6lanfaOvZ+JCMdvTNxUp1llqjwa/FDo2oLuTNtN
+         hotQ==
+X-Forwarded-Encrypted: i=1; AL+hErGZCZG1jLqIe/WUU40lSNeH/jKouIUQODPPf/Dn2Z7/6x2VYefOfTtDycL3gnBWIr8nHt0psnevpBbD@vger.kernel.org
+X-Gm-Message-State: AB4q+uFeJYedgXXdL/edmSojz/wzErmi4AX4XrOu1KhpzCZL6+faTVpV
+	lkY36jouFvSvp6Wp9QSYvlzFBXSrFvTxho1ic5jmauDSpGrcDvAiuClB
+X-Gm-Gg: AZFdTZfdrDTVaLS1VlPZiLl4S+lMG0Zyd+oYUIJIYxET1MQjTrlGreUno49QfPz+G/D
+	vs2FLSVchUcFP5vzScew6aTvcziR8z1ytcH6KtNinlMXkaSjS+4a/mxG0BZFpacnvVdGnv9SWJo
+	xf8dee8ARl8XjuTLwwBZ0rou5G/DiDtNlk85Ebw7Y6LYltLYItHC1Hl979wTQZ/2DqttLDE8Ls0
+	HKCyx9Msk6t37/VMJQEUpSwsfWqeH1Xw4+ggET1InxM34U3dYZ9Dc9RoDg+00eyNHlnurcJeAPj
+	mV4Gmok1Wwf15MHJqrt+1W4lHhn2k7bCg12WybBy1RmObe0keUJ7U/YdSOcxp/MWv5xKIqKR7cH
+	FwZvQG1D/YiQixkycCFfNRscvR1VRfdybei5T/BdCbFYb+lm+AL224k1I3JO5AdcASyvdgR+RH3
+	eDugHASqneoMFX7JmOciO00/0vl6xzd0rFohSkV5z7wUq61d4jWjMk+anKOOepK+oPwL4EaXndK
+	309GSrsBAZE6u4s0+ayFrrQzfB4N//AIA6QvzwGlhtf/Q6ET0pCnBqMA2J+YbEQ7Hp0Fu/ZI4Lu
+	sW6JI1jqIrGJASAOxpaue47YFPuXJ5cXM0ZmjX4O602GLj4W9Y7jOnINA8t0dPDkV1RO7XdD104
+	KNql3n0doiXCzirybCF8M/zSY4EbFUFUfWXdkVezOfmMPWC1OP2f7KLyIUI4dq44G0LsD70g=
+X-Received: by 2002:a05:600c:8b58:b0:4bc:1a45:73ed with SMTP id 5b1f17b1804b1-4bd9e0faa82mr4888875e9.35.1797471109965;
+        Wed, 16 Dec 2026 17:31:49 -0800 (PST)
+Received: from [192.168.0.10] (catv-78-139-0-46.catv.fixed.one.hu. [78.139.0.46])
+        by smtp.googlemail.com with ESMTPSA id 5b1f17b1804b1-4bd8bfcacd4sm142621685e9.9.2026.12.16.17.31.48
+        (version=TLS1_3 cipher=TLS_AES_256_GCM_SHA384 bits=256/256);
+        Wed, 16 Dec 2026 17:31:49 -0800 (PST)
+From: David Virag <virag.david003@gmail.com>
+Date: Thu, 17 Dec 2026 02:30:32 +0100
+Subject: [PATCH v4 1/2] dt-bindings: phy: samsung,usb3-drd-phy: Add
+ Exynos7885 support
+X-Mailing-List: devicetree@vger.kernel.org
+List-Id: <devicetree.vger.kernel.org>
+List-Post: <mailto:devicetree@vger.kernel.org>
+List-Help: <mailto:devicetree+help@vger.kernel.org>
+List-Subscribe: <mailto:devicetree+subscribe@vger.kernel.org>
+List-Unsubscribe: <mailto:devicetree+unsubscribe@vger.kernel.org>
+List-Owner: <mailto:devicetree+owner@vger.kernel.org>
+Precedence: list
+MIME-Version: 1.0
+Content-Type: text/plain; charset="utf-8"
+Content-Transfer-Encoding: 7bit
+Message-Id: <20261217-linux-phy-next-7885_usb_phy-v4-1-ffd69bd78024@gmail.com>
+References: <20261217-linux-phy-next-7885_usb_phy-v4-0-ffd69bd78024@gmail.com>
+In-Reply-To: <20261217-linux-phy-next-7885_usb_phy-v4-0-ffd69bd78024@gmail.com>
+To: Vinod Koul <vkoul@kernel.org>, 
+ Neil Armstrong <neil.armstrong@linaro.org>, 
+ Manivannan Sadhasivam <mani@kernel.org>, Rob Herring <robh@kernel.org>, 
+ Krzysztof Kozlowski <krzk+dt@kernel.org>, 
+ Conor Dooley <conor+dt@kernel.org>, 
+ Marek Szyprowski <m.szyprowski@samsung.com>, 
+ Sylwester Nawrocki <s.nawrocki@samsung.com>, 
+ Peter Griffin <peter.griffin@linaro.org>, 
+ Alim Akhtar <alim.akhtar@samsung.com>
+Cc: Krzysztof Kozlowski <krzk@kernel.org>, 
+ Umer Uddin <umer.uddin@mentallysanemainliners.org>, 
+ linux-phy@lists.infradead.org, devicetree@vger.kernel.org, 
+ linux-kernel@vger.kernel.org, linux-arm-kernel@lists.infradead.org, 
+ linux-samsung-soc@vger.kernel.org, phone-devel@vger.kernel.org, 
+ David Virag <virag.david003@gmail.com>, 
+ Krzysztof Kozlowski <krzk@kernel.org>
+X-Mailer: b4 0.15.2
+
+Document Exynos7885 compatible.
+Exynos7885 USB PHY has two clocks (ref and phy) like Exynos850, which
+are already described in bindings.
+
+Signed-off-by: David Virag <virag.david003@gmail.com>
+Reviewed-by: Krzysztof Kozlowski <krzysztof.kozlowski@linaro.org>
+---
+Changes in v2:
+ - Add Reviewed-by: tag
+
+Changes in v3:
+ - None
+
+Changes in v4:
+ - None
+---
+ Documentation/devicetree/bindings/phy/samsung,usb3-drd-phy.yaml | 2 ++
+ 1 file changed, 2 insertions(+)
+
+diff --git a/Documentation/devicetree/bindings/phy/samsung,usb3-drd-phy.yaml b/Documentation/devicetree/bindings/phy/samsung,usb3-drd-phy.yaml
+index a9af03066d8d..b258c6597700 100644
+--- a/Documentation/devicetree/bindings/phy/samsung,usb3-drd-phy.yaml
++++ b/Documentation/devicetree/bindings/phy/samsung,usb3-drd-phy.yaml
+@@ -33,6 +33,7 @@ properties:
+       - samsung,exynos5515-usbdrd-phy
+       - samsung,exynos7-usbdrd-phy
+       - samsung,exynos7870-usbdrd-phy
++      - samsung,exynos7885-usbdrd-phy
+       - samsung,exynos850-usbdrd-phy
+       - samsung,exynos990-usbdrd-phy
+       - samsung,exynosautov920-usb31drd-combo-ssphy
+@@ -236,6 +237,7 @@ allOf:
+               - samsung,exynos5420-usbdrd-phy
+               - samsung,exynos5515-usbdrd-phy
+               - samsung,exynos7870-usbdrd-phy
++              - samsung,exynos7885-usbdrd-phy
+               - samsung,exynos850-usbdrd-phy
+               - samsung,exynos990-usbdrd-phy
+               - samsung,exynosautov920-usb31drd-combo-ssphy
+
+-- 
+2.56.1
+
+
+From mboxrd@z Thu Jan  1 00:00:00 1970
+Authentication-Results: smtp.subspace.kernel.org; arc=none smtp.remote-ip=209.85.128.53
+ARC-Seal: i=1; d=subspace.kernel.org; s=arc20261015; a=rsa-sha256; cv=none;
+	t=1797471113;
+	b=z+UGj4v6LSRdwve11i0Z+2iB8zKqQ/5wTE9kDRyCas5Z2GwyZ233RqiCJxKPFKNMcU9L
+	 btBDouInzJfJJTYFgIhYP2xqIwkxoInmp+Rm/B9Smz/dPAqUJPLL1oxqLnguttNC44Q1W
+	 5Ks7IyG3nnEbBZYr9sIzkQbVmXMAXhxQZl9v5JEzMyNUoptFFZCLT+Q9jhES98txrsJrA
+	 yCDd5KqnAW7zURF/xln1LnHktzo/rcuyElccCdghLyzIW3I2WNy9KKFzPvY5bkGb/v4Lk
+	 lUKNReznnGSQCigMBgATaMoxDU2gkAK0v5ibLaB1cNAGQA/8te1xQYfjEDl57z6jwcw==
+ARC-Message-Signature: i=1; d=subspace.kernel.org; s=arc20261015;
+	a=rsa-sha256; c=relaxed/relaxed; t=1797471113;
+	h=DMARC-Filter:Received:DKIM-Signature:X-Google-DKIM-Signature:
+	 X-Forwarded-Encrypted:X-Gm-Message-State:X-Gm-Gg:X-Received:Received:
+	 From:Date:Subject:MIME-Version:Content-Type:Content-Transfer-Encoding:
+	 Message-Id:References:In-Reply-To:To:Cc:X-Mailer;
+	bh=fNxHxoWoUtxI+OuYcQQG2mmhY19nlP/SwdMbqxIHnis=;
+	b=xAZx/y+dcq+6W/euKqORpdw1RA/V+f/wkR2u74uZPdRGnsDy3V+DawOHy66+K1/6nSic
+	 HnPPySqJBGiYgXQwSKEk5IweQt5h8owSP7JyrYkZ9AR/0S+D40QuzRUd9yfUPbEvz9s7X
+	 faWpPjGg387OEdnOcEfCDwDJl37iY/NpS7yPS0rCFEt7z4A9V4JR2Aro1n60uux8HT6H0
+	 J4g9LZ93vJHj50YoMKWScIqflmYPtkGdS0dbImd9QAR6Tw1d+QV7an6brisFFBpXqG5vP
+	 DQJaYMrhG8L+vBGHNh/yFGOmXCtYD9f0fdKOtWXd1yaItxMonL9SeoOEnY2SUCrs66g==
+ARC-Authentication-Results: i=1; smtp.subspace.kernel.org; 
+	dmarc=pass header.from=gmail.com;
+	spf=pass smtp.mailfrom=gmail.com;
+	dkim=pass header.d=gmail.com header.i=@gmail.com header.a=rsa-sha256 header.s=20260707 header.b=jusCxrtw;
+	arc=none smtp.remote-ip=209.85.128.53
+Received: from mail-wm1-f53.google.com (mail-wm1-f53.google.com [209.85.128.53])
+	(using TLSv1.3 with cipher TLS_AES_128_GCM_SHA256 (128/128 bits)
+	 key-exchange X25519 server-signature ECDSA (prime256v1) server-digest SHA256)
+	(No client certificate requested)
+	by smtp.subspace.kernel.org (Postfix) with ESMTPS id C92F7606A33C
+	for <devicetree@vger.kernel.org>; Thu, 17 Dec 2026 01:31:52 +0000 (UTC)
+DMARC-Filter: OpenDMARC Filter v1.4.2 smtp.subspace.kernel.org C92F7606A33C
+Authentication-Results: smtp.subspace.kernel.org; dmarc=pass (p=none dis=none) header.from=gmail.com
+Authentication-Results: smtp.subspace.kernel.org; spf=pass smtp.mailfrom=gmail.com
+Authentication-Results: smtp.subspace.kernel.org;
+	dkim=pass (2048-bit key) header.d=gmail.com header.i=@gmail.com header.a=rsa-sha256 header.s=20260707 header.b=jusCxrtw
+Received: by mail-wm1-f53.google.com with SMTP id 5b1f17b1804b1-4bd8c5f3c53so1589445e9.0
+        for <devicetree@vger.kernel.org>; Wed, 16 Dec 2026 17:31:52 -0800 (PST)
+DKIM-Signature: v=1; a=rsa-sha256; c=relaxed/relaxed;
+        d=gmail.com; s=20260707; t=1797471111; x=1798075911; darn=vger.kernel.org;
+        h=cc:to:in-reply-to:references:message-id:content-transfer-encoding
+         :content-type:mime-version:subject:date:from:from:to:cc:subject:date
+         :message-id:reply-to:content-type;
+        bh=fNxHxoWoUtxI+OuYcQQG2mmhY19nlP/SwdMbqxIHnis=;
+        b=jusCxrtwotJjvQ0VBt8ycvbWG4PSqngqjjVQz21dLoH5TIPvbnoWRJqAjwJ/ohG0NY
+         MgKrviU5QUFUPXGIZHsLVpe40PvQsLaI98xIetR4lhAC2tfXQgGyIuZMrGSKEUlSZ/RX
+         N52XdssQ7ED+CDzF4JIHsGuocc4C1mDRiQKfJOoUxgLTxa/8Z1VUmgDnjZAtwPmybHRV
+         /QYlMtQ3OQ8UBV7xACsSKAoI6mgaRtiUToslFtOYSlNRqRxsT8klG8HaJwHDDIApGBEb
+         HKwhxJaloOjdcW7MAhyW4wPFi82XNS5ruPMG4DpGTCLeWWIdwYsqjyTecAsGyqY9cC/5
+         UjPw==
+X-Google-DKIM-Signature: v=1; a=rsa-sha256; c=relaxed/relaxed;
+        d=1e100.net; s=20260707; t=1797471111; x=1798075911;
+        h=cc:to:in-reply-to:references:message-id:content-transfer-encoding
+         :content-type:mime-version:subject:date:from:x-gm-gg
+         :x-gm-message-state:from:to:cc:subject:date:message-id:reply-to
+         :content-type;
+        bh=fNxHxoWoUtxI+OuYcQQG2mmhY19nlP/SwdMbqxIHnis=;
+        b=T9LBcsglFgPXU1/l12IaemNkYtPNvntsTnndNKF683AxWc0fc8ECOFADNDrDCCRp4z
+         oHM3vyVz0U4PTH3cdTmQcriqWuwFTNvYTbN9fpCvkjA9jxOPMkUs+FXnBjiWJtB+B3L9
+         8ER4CCHFi0wRsikuJvbKdTFw7LZz2f+8MITTYhOowJKlpZw0S8SY4EJGF70H6IyrrJde
+         Ywnib1FOKbTvQaqHJrASoJ3DoCIp0oFa4U6S4hOei0FantwxZYjm0xAkRm7xdfKc+/ls
+         Z3T/pQNSegoUZ7NrYgxWDcvWgnbgeSgIo/xa+tqCkLtDdoIX9E7R33Xic8rJlau5pWVi
+         S1ww==
+X-Forwarded-Encrypted: i=1; AL+hErElxQmddw3aQe2OyQZ9PhflkSk4yRutc1WqBAqELOmEc3CamdewW6QsVzDTxNDSTcFVse6eVW8BuuCh@vger.kernel.org
+X-Gm-Message-State: AB4q+uE54+y7/5OZwfk0q4YciNO9XXPjmq5W8Pl5Kxaare/Ndab/iKxF
+	giKvlTcfzJulkCyd5XKVXbIRFe1IhrSagTVwivVnj0D9pzLN33J3GeCg
+X-Gm-Gg: AZFdTZex+SyO9M+Ch/523eCUZw//+q+prNRz8khrlwtdk6Da/whHBFqeqNRME/btjMV
+	IBMeyNn2Oxxtt+t/Ylix9nkR2NcQ92hTJhdAE0M5TZPyxKpfexuaNwm/EPfQwczA1v4DI5IOI3c
+	eeU65SRthoi9t1L8e5iugIX2aKOGLf2ONu6xwj2vzsdtqYNbjWPg1ppR2TTnKjR/jvLtotSCX4/
+	4R1u9W7sGazio9qCs4vdAeh1/K1Iaky/FHEJXuZnpKnGal21eesIVSWkD2JszvKaavEIb5V3CQy
+	tjp5JH8r3sNMlm3/mi/xGGXWciyP6XZX5puBeRpxcAZfhiDYMTAdsnfi7Ec7XQDX/nyT7ukpHE3
+	G9T+nlwI55GmaPhAqyH9/qpMMgbUAKH2NVgQXlJOVmVIdJF6r1P4Xy01QU148FKsQCIxri65sqs
+	JCPig4HZVEWwR7w2GZLTn2o5o9dY2LfAhC6cRZnJiOOFWd7rJDy7XT0Oes5K5bAlmrBkqo3OXdt
+	sor6Mg0FYMfEQ9JmEGeXR4Fo8uTAKr6yVzkHmT/Ou2zp2miOkknM2eA5KDWhcmLC5A76sMAwseg
+	IdX2fuKGy4O5NJeyhjSJR25ac5LLat2ovSfUH8JTM1leuhYBBpCbufbVFOqYu7OfBUE/mGgJcD0
+	JUOv2Tj1hRc82Dc3VyUyZLSSGWjgbeWT1X/XFRAnVoNxjqPlfeg==
+X-Received: by 2002:a05:600c:5397:b0:4bc:316f:8cba with SMTP id 5b1f17b1804b1-4bd9e0bbc6emr4477395e9.18.1797471111112;
+        Wed, 16 Dec 2026 17:31:51 -0800 (PST)
+Received: from [192.168.0.10] (catv-78-139-0-46.catv.fixed.one.hu. [78.139.0.46])
+        by smtp.googlemail.com with ESMTPSA id 5b1f17b1804b1-4bd8bfcacd4sm142621685e9.9.2026.12.16.17.31.50
+        (version=TLS1_3 cipher=TLS_AES_256_GCM_SHA384 bits=256/256);
+        Wed, 16 Dec 2026 17:31:50 -0800 (PST)
+From: David Virag <virag.david003@gmail.com>
+Date: Thu, 17 Dec 2026 02:30:33 +0100
+Subject: [PATCH v4 2/2] phy: exynos5-usbdrd: support Exynos7885 USB PHY
+X-Mailing-List: devicetree@vger.kernel.org
+List-Id: <devicetree.vger.kernel.org>
+List-Post: <mailto:devicetree@vger.kernel.org>
+List-Help: <mailto:devicetree+help@vger.kernel.org>
+List-Subscribe: <mailto:devicetree+subscribe@vger.kernel.org>
+List-Unsubscribe: <mailto:devicetree+unsubscribe@vger.kernel.org>
+List-Owner: <mailto:devicetree+owner@vger.kernel.org>
+Precedence: list
+MIME-Version: 1.0
+Content-Type: text/plain; charset="utf-8"
+Content-Transfer-Encoding: 7bit
+Message-Id: <20261217-linux-phy-next-7885_usb_phy-v4-2-ffd69bd78024@gmail.com>
+References: <20261217-linux-phy-next-7885_usb_phy-v4-0-ffd69bd78024@gmail.com>
+In-Reply-To: <20261217-linux-phy-next-7885_usb_phy-v4-0-ffd69bd78024@gmail.com>
+To: Vinod Koul <vkoul@kernel.org>, 
+ Neil Armstrong <neil.armstrong@linaro.org>, 
+ Manivannan Sadhasivam <mani@kernel.org>, Rob Herring <robh@kernel.org>, 
+ Krzysztof Kozlowski <krzk+dt@kernel.org>, 
+ Conor Dooley <conor+dt@kernel.org>, 
+ Marek Szyprowski <m.szyprowski@samsung.com>, 
+ Sylwester Nawrocki <s.nawrocki@samsung.com>, 
+ Peter Griffin <peter.griffin@linaro.org>, 
+ Alim Akhtar <alim.akhtar@samsung.com>
+Cc: Krzysztof Kozlowski <krzk@kernel.org>, 
+ Umer Uddin <umer.uddin@mentallysanemainliners.org>, 
+ linux-phy@lists.infradead.org, devicetree@vger.kernel.org, 
+ linux-kernel@vger.kernel.org, linux-arm-kernel@lists.infradead.org, 
+ linux-samsung-soc@vger.kernel.org, phone-devel@vger.kernel.org, 
+ David Virag <virag.david003@gmail.com>, 
+ Krzysztof Kozlowski <krzysztof.kozlowski@oss.qualcomm.com>, 
+ Paul Menzel <pmenzel@molgen.mpg.de>
+X-Mailer: b4 0.15.2
+
+The Exynos7885 SoC has an Exynos USB PHY that theoretically supports
+USB3 SuperSpeed, but all known devices using it only have USB2 and the
+vendor driver has USB3 function stubbed out, so we'll only support USB2.
+
+Apart from this mysterious USB3 capability, it's the closest to Exynos850
+out of those supported. Unlike other SoCs though, this one doesn't set
+the reference clock by default, so we have to set it manually.
+For this, create a set_ref_clk_rate property in drvdata that can be set
+to a predefined value to set the clockrate to.
+
+Co-developed-by: Umer Uddin <umer.uddin@mentallysanemainliners.org>
+Signed-off-by: Umer Uddin <umer.uddin@mentallysanemainliners.org>
+Signed-off-by: David Virag <virag.david003@gmail.com>
+Tested-by: Umer Uddin <umer.uddin@mentallysanemainliners.org>
+Acked-by: Krzysztof Kozlowski <krzysztof.kozlowski@oss.qualcomm.com>
+Tested-by: Paul Menzel <pmenzel@molgen.mpg.de>
+---
+Changes in v2:
+ - Use unsigned long for set_ref_clk_rate
+ - (from Umer Uddin:) Error-check clk_set_rate, and fail if returns an
+   error.
+ - Add Umer Uddin's Co-developed-by: tag for his improvement.
+
+Changes in v3:
+ - Add Tested-by and Acked-by tags
+
+Changes in v4:
+ - Rebase on, and fix compatibility with current linux-phy next tree,
+   and fix typo in commit message as suggested by Paul Menzel
+ - Add Tested-by tag
+---
+ drivers/phy/samsung/phy-exynos5-usbdrd.c    | 27 +++++++++++++++++++++++++++
+ include/linux/soc/samsung/exynos-regs-pmu.h |  3 +++
+ 2 files changed, 30 insertions(+)
+
+diff --git a/drivers/phy/samsung/phy-exynos5-usbdrd.c b/drivers/phy/samsung/phy-exynos5-usbdrd.c
+index 8718e8f01e46..1b6c3e4cac0e 100644
+--- a/drivers/phy/samsung/phy-exynos5-usbdrd.c
++++ b/drivers/phy/samsung/phy-exynos5-usbdrd.c
+@@ -484,6 +484,7 @@ struct exynos5_usbdrd_phy_drvdata {
+ 	int n_clks;
+ 	const char * const *core_clk_names;
+ 	int n_core_clks;
++	unsigned long set_ref_clk_rate;
+ 	const char * const *regulator_names;
+ 	int n_regulators;
+ 	u32 pmu_offset_usbdrd0_phy;
+@@ -1848,6 +1849,15 @@ static int exynos5_usbdrd_phy_clk_handle(struct exynos5_usbdrd_phy *phy_drd)
+ 			return dev_err_probe(phy_drd->dev, -ENODEV,
+ 					     "failed to find phy reference clock\n");
+ 
++		/* Some SoCs (e.g. Exynos7885) leave the reference clock unset */
++		if (phy_drd->drv_data->set_ref_clk_rate) {
++			ret = clk_set_rate(ref_clk,
++					   phy_drd->drv_data->set_ref_clk_rate);
++			if (ret)
++				return dev_err_probe(phy_drd->dev, ret,
++						     "failed to set ref clock rate\n");
++		}
++
+ 		ref_rate = clk_get_rate(ref_clk);
+ 		ret = exynos5_rate_to_clk(ref_rate, &phy_drd->extrefclk);
+ 		if (ret)
+@@ -2142,6 +2152,20 @@ static const struct exynos5_usbdrd_phy_drvdata exynos7870_usbdrd_phy = {
+ 	.n_regulators		= ARRAY_SIZE(exynos5_regulator_names),
+ };
+ 
++static const struct exynos5_usbdrd_phy_drvdata exynos7885_usbdrd_phy = {
++	.phy_cfg		= phy_cfg_exynos850,
++	.n_phy_cfg		= ARRAY_SIZE(phy_cfg_exynos850),
++	.phy_ops                = &exynos850_usbdrd_phy_ops,
++	.pmu_offset_usbdrd0_phy = EXYNOS7885_PHY_CTRL_USB20,
++	.clk_names		= exynos5_clk_names,
++	.n_clks			= ARRAY_SIZE(exynos5_clk_names),
++	.core_clk_names		= exynos5_core_clk_names,
++	.n_core_clks		= ARRAY_SIZE(exynos5_core_clk_names),
++	.regulator_names	= exynos5_regulator_names,
++	.n_regulators		= ARRAY_SIZE(exynos5_regulator_names),
++	.set_ref_clk_rate       = 50 * MHZ,
++};
++
+ static const struct exynos5_usbdrd_phy_drvdata exynos850_usbdrd_phy = {
+ 	.phy_cfg		= phy_cfg_exynos850,
+ 	.n_phy_cfg		= ARRAY_SIZE(phy_cfg_exynos850),
+@@ -2985,6 +3009,9 @@ static const struct of_device_id exynos5_usbdrd_phy_of_match[] = {
+ 	}, {
+ 		.compatible = "samsung,exynos7870-usbdrd-phy",
+ 		.data = &exynos7870_usbdrd_phy
++	}, {
++		.compatible = "samsung,exynos7885-usbdrd-phy",
++		.data = &exynos7885_usbdrd_phy
+ 	}, {
+ 		.compatible = "samsung,exynos850-usbdrd-phy",
+ 		.data = &exynos850_usbdrd_phy
+diff --git a/include/linux/soc/samsung/exynos-regs-pmu.h b/include/linux/soc/samsung/exynos-regs-pmu.h
+index db8a7ca81080..73d9c509dae6 100644
+--- a/include/linux/soc/samsung/exynos-regs-pmu.h
++++ b/include/linux/soc/samsung/exynos-regs-pmu.h
+@@ -665,6 +665,9 @@
+ /* For Exynos990 */
+ #define EXYNOS990_PHY_CTRL_USB20				(0x72C)
+ 
++/* For Exynos7885 */
++#define EXYNOS7885_PHY_CTRL_USB20				(0x674)
++
+ /* For Exynos7870 */
+ #define EXYNOS7870_MIPI_PHY_CONTROL0				(0x070c)
+ #define EXYNOS7870_MIPI_PHY_CONTROL1				(0x0714)
+
+-- 
+2.56.1
+
+
