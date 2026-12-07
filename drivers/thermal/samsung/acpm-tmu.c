@@ -45,6 +45,7 @@
 /* Threshold 7 throttles the CPUs in hardware, regardless of the INTEN mask. */
 #define ACPM_TMU_HW_TRIP_THRESHOLD	7
 #define ACPM_TMU_INTPEND_RISE0		BIT(0)
+#define ACPM_TMU_INTPEND_FALL0		BIT(16)
 
 enum {
 	P0_INTPEND,
@@ -77,9 +78,11 @@ struct acpm_tmu_sensor {
 	struct acpm_tmu_priv *priv;
 	struct mutex lock; /* protects sensor state */
 	enum thermal_device_mode mode;
-	/* Last requested upper bound, protected by the thermal zone lock */
-	int high;
 	bool enabled;
+	int fall_low; /* -INT_MAX while FALL[0] is parked */
+	/* Last requested window, protected by the thermal zone lock */
+	int low;
+	int high;
 };
 
 struct acpm_tmu_priv {
@@ -239,7 +242,7 @@ static int acpm_tmu_get_temp(struct thermal_zone_device *tz, int *temp)
 static int acpm_tmu_update_thresholds(struct acpm_tmu_sensor *sensor,
 				      u8 thresholds[ACPM_TMU_NUM_THRESHOLDS],
 				      u8 hysteresis[ACPM_TMU_NUM_THRESHOLDS],
-				      u8 inten)
+				      u8 inten, int fall_low)
 {
 	struct acpm_tmu_priv *priv = sensor->priv;
 	struct acpm_handle *handle = priv->handle;
@@ -267,6 +270,8 @@ static int acpm_tmu_update_thresholds(struct acpm_tmu_sensor *sensor,
 	if (!ret)
 		ret = ops->set_interrupt_enable(handle, mbox_chan_id,
 						acpm_sensor_id, inten);
+	if (!ret)
+		sensor->fall_low = fall_low;
 
 	if (was_enabled) {
 		restore_ret = acpm_tmu_op_tz_control(sensor, true);
@@ -280,21 +285,27 @@ static int acpm_tmu_update_thresholds(struct acpm_tmu_sensor *sensor,
 	return ret;
 }
 
-struct acpm_tmu_hot_trip {
+struct acpm_tmu_trips {
 	const struct thermal_trip *updated;
-	int temperature;
-	int hysteresis;
+	int hot_temp;
+	int hot_hyst;
+	int passive_temp;
 };
 
-static int acpm_tmu_get_hot_trip(struct thermal_trip *trip, void *arg)
+static int acpm_tmu_collect_trips(struct thermal_trip *trip, void *arg)
 {
-	struct acpm_tmu_hot_trip *hot = arg;
+	struct acpm_tmu_trips *trips = arg;
 
-	if (trip->type == THERMAL_TRIP_HOT && trip != hot->updated &&
-	    trip->temperature != THERMAL_TEMP_INVALID &&
-	    trip->temperature < hot->temperature) {
-		hot->temperature = trip->temperature;
-		hot->hysteresis = trip->hysteresis;
+	if (trip == trips->updated || trip->temperature == THERMAL_TEMP_INVALID)
+		return 0;
+
+	if (trip->type == THERMAL_TRIP_HOT &&
+	    trip->temperature < trips->hot_temp) {
+		trips->hot_temp = trip->temperature;
+		trips->hot_hyst = trip->hysteresis;
+	} else if (trip->type == THERMAL_TRIP_PASSIVE &&
+		   trip->temperature < trips->passive_temp) {
+		trips->passive_temp = trip->temperature;
 	}
 
 	return 0;
@@ -305,27 +316,33 @@ static int acpm_tmu_program_thresholds(struct thermal_zone_device *tz,
 {
 	struct acpm_tmu_sensor *sensor = thermal_zone_device_priv(tz);
 	struct device *dev = sensor->priv->dev;
-	struct acpm_tmu_hot_trip hot = { trip, INT_MAX, 0 };
+	struct acpm_tmu_trips trips = { trip, INT_MAX, 0, INT_MAX };
 	u8 thresholds[ACPM_TMU_NUM_THRESHOLDS] = {};
 	u8 hysteresis[ACPM_TMU_NUM_THRESHOLDS] = {};
-	int high = sensor->high;
+	int low = sensor->low, high = sensor->high;
+	int fall_low = -INT_MAX;
 	u8 inten = 0;
 	int ret;
 
 	/* Exclude the trip being updated until the proposed value is considered. */
-	for_each_thermal_trip(tz, acpm_tmu_get_hot_trip, &hot);
-	if (trip && temp != THERMAL_TEMP_INVALID && temp < hot.temperature) {
-		hot.temperature = temp;
-		hot.hysteresis = trip->hysteresis;
+	for_each_thermal_trip(tz, acpm_tmu_collect_trips, &trips);
+	if (trip && temp != THERMAL_TEMP_INVALID) {
+		if (trip->type == THERMAL_TRIP_HOT && temp < trips.hot_temp) {
+			trips.hot_temp = temp;
+			trips.hot_hyst = trip->hysteresis;
+		} else if (trip->type == THERMAL_TRIP_PASSIVE &&
+			   temp < trips.passive_temp) {
+			trips.passive_temp = temp;
+		}
 	}
 
-	if (hot.temperature < INT_MAX) {
-		u8 hot_c = clamp_val(hot.temperature / MILLIDEGREE_PER_DEGREE,
+	if (trips.hot_temp < INT_MAX) {
+		u8 hot_c = clamp_val(trips.hot_temp / MILLIDEGREE_PER_DEGREE,
 				     0, U8_MAX);
 
 		thresholds[ACPM_TMU_HW_TRIP_THRESHOLD] = hot_c;
 		hysteresis[ACPM_TMU_HW_TRIP_THRESHOLD] =
-			clamp_val(hot.hysteresis / MILLIDEGREE_PER_DEGREE,
+			clamp_val(trips.hot_hyst / MILLIDEGREE_PER_DEGREE,
 				  0, hot_c);
 	} else {
 		thresholds[ACPM_TMU_HW_TRIP_THRESHOLD] = U8_MAX;
@@ -333,17 +350,27 @@ static int acpm_tmu_program_thresholds(struct thermal_zone_device *tz,
 
 	/*
 	 * ACPM enables both RISE[i] and FALL[i] per bit in inten, and probes
-	 * fire independently, so cooler probes would trigger FALL at low while
-	 * the zone is above it. Park FALL[0] at its minimum code with
-	 * hysteresis = high; cooling below low relies on polling.
+	 * fire independently, so cooler probes trigger FALL at low while the
+	 * zone is above it. Use FALL[0] while high is at or below the lowest
+	 * passive trip, which covers all times the zone may not be polled.
+	 * Otherwise park it at its minimum code with hysteresis = high.
 	 */
-	if (high < INT_MAX) {
+	if (low >= 0 && high <= trips.passive_temp)
+		fall_low = low;
+
+	if (high < INT_MAX || fall_low > -INT_MAX) {
 		u8 high_c = DIV_ROUND_UP(clamp(high, 0,
 					       U8_MAX * MILLIDEGREE_PER_DEGREE),
 					 MILLIDEGREE_PER_DEGREE);
+		u8 fall_c = 0;
+
+		/* FALL triggers below its threshold: floor(low / 1000) + 1 C */
+		if (fall_low > -INT_MAX)
+			fall_c = min(fall_low / MILLIDEGREE_PER_DEGREE + 1,
+				     high_c);
 
 		thresholds[0] = high_c;
-		hysteresis[0] = high_c;
+		hysteresis[0] = high_c - fall_c;
 		inten = BIT(0);
 	}
 
@@ -351,7 +378,8 @@ static int acpm_tmu_program_thresholds(struct thermal_zone_device *tz,
 	if (ret)
 		return ret;
 
-	ret = acpm_tmu_update_thresholds(sensor, thresholds, hysteresis, inten);
+	ret = acpm_tmu_update_thresholds(sensor, thresholds, hysteresis, inten,
+					 fall_low);
 
 	pm_runtime_put_autosuspend(dev);
 
@@ -362,7 +390,8 @@ static int acpm_tmu_set_trips(struct thermal_zone_device *tz, int low, int high)
 {
 	struct acpm_tmu_sensor *sensor = thermal_zone_device_priv(tz);
 
-	/* The core remembers high even if programming fails; low relies on polling. */
+	/* The core remembers this window even if programming fails. */
+	sensor->low = low;
 	sensor->high = high;
 
 	return acpm_tmu_program_thresholds(tz, NULL, INT_MAX);
@@ -371,12 +400,13 @@ static int acpm_tmu_set_trips(struct thermal_zone_device *tz, int low, int high)
 static int acpm_tmu_set_trip_temp(struct thermal_zone_device *tz,
 				  const struct thermal_trip *trip, int temp)
 {
-	if (trip->type != THERMAL_TRIP_HOT)
+	if (trip->type == THERMAL_TRIP_HOT) {
+		if (temp != THERMAL_TEMP_INVALID &&
+		    (temp < 0 || temp > U8_MAX * MILLIDEGREE_PER_DEGREE))
+			return -EINVAL;
+	} else if (trip->type != THERMAL_TRIP_PASSIVE) {
 		return 0;
-
-	if (temp != THERMAL_TEMP_INVALID &&
-	    (temp < 0 || temp > U8_MAX * MILLIDEGREE_PER_DEGREE))
-		return -EINVAL;
+	}
 
 	/*
 	 * The core can skip .set_trips() when the window is unchanged and has
@@ -452,6 +482,27 @@ static u32 acpm_tmu_clear_pending_irq(struct acpm_tmu_sensor *sensor)
 	return pending;
 }
 
+/*
+ * Every probe raises FALL[0] on its own, also while the zone, which reads
+ * as its hottest probe, is still above low.
+ */
+static bool acpm_tmu_below_low(struct acpm_tmu_sensor *sensor)
+{
+	struct acpm_tmu_priv *priv = sensor->priv;
+	const struct acpm_tmu_ops *ops = &priv->handle->ops->tmu;
+	int temp = 0, ret;
+
+	guard(mutex)(&sensor->lock);
+
+	if (sensor->fall_low == -INT_MAX || !sensor->enabled)
+		return false;
+
+	ret = ops->read_temp(priv->handle, priv->mbox_chan_id,
+			     sensor->group->id, &temp);
+
+	return ret || temp * MILLIDEGREE_PER_DEGREE <= sensor->fall_low;
+}
+
 static irqreturn_t acpm_tmu_thread_fn(int irq, void *id)
 {
 	struct acpm_tmu_priv *priv = id;
@@ -478,8 +529,10 @@ static irqreturn_t acpm_tmu_thread_fn(int irq, void *id)
 
 		handled = true;
 
-		/* Ignore BIT(8) (forced enabled by firmware for slot 7) and parked FALL[0]. */
-		if (pending & ACPM_TMU_INTPEND_RISE0)
+		/* Ignore BIT(8) (forced enabled by firmware for slot 7). */
+		if ((pending & ACPM_TMU_INTPEND_RISE0) ||
+		    ((pending & ACPM_TMU_INTPEND_FALL0) &&
+		     acpm_tmu_below_low(sensor)))
 			thermal_zone_device_update(sensor->tzd,
 						   THERMAL_EVENT_UNSPECIFIED);
 	}
@@ -570,6 +623,8 @@ static int acpm_tmu_probe(struct platform_device *pdev)
 		mutex_init(&sensor->lock);
 		sensor->group = &data->sensor_groups[i];
 		sensor->priv = priv;
+		sensor->fall_low = -INT_MAX;
+		sensor->low = -INT_MAX;
 		sensor->high = INT_MAX;
 
 		tzd = devm_thermal_of_zone_register(dev, i, sensor,
