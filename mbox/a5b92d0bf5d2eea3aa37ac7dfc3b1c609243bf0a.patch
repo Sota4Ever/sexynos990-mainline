@@ -1,0 +1,88 @@
+commit a5b92d0bf5d2eea3aa37ac7dfc3b1c609243bf0a
+Author: Kees Cook <kees+treewide@kernel.org>
+Date:   Wed Oct 28 23:16:33 2026 -0700
+
+    treewide: Convert devm_kmalloc() family to the devm_kmalloc_obj() family
+    
+    Mirroring the earlier kmalloc_obj() conversion, convert the
+    device-managed allocators over to the type-based API using the now
+    updated scripts/coccinelle/api/kmalloc_objs.cocci. The size is derived
+    from the type rather than written out as a sizeof(), and the result is
+    a pointer to that type rather than void *, so a mismatch between the
+    size requested and the variable assigned becomes a build error instead
+    of being silently accepted.
+    
+    The conversions break down as:
+    
+            6713    devm_kzalloc_obj()
+            1749    devm_kzalloc_objs()
+             307    devm_kzalloc_flex()
+              91    devm_kmalloc_objs()
+              82    devm_kmalloc_obj()
+               2    devm_kmalloc_flex()
+    
+    The rules deliberately leave alone allocations sized by a string or a
+    byte-sized type, or assigned to a pointer to a byte-sized type, since
+    those are byte buffers rather than objects. Allocations sized by a
+    multi-byte integer type are only converted when they are assigned to a
+    pointer to that same type, and allocations of pointers to integers or of
+    void pointers are left alone too. After this change, 528 files still
+    call devm_kmalloc(), devm_kzalloc(), devm_kcalloc(), or
+    devm_kmalloc_array().
+    
+    Build tested with allmodconfig on x86_64, arm64, i386, arm, riscv, s390,
+    m68k, mips, parisc, sparc, loongarch, arc, xtensa, and openrisc with GCC
+    16.2.0 with no new warnings.
+    
+    Signed-off-by: Kees Cook <kees+treewide@kernel.org>
+
+diff --git a/drivers/ufs/host/ufshcd-pltfrm.c b/drivers/ufs/host/ufshcd-pltfrm.c
+index 169dbc1a75fe..c238f6073ad0 100644
+--- a/drivers/ufs/host/ufshcd-pltfrm.c
++++ b/drivers/ufs/host/ufshcd-pltfrm.c
+@@ -61,8 +61,7 @@ static int ufshcd_parse_clock_info(struct ufs_hba *hba)
+ 		goto out;
+ 	}
+ 
+-	clkfreq = devm_kcalloc(dev, sz, sizeof(*clkfreq),
+-			       GFP_KERNEL);
++	clkfreq = devm_kzalloc_objs(dev, *clkfreq, sz);
+ 	if (!clkfreq) {
+ 		ret = -ENOMEM;
+ 		goto out;
+@@ -82,7 +81,7 @@ static int ufshcd_parse_clock_info(struct ufs_hba *hba)
+ 		if (ret)
+ 			goto out;
+ 
+-		clki = devm_kzalloc(dev, sizeof(*clki), GFP_KERNEL);
++		clki = devm_kzalloc_obj(dev, *clki);
+ 		if (!clki) {
+ 			ret = -ENOMEM;
+ 			goto out;
+@@ -137,7 +136,7 @@ int ufshcd_populate_vreg(struct device *dev, const char *name,
+ 		goto out;
+ 	}
+ 
+-	vreg = devm_kzalloc(dev, sizeof(*vreg), GFP_KERNEL);
++	vreg = devm_kzalloc_obj(dev, *vreg);
+ 	if (!vreg)
+ 		return -ENOMEM;
+ 
+@@ -440,7 +439,7 @@ static int ufshcd_parse_operating_points(struct ufs_hba *hba)
+ 	}
+ 
+ 	/* OPP expects clk_names to be NULL terminated */
+-	clk_names = devm_kcalloc(dev, cnt + 1, sizeof(*clk_names), GFP_KERNEL);
++	clk_names = devm_kzalloc_objs(dev, *clk_names, cnt + 1);
+ 	if (!clk_names)
+ 		return -ENOMEM;
+ 
+@@ -454,7 +453,7 @@ static int ufshcd_parse_operating_points(struct ufs_hba *hba)
+ 		if (ret)
+ 			return ret;
+ 
+-		clki = devm_kzalloc(dev, sizeof(*clki), GFP_KERNEL);
++		clki = devm_kzalloc_obj(dev, *clki);
+ 		if (!clki)
+ 			return -ENOMEM;
+ 

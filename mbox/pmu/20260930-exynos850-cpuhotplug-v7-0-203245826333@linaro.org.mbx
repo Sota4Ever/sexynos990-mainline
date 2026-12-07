@@ -1,0 +1,2532 @@
+From mboxrd@z Thu Jan  1 00:00:00 1970
+Received: from mail-wr2-f41.google.com (mail-wr2-f41.google.com [74.125.225.105])
+	(using TLSv1.2 with cipher ECDHE-RSA-AES128-GCM-SHA256 (128/128 bits))
+	(No client certificate requested)
+	by smtp.subspace.kernel.org (Postfix) with ESMTPS id B7D4D15665C
+	for <devicetree@vger.kernel.org>; Wed, 30 Sep 2026 00:13:11 +0000 (UTC)
+Authentication-Results: smtp.subspace.kernel.org; arc=none smtp.client-ip=74.125.225.105
+ARC-Seal: i=1; a=rsa-sha256; d=subspace.kernel.org; s=arc-20240116;
+	t=1790727193; cv=none; b=DXA0OmcsRpSB5CnZ2ZTxf1VN7r2F49S5CFIReWzWcermObFheqq5CxCAAbxqOuvMLmYvvbGR8RYrIISbmGd/WIicYcfCw6zXdpq8kRPrvYfq4UHGgFjlJN+GMtbDi8PvFO3cEkKEVVyurSchfaftbqG+VaN5RSa4ogs/imnGGf8=
+ARC-Message-Signature: i=1; a=rsa-sha256; d=subspace.kernel.org;
+	s=arc-20240116; t=1790727193; c=relaxed/simple;
+	bh=b7z5f+aN9HjkLJpPXtPz+6mzoIt/UlKHgKR75iFSd0E=;
+	h=From:Date:Subject:MIME-Version:Content-Type:Message-Id:References:
+	 In-Reply-To:To:Cc; b=Kg4Z7xuxw7Z3An86udSvh8opFgab4cwmZoSETHMJKFz4Nn0lip/2xa7gbgUH3OGKSVg6k/jt2y9ZIu0X7olwDJIytwe72YpTi+Rn8LLMouOxygbZ9Hbil8Jm7qht9K1SyojAg5k37wuhz8KaWa7HA2OkyzLsemKHTAA46vD4ryY=
+ARC-Authentication-Results: i=1; smtp.subspace.kernel.org; dmarc=pass (p=none dis=none) header.from=linaro.org; spf=pass smtp.mailfrom=linaro.org; dkim=pass (2048-bit key) header.d=linaro.org header.i=@linaro.org header.b=sIdY86kX; arc=none smtp.client-ip=74.125.225.105
+Authentication-Results: smtp.subspace.kernel.org; dmarc=pass (p=none dis=none) header.from=linaro.org
+Authentication-Results: smtp.subspace.kernel.org; spf=pass smtp.mailfrom=linaro.org
+Authentication-Results: smtp.subspace.kernel.org;
+	dkim=pass (2048-bit key) header.d=linaro.org header.i=@linaro.org header.b="sIdY86kX"
+Received: by mail-wr2-f41.google.com with SMTP id ffacd0b85a97d-4834977ae75so2859775f8f.3
+        for <devicetree@vger.kernel.org>; Tue, 29 Sep 2026 17:13:11 -0700 (PDT)
+DKIM-Signature: v=1; a=rsa-sha256; c=relaxed/relaxed;
+        d=linaro.org; s=google; t=1790727190; x=1791331990; darn=vger.kernel.org;
+        h=cc:to:in-reply-to:references:message-id:content-transfer-encoding
+         :content-type:mime-version:subject:date:from:from:to:cc:subject:date
+         :message-id:reply-to:content-type;
+        bh=N8zcsJ6JNS6L3slLlgYZ7yiqUfkHSeYZphHvsSL8bbk=;
+        b=sIdY86kXVvdxyFSEF0nH+iwd2qZ3xxMJfoS8sTvfj5etDiJcaTq6jbUifoxyn1/BBv
+         zkUdHNNmMEgqvK6yUxj7bFPqVHL6M8hjWU/3IyRGnMFfpIA8hooBQAMhZHeL0OUnYMy/
+         tVzvLZNvDTKh4DIpjvU8DRGR4dq6NhZfZdvrJ+Qan2Sv6GZWr9VNOYtntLw4PZ1HlW6k
+         IJ4YVPP9C9FZ7ph/eGq8g6V5WCR0euG96Df5vNmF+0TDLQFfvizYZAfNmLsJyvWi5P0I
+         sWrKVwbRu96eijYj5aJGX55ZfUAm51cBW1u98sCM8cL9HP1eTGYXIg7goSfudzgASyAu
+         ZGtA==
+X-Google-DKIM-Signature: v=1; a=rsa-sha256; c=relaxed/relaxed;
+        d=1e100.net; s=20260707; t=1790727190; x=1791331990;
+        h=cc:to:in-reply-to:references:message-id:content-transfer-encoding
+         :content-type:mime-version:subject:date:from:x-gm-gg
+         :x-gm-message-state:from:to:cc:subject:date:message-id:reply-to
+         :content-type;
+        bh=N8zcsJ6JNS6L3slLlgYZ7yiqUfkHSeYZphHvsSL8bbk=;
+        b=PYifVIPgOrVaaY3Ua+oMVq2Rw+ZpEQNnbYJiciu18smeQcnLldqmGshPtFWOFjvP6Y
+         xwe7mRTkPcT+4VxuSo2Te5bdK9MZGBcVSauPPGL45f8wdgI4y7pG/oFDdltHq6Zm3LWM
+         ZX/i2QcEf3mWzcReLBgF4mBA1IIAUK8MRXU/0Bw/J0wWO0PDIc/URLBBElQGf4zdN0Ho
+         JwpLEuBABXuQGSNhsJVDtLEsCPUzIcXRjlureghejbDEUtBMI7nFqh5/+ProcRVWMkgj
+         dCOuijA70KazOr8Nj/tfo+0GYKoexyvup3OS9u+rEcSAk7J25FqC2LkDwFQToUYBnq8m
+         CDRQ==
+X-Forwarded-Encrypted: i=1; AKwUvBxdmBYzt59D/YK0bP4odsOemFRth2fwkURAC+YSM0s3VJSXA3J/bsNA8WiYsyl/EeMDW09bu6HXhVN0@vger.kernel.org
+X-Gm-Message-State: AFuF++kHTBlr8C/rPsl4TSpc62aglDEzNeA8OkNMh7J2DYSSnr5n/+GN
+	fKpPMxY62yFoHpS2UOW4HZmWyDK+u0vWeJyM6kDFkSG9McAZVIn5MsJdDodS1yoH10I=
+X-Gm-Gg: AYBFou1OayaL5n+dWDpWvdeR+89VwD2Jhg/oNfu7IVe86TsHpvRatkpgjima57c5MFG
+	Pxd8W+DxDXOpNAhPFGmFG21W5+ZYLDTSM9qRzrVuycjlUdBkreU72PicrVrEh7jacsllqHRxRoa
+	782fCGx06rTbT5JWW0cspK86uhcTpf4VHNWzOnPKBfbpP48i2TmD0f3r9aXWUIlsSgPULOQiOUI
+	dmFhuwqPCZ151HCQm+sDr/xNygoYxCI79jk7QA9lFwT4LYegRmDpe4vKOpVn5tXhCiA6OkInGgj
+	LuzlGulCsd3EMVokUa+UJ5ZC8usVFYool/p/Atn7nPz4EUowLQzCSplPOcsjJNiD1aEIV/thiqM
+	Ae6LeufgJyR/FQ06FpPINxNagi1aJVImGrgUQ9mvLYNrsUNJtB6UNIxfiILqp/4z9RLbUAKlXhC
+	zUi4wefwNV8UVedn2fNkVxO7po66HYRzNQ2+IcGf+hclOcILO7gz4BYLdNRchb9B4Cq7dc9kbZ8
+	H6wgK4WazpKLfLx6IlpzZhqwx1QJG+K0ZtRmeH1t5Cv9lGgAPeEVZFQ4KdkFw==
+X-Received: by 2002:a05:600c:800e:b0:4a0:3c3:1ad4 with SMTP id 5b1f17b1804b1-4a01502bd28mr12961385e9.22.1790727189896;
+        Tue, 29 Sep 2026 17:13:09 -0700 (PDT)
+Received: from [127.0.1.1] ([94.4.85.166])
+        by smtp.gmail.com with ESMTPSA id 5b1f17b1804b1-4a015a89ffasm6320635e9.1.2026.09.29.17.13.08
+        (version=TLS1_3 cipher=TLS_AES_256_GCM_SHA384 bits=256/256);
+        Tue, 29 Sep 2026 17:13:09 -0700 (PDT)
+From: Alexey Klimov <alexey.klimov@linaro.org>
+Date: Wed, 30 Sep 2026 01:12:56 +0100
+Subject: [PATCH v7 1/6] dt-bindings: soc: move,rename
+ google,gs101-pmu-intr-gen and add exynos850
+Precedence: bulk
+X-Mailing-List: devicetree@vger.kernel.org
+List-Id: <devicetree.vger.kernel.org>
+List-Subscribe: <mailto:devicetree+subscribe@vger.kernel.org>
+List-Unsubscribe: <mailto:devicetree+unsubscribe@vger.kernel.org>
+MIME-Version: 1.0
+Content-Type: text/plain; charset="utf-8"
+Content-Transfer-Encoding: 7bit
+Message-Id: <20260930-exynos850-cpuhotplug-v7-1-203245826333@linaro.org>
+References: <20260930-exynos850-cpuhotplug-v7-0-203245826333@linaro.org>
+In-Reply-To: <20260930-exynos850-cpuhotplug-v7-0-203245826333@linaro.org>
+To: Sam Protsenko <semen.protsenko@linaro.org>, 
+ linux-samsung-soc@vger.kernel.org, Krzysztof Kozlowski <krzk@kernel.org>, 
+ Peter Griffin <peter.griffin@linaro.org>
+Cc: =?utf-8?q?Andr=C3=A9_Draszik?= <andre.draszik@linaro.org>, 
+ Tudor Ambarus <tudor.ambarus@linaro.org>, Rob Herring <robh@kernel.org>, 
+ Krzysztof Kozlowski <krzk+dt@kernel.org>, 
+ Conor Dooley <conor+dt@kernel.org>, Alim Akhtar <alim.akhtar@samsung.com>, 
+ Henrik Grimler <henrik@grimler.se>, linux-arm-kernel@lists.infradead.org, 
+ devicetree@vger.kernel.org, linux-kernel@vger.kernel.org
+X-Mailer: b4 0.14.3
+
+The PMU interrupt generation block introduced for the Google GS101 is
+actually a standard Samsung Exynos IP block found in older SoCs, such
+as the Exynos850, and is not exclusive to Google SoCs. To accurately
+reflect its origin, move the schema file to under soc/samsung/
+directory and rename it.
+Concurrently, add the new "samsung,exynos850-pmu-intr-gen" compatible
+string to the bindings. Support for this block is required to enable
+power management features like CPU hotplug and idle states on Exynos850
+platforms.
+Also, move this file under Exynos850 SoC in MAINTAINERS entry.
+
+Reviewed-by: Rob Herring (Arm) <robh@kernel.org>
+Signed-off-by: Alexey Klimov <alexey.klimov@linaro.org>
+---
+ .../samsung,exynos850-pmu-intr-gen.yaml}                          | 8 +++++---
+ MAINTAINERS                                                       | 2 +-
+ 2 files changed, 6 insertions(+), 4 deletions(-)
+
+diff --git a/Documentation/devicetree/bindings/soc/google/google,gs101-pmu-intr-gen.yaml b/Documentation/devicetree/bindings/soc/samsung/samsung,exynos850-pmu-intr-gen.yaml
+similarity index 70%
+rename from Documentation/devicetree/bindings/soc/google/google,gs101-pmu-intr-gen.yaml
+rename to Documentation/devicetree/bindings/soc/samsung/samsung,exynos850-pmu-intr-gen.yaml
+index 2be022ca6a7d..df23467d0e0e 100644
+--- a/Documentation/devicetree/bindings/soc/google/google,gs101-pmu-intr-gen.yaml
++++ b/Documentation/devicetree/bindings/soc/samsung/samsung,exynos850-pmu-intr-gen.yaml
+@@ -1,10 +1,10 @@
+ # SPDX-License-Identifier: (GPL-2.0 OR BSD-2-Clause)
+ %YAML 1.2
+ ---
+-$id: http://devicetree.org/schemas/soc/google/google,gs101-pmu-intr-gen.yaml#
++$id: http://devicetree.org/schemas/soc/samsung/samsung,exynos850-pmu-intr-gen.yaml#
+ $schema: http://devicetree.org/meta-schemas/core.yaml#
+ 
+-title: Google Power Management Unit (PMU) Interrupt Generation
++title: Samsung Power Management Unit (PMU) Interrupt Generation
+ 
+ description: |
+   PMU interrupt generator for handshaking between PMU through interrupts.
+@@ -15,7 +15,9 @@ maintainers:
+ properties:
+   compatible:
+     items:
+-      - const: google,gs101-pmu-intr-gen
++      - enum:
++          - google,gs101-pmu-intr-gen
++          - samsung,exynos850-pmu-intr-gen
+       - const: syscon
+ 
+   reg:
+diff --git a/MAINTAINERS b/MAINTAINERS
+index 1c02b919d6ae..137297bf508b 100644
+--- a/MAINTAINERS
++++ b/MAINTAINERS
+@@ -11298,7 +11298,6 @@ P:	Documentation/process/maintainer-soc-clean-dts.rst
+ C:	irc://irc.oftc.net/pixel6-kernel-dev
+ F:	Documentation/devicetree/bindings/clock/google,gs101-clock.yaml
+ F:	Documentation/devicetree/bindings/phy/google,lga-usb-phy.yaml
+-F:	Documentation/devicetree/bindings/soc/google/google,gs101-pmu-intr-gen.yaml
+ F:	Documentation/devicetree/bindings/usb/google,lga-dwc3.yaml
+ F:	arch/arm64/boot/dts/exynos/google/
+ F:	drivers/clk/samsung/clk-gs101.c
+@@ -24629,6 +24628,7 @@ L:	linux-arm-kernel@lists.infradead.org (moderated for non-subscribers)
+ L:	linux-samsung-soc@vger.kernel.org
+ S:	Maintained
+ F:	Documentation/devicetree/bindings/clock/samsung,exynos850-clock.yaml
++F:	Documentation/devicetree/bindings/soc/samsung/samsung,exynos850-pmu-intr-gen.yaml
+ F:	arch/arm64/boot/dts/exynos/exynos850*
+ F:	drivers/clk/samsung/clk-exynos850.c
+ F:	include/dt-bindings/clock/exynos850.h
+
+-- 
+2.51.0
+
+
+From mboxrd@z Thu Jan  1 00:00:00 1970
+Received: from mail-wm2-f13.google.com (mail-wm2-f13.google.com [74.125.225.141])
+	(using TLSv1.2 with cipher ECDHE-RSA-AES128-GCM-SHA256 (128/128 bits))
+	(No client certificate requested)
+	by smtp.subspace.kernel.org (Postfix) with ESMTPS id 9A22981ACD
+	for <devicetree@vger.kernel.org>; Wed, 30 Sep 2026 00:13:10 +0000 (UTC)
+Authentication-Results: smtp.subspace.kernel.org; arc=none smtp.client-ip=74.125.225.141
+ARC-Seal: i=1; a=rsa-sha256; d=subspace.kernel.org; s=arc-20240116;
+	t=1790727194; cv=none; b=J2Qxufwry4p90bnmg+WrmJYE3JLIgdkuBzHzqMp5800qjgNByuNc4D/mH+d99ozyciZmDZSUN81imJm/aB0trLvOmAm223FxeQUGEtCzJPsF/2OkwMwKcsjeOfw8W/Sg1cJ4RCVQlz3Wh7opCBNscsCz0Zy/omB37KR1oDjMBII=
+ARC-Message-Signature: i=1; a=rsa-sha256; d=subspace.kernel.org;
+	s=arc-20240116; t=1790727194; c=relaxed/simple;
+	bh=wAKEXXGW5dVCAd3402N5Hwz5uEUwFSDhP6KQffQQSCc=;
+	h=From:Subject:Date:Message-Id:MIME-Version:Content-Type:To:Cc; b=DQlr4EJQfUpsCF314R1KkexPq4k+eJyuEODO6xzlaeSjJwWIrSs1BHwnkGsedKYltGGNVT5YOVQcnEeBJYlAFV5wRKnZK0AB0bPYsfEVyrlY4AxtMOI9YsDOhCfESKQW4NTsZV6b6RU+b3utJnjyqynVYm5+i3MwoEdTtbHqJm8=
+ARC-Authentication-Results: i=1; smtp.subspace.kernel.org; dmarc=pass (p=none dis=none) header.from=linaro.org; spf=pass smtp.mailfrom=linaro.org; dkim=pass (2048-bit key) header.d=linaro.org header.i=@linaro.org header.b=n7HjRYpY; arc=none smtp.client-ip=74.125.225.141
+Authentication-Results: smtp.subspace.kernel.org; dmarc=pass (p=none dis=none) header.from=linaro.org
+Authentication-Results: smtp.subspace.kernel.org; spf=pass smtp.mailfrom=linaro.org
+Authentication-Results: smtp.subspace.kernel.org;
+	dkim=pass (2048-bit key) header.d=linaro.org header.i=@linaro.org header.b="n7HjRYpY"
+Received: by mail-wm2-f13.google.com with SMTP id 5b1f17b1804b1-49ffbd83a92so28610585e9.0
+        for <devicetree@vger.kernel.org>; Tue, 29 Sep 2026 17:13:10 -0700 (PDT)
+DKIM-Signature: v=1; a=rsa-sha256; c=relaxed/relaxed;
+        d=linaro.org; s=google; t=1790727189; x=1791331989; darn=vger.kernel.org;
+        h=cc:to:content-transfer-encoding:content-type:mime-version
+         :message-id:date:subject:from:from:to:cc:subject:date:message-id
+         :reply-to:content-type;
+        bh=6opwUVOPGXBFiHif49iUV/cuGJwm1ECibxjiyMFNcWM=;
+        b=n7HjRYpYip/WLp9sLYLotThPkjvkz2YLFpH4Y/CkcefNCdn0WxETsj0VPbJZ298z1/
+         sxHZhshyghhpS2yGkEv/yvqpZUdEXSyZIj8SKmh0mH6x4S0zaUDc39Xow6PIJsxalGSy
+         hXBY2JH5f+suVPumjElCKZpe6ZOXI/Vx3muY3NThcnK4p2y/NqImYf2ouKnvzc894kzC
+         Po6uluzFUSZnkUyLnN6Ku/EuIPplgpxVm9XWxuTcvBGeweBlpj/IGUvC7VfJdGc+oxBR
+         3MT2Y5H++Yu2Ao0tA4ze1gRuHH4tu01SkIp4G/f+fQOik9FWwI3e8NvjksKoMrEMWM1U
+         N0tA==
+X-Google-DKIM-Signature: v=1; a=rsa-sha256; c=relaxed/relaxed;
+        d=1e100.net; s=20260707; t=1790727189; x=1791331989;
+        h=cc:to:content-transfer-encoding:content-type:mime-version
+         :message-id:date:subject:from:x-gm-gg:x-gm-message-state:from:to:cc
+         :subject:date:message-id:reply-to:content-type;
+        bh=6opwUVOPGXBFiHif49iUV/cuGJwm1ECibxjiyMFNcWM=;
+        b=CNMCsQ7DeNqYOiv1ssF4ruZ/CVqgF79AUy5J5QJOMIr8jZ3mHSzFySINFn1cAL+KO8
+         vJDdgySRKs+3nV6yewYDqWHebKGrxsEt1jVlCvdwXAmXomB03cV4/HHJDXasX9/xsjlf
+         YbbmpdLduYtFoSws98ipJ5W4HoX/VtKW+C7PNaSt6ZjAf29KaEiPAJQX6DHF402E84i5
+         c0LlxbjK7QrKYAz/MGZ9xCgjdjGLZeA5nCWXic5kj+cYlKqa8iBF6cAiZFUPnocpvB+u
+         pgSpbquAYNto2Ika9ZaRzlBXisAwtdr8FUYQX0l+BsyEKtqd3Kjh3apuFW+QebTzjLUp
+         9/Nw==
+X-Forwarded-Encrypted: i=1; AKwUvBxzK4n6bE05TmoFQQQ6KgSYhkLtoK4DRXmGa7UTFWwPy9DJwmtswUQSNCLLACP10pb47bGDMascOzJJ@vger.kernel.org
+X-Gm-Message-State: AFuF++lejWOGh3DeX3FoDRf1yWtdRvsd4Gm3dtc1Mxd7Zqy57SI0ORli
+	INmr5UEuRsJknU4+jtzF22EwEK7+Hu4gSVWWDzpti0YQV6+x8bvHXAQtYVxt0HiQJNk=
+X-Gm-Gg: AYBFou0dU0Mpna71G0C9ORSgm51Srsvp2aWJdpkt9qBmhE3dA4R6gjIOSkuoy/JT9uu
+	6XihPi8hh8kiM5vmUoAigprXc88uxPvQYGWhvjYmXX6ZVWCRcMG/Hr6cdQsI5j4v/FUyu+PdoPO
+	KwiLHpxkPFlX8FlyhFkWTkr7Wwxxdv23KqV2wovN0WsftxJyma9WcGYO3efRvJhmhGAalgbYPpW
+	iXZ2oI9XdJEsoFZwZBg8Rbrs8HbBkht91j4lk0u1SJ5xvRN69OFlhC13Btirs/IbVg9Zvpzlz5S
+	qVK/xUBbQmAyMpgMVoaBK/rQ+BfnYTTec7mDSnHcpupJgKiT9g37IwUzBPHQ/U154tmMxZLWh9k
+	HdrmHUF3Ww2YR10Xj5GaaqsEepfo/G3lQ8E8ZM+Zn4TqWflxAD7V47XZg7dV/LLNAs0MI9GhIJY
+	cbFdfkKpLTyDb7E6zeP0i4dz6cVyYilPARrMJgkWwN1lfgL/CeIOxO+ujLpLDgYW3Og6z1YSbCb
+	1LMPGk9WsDqw0dHs1WGW7N6NqC36KBTHJibd5aggtadT0Kydajo15g9mFHSNg==
+X-Received: by 2002:a05:600c:4744:b0:49f:e8bf:8f9b with SMTP id 5b1f17b1804b1-4a014fd1fd1mr13203315e9.4.1790727188823;
+        Tue, 29 Sep 2026 17:13:08 -0700 (PDT)
+Received: from [127.0.1.1] ([94.4.85.166])
+        by smtp.gmail.com with ESMTPSA id 5b1f17b1804b1-4a015a89ffasm6320635e9.1.2026.09.29.17.13.07
+        (version=TLS1_3 cipher=TLS_AES_256_GCM_SHA384 bits=256/256);
+        Tue, 29 Sep 2026 17:13:08 -0700 (PDT)
+From: Alexey Klimov <alexey.klimov@linaro.org>
+Subject: [PATCH v7 0/6] Exynos-pmu: Generalise cpu{hotplug,idle},PMU intr
+ gen and add Exynos850 CPU hotplug
+Date: Wed, 30 Sep 2026 01:12:55 +0100
+Message-Id: <20260930-exynos850-cpuhotplug-v7-0-203245826333@linaro.org>
+Precedence: bulk
+X-Mailing-List: devicetree@vger.kernel.org
+List-Id: <devicetree.vger.kernel.org>
+List-Subscribe: <mailto:devicetree+subscribe@vger.kernel.org>
+List-Unsubscribe: <mailto:devicetree+unsubscribe@vger.kernel.org>
+MIME-Version: 1.0
+Content-Type: text/plain; charset="utf-8"
+Content-Transfer-Encoding: 7bit
+X-B4-Tracking: v=1; b=H4sIAAdUvGoC/4XSzW7DIAwA4FeJOI+JXxN62ntMOxBiWqTmZyGJW
+ lV999FUWlZF0Q4cDOKzsbmRhEPERA7FjQw4xxS7NgfmrSD+5Noj0ljnmAgmgAkBFC/XtkulZtT
+ 306kb+/N0pGADtwYQgytJvtoPGOJlYT+/cnyKaeyG65Jl5o/df8CZU0YNr41XDKQsxcc5tm7o3
+ rvhSB7iLFZFMb6jiKx47QwwJ1Fou1HkH0WyHUVmJdQgNK+ZcNxsFLUqmssdRWVFq4BeB9ASti/
+ SqwLM7ig6K6USwoeS1UpWGwVWxTKxo0BWXKmrSufFefmi3J8DHPB7yt9hfE6RNJiSW77DoXjqv
+ /2ifTMtfJ9Pz0iX0T/axqkSYOtcr7bmJUlOUbmE1HdNE8dDAdJoBO4ZRytRakTjfC0lOCit8zw
+ 4VJVmNld3/wFgJaWAtAIAAA==
+X-Change-ID: 20260226-exynos850-cpuhotplug-69f1976eefa8
+To: Sam Protsenko <semen.protsenko@linaro.org>, 
+ linux-samsung-soc@vger.kernel.org, Krzysztof Kozlowski <krzk@kernel.org>, 
+ Peter Griffin <peter.griffin@linaro.org>
+Cc: =?utf-8?q?Andr=C3=A9_Draszik?= <andre.draszik@linaro.org>, 
+ Tudor Ambarus <tudor.ambarus@linaro.org>, Rob Herring <robh@kernel.org>, 
+ Krzysztof Kozlowski <krzk+dt@kernel.org>, 
+ Conor Dooley <conor+dt@kernel.org>, Alim Akhtar <alim.akhtar@samsung.com>, 
+ Henrik Grimler <henrik@grimler.se>, linux-arm-kernel@lists.infradead.org, 
+ devicetree@vger.kernel.org, linux-kernel@vger.kernel.org
+X-Mailer: b4 0.14.3
+
+Series generalises the GS101-specific cpuhotplug, cpuidle and PMU interrupt
+generation block support, which is currently implemented specifically for
+the google GS101 SoC, to make it reusable by other Samsung Exynos SoCs.
+
+The PMU interrupt generation IP block introduced for google GS101 is a
+standard Samsung Exynos block found in other SoCs, including Exynos850,
+and it is not strictly exclusive to google Exynos-based platforms.
+Access to this block is required to implement and enable cpuhotplug
+on Exynos850-based boards.
+
+As a next steps it will be possible to enable idle states on top of it
+(if we get our hands on correct firmware).
+
+First patches work on DT bindings to reflect that Exynos850 SoC predates
+gs101 one and adding mandatory property 'google,pmu-intr-gen-syscon'
+for exynos850-pmu.
+Then series generalises ("Exynosizes") cpuhotplug/cpuidle routines by
+deferring platform-specific PMU and PMU-intr-gen updates to platform-
+specific callbacks and then finally introduces new file exynos850-pmu.c
+where such callbacks are implemented for Exynos850. Last commit adds
+pmu_intr_gen DT node to exynos850.dtsi.
+
+This series depends on
+[PATCH v3] soc: samsung: exynos-pmu: fix error paths in cpuhotplug/idle states setup
+https://lore.kernel.org/linux-samsung-soc/20260930-exynos-pmu-cpuhp-idle-fixes-v3-1-4269d8425978@linaro.org/
+
+Sashiko bot reported issues here:
+https://sashiko.dev/#/patchset/20260513-exynos850-cpuhotplug-v4-0-54fec5f65362@linaro.org?part=4
+
+The are basically no updates in this v7 series, just a rebase on top of
+an dependency patch.
+
+This series was again re-tested on Exynos850 WinLink E850-96 board:
+-- by spinning "chcpu -d 1-7; chcpu -e 1-7" in a loop for a few hours;
+-- by running script [1] that randomly offlines or onlines random cpus
+   for a few hours.
+
+Thanks to Peter for testing!
+
+Thanks,
+Alexey
+
+[1]: https://github.com/laklimov/xlam/blob/main/e850_cpuhotplug_random.sh
+
+Signed-off-by: Alexey Klimov <alexey.klimov@linaro.org>
+---
+Changes in v7:
+- rebased on top of -next and patch (it is dependency):
+  [PATCH v3] soc: samsung: exynos-pmu: fix error paths in cpuhotplug/idle states setup;
+- retested;
+- Link to v6: https://lore.kernel.org/r/20260902-exynos850-cpuhotplug-v6-0-a85bb55bb118@linaro.org
+
+Changes in v6:
+- rebase on top -next and "fixes" series, basically no other updates;
+- Link to v5: https://lore.kernel.org/r/20260609-exynos850-cpuhotplug-v5-0-8422cf80d43b@linaro.org
+
+Changes in v5:
+- updated the commit message of ("soc: samsung: exynos-pmu: add Exynos850
+  CPU hotplug support");
+- the if-check for the presense of pmu_data->cpu_pmu_{offline,online}
+  callbacks in setup_cpuhp_and_cpuidle() was moved to before acquiring ref
+  counter to intr_gen_node (the initial issue was reported by Sashiko);
+- added pr_fmt to exynos850-pmu.c to have more meaningful error
+  messages;
+- added parentheses around the `cl` in `EXYNOS850_CLUSTER_CPU_OFFSET` macro
+  (as suggested by Sashiko bot);
+- custom syscon regmap with raw_spinlocks for pmu offline/online callbacks
+  (the initial issue was reported by Sashiko);
+- using topology_cluster_id() and topology_core_id() in exynos850-pmu.c
+  (the initial issue was reported by Sashiko);
+- removed smp_processor_id() usage fomr pmu offline/online callbacks
+  (the initial issue was reported by Sashiko);
+- added/resorted headers in exynos850-pmu.c;
+- Link to v4: https://lore.kernel.org/r/20260513-exynos850-cpuhotplug-v4-0-54fec5f65362@linaro.org
+
+Changes in v4:
+- remove blank line in file exynos850-pmu.c, commit (as suggested by Krzysztof);
+- only update trailers/tags in commit messages;
+- Link to v3: https://lore.kernel.org/r/20260430-exynos850-cpuhotplug-v3-0-fd6251d02a17@linaro.org
+
+Changes in v3:
+- dropped two commits where samsung,pmu-intr-gen phandle is introduced and
+  where google,pmu-intr-gen-syscon is deprecated (as suggested by Rob Herring);
+- addtion to maintainers file was moved to separate entry, change commit message;
+- commit message in "generalise gs101-specific cpu{idle,hotplug} for Exynos SoCs"
+  was updated since it no longer touches samsung,pmu-intr-gen-syscon;
+- added missing asm/cputype.h header to exynos850-pmu.h
+  (reported by Henrik Grimler);
+- new commit "dt-bindings: soc: samsung: exynos-pmu: Require
+  pmu-intr-gen-syscon for Exynos850";
+- Link to v2: https://lore.kernel.org/r/20260401-exynos850-cpuhotplug-v2-0-c5a760a3e259@linaro.org
+
+Changes in v2:
+- moved gs101 cpu {offline,online} callbacks to gs101-pmu.c, updated MAINTAINERS;
+- added new file exynos850-pmu.c with cpu {offline,online} callbacks and
+  exynos850 pmu data;
+- new patch that adds exynos850-pmu.c to MAINTAINERS;
+- moved pmu_intr_gen to right after pmu_system_controller@11860000;
+- merged two patches that update google,gs101-pmu-intr-gen.yaml together,
+  now rename and adding exynos850 entry goes in a single patch;
+- commits 5 and 6 from RFC series are merged together and reworked,
+  cpu_pmu_{offline,online} callbacks are moved into pmu_data struct, and
+  callbacks now need pmu_context as an argument, exynos_pmu_context and
+  CPU_INFORM defines are moved to exynos-pmu.h, gs101 callbacks
+  renamed. It is really better to check commit description.
+- Link to RFC (v1 from b4 point of view):
+  https://lore.kernel.org/r/20260226-exynos850-cpuhotplug-v1-0-71d7c4063382@linaro.org
+
+---
+Alexey Klimov (6):
+      dt-bindings: soc: move,rename google,gs101-pmu-intr-gen and add exynos850
+      dt-bindings: soc: samsung: exynos-pmu: Require pmu-intr-gen-syscon for Exynos850
+      soc: samsung: exynos-pmu: generalise gs101-specific cpu{idle,hotplug} for Exynos SoCs
+      soc: samsung: exynos-pmu: add Exynos850 CPU hotplug support
+      MAINTAINERS: add Exynos850 PMU entry
+      arm64: dts: exynos850: add PMU interrupt generation node
+
+ .../bindings/soc/samsung/exynos-pmu.yaml           |   1 +
+ .../samsung,exynos850-pmu-intr-gen.yaml}           |   8 +-
+ MAINTAINERS                                        |   9 +-
+ arch/arm64/boot/dts/exynos/exynos850.dtsi          |   6 +
+ drivers/soc/samsung/Makefile                       |   2 +-
+ drivers/soc/samsung/exynos-pmu.c                   | 149 +++++++--------------
+ drivers/soc/samsung/exynos-pmu.h                   |  34 +++++
+ drivers/soc/samsung/exynos850-pmu.c                |  95 +++++++++++++
+ drivers/soc/samsung/gs101-pmu.c                    |  51 +++++++
+ include/linux/soc/samsung/exynos-regs-pmu.h        |  15 ++-
+ 10 files changed, 260 insertions(+), 110 deletions(-)
+---
+base-commit: 6375e61c01e93e35ee7acd336a689ac1fae4b509
+change-id: 20260226-exynos850-cpuhotplug-69f1976eefa8
+prerequisite-message-id: 20260930-exynos-pmu-cpuhp-idle-fixes-v3-1-4269d8425978@linaro.org
+prerequisite-patch-id: d9ac215f16060e07e9cfe193e7c9af7c8913bdae
+
+Best regards,
+-- 
+Alexey Klimov <alexey.klimov@linaro.org>
+
+
+From mboxrd@z Thu Jan  1 00:00:00 1970
+Received: from mail-wm2-f13.google.com (mail-wm2-f13.google.com [74.125.225.141])
+	(using TLSv1.2 with cipher ECDHE-RSA-AES128-GCM-SHA256 (128/128 bits))
+	(No client certificate requested)
+	by smtp.subspace.kernel.org (Postfix) with ESMTPS id 68AAE19EED3
+	for <devicetree@vger.kernel.org>; Wed, 30 Sep 2026 00:13:13 +0000 (UTC)
+Authentication-Results: smtp.subspace.kernel.org; arc=none smtp.client-ip=74.125.225.141
+ARC-Seal: i=1; a=rsa-sha256; d=subspace.kernel.org; s=arc-20240116;
+	t=1790727195; cv=none; b=ghcr2XF52eUZSbYUPR+h7BuHPrJxicQ5j75ODm79AJMvHXQu2VZT0GtQ7oiqlRfE/u36Lpxv5IFYbR2KjfQDPkD2ASfYDJ9jeozAZrcyf+sQFpCAD6BiWHwPrVHDzr0mBGQDDASDYLLpGdodTkwEhWLxtqRYxhCGIOaciAQuRKU=
+ARC-Message-Signature: i=1; a=rsa-sha256; d=subspace.kernel.org;
+	s=arc-20240116; t=1790727195; c=relaxed/simple;
+	bh=rYZ6f8ke4/CgAKpv47zNC1/8drck6P5HXuC4yvBfoRg=;
+	h=From:Date:Subject:MIME-Version:Content-Type:Message-Id:References:
+	 In-Reply-To:To:Cc; b=d3Z4ZFWljh6wciLC0LvJmjD2GFUpPlj31W1J+pSYWlexdzm4UGAfBEdER1pidleUQ/X+lF4L1cb+/X3GY2CgwH1NGEHxHJj8ArOXo9xis5tTcwqAByoThOWVqPF2B38lQ+uT5TwT6v1cqZNJTN2LoqdGzTBhczAwycdG7VzSc/M=
+ARC-Authentication-Results: i=1; smtp.subspace.kernel.org; dmarc=pass (p=none dis=none) header.from=linaro.org; spf=pass smtp.mailfrom=linaro.org; dkim=pass (2048-bit key) header.d=linaro.org header.i=@linaro.org header.b=oVMiWs+n; arc=none smtp.client-ip=74.125.225.141
+Authentication-Results: smtp.subspace.kernel.org; dmarc=pass (p=none dis=none) header.from=linaro.org
+Authentication-Results: smtp.subspace.kernel.org; spf=pass smtp.mailfrom=linaro.org
+Authentication-Results: smtp.subspace.kernel.org;
+	dkim=pass (2048-bit key) header.d=linaro.org header.i=@linaro.org header.b="oVMiWs+n"
+Received: by mail-wm2-f13.google.com with SMTP id 5b1f17b1804b1-49fe8bf173aso25138235e9.3
+        for <devicetree@vger.kernel.org>; Tue, 29 Sep 2026 17:13:13 -0700 (PDT)
+DKIM-Signature: v=1; a=rsa-sha256; c=relaxed/relaxed;
+        d=linaro.org; s=google; t=1790727192; x=1791331992; darn=vger.kernel.org;
+        h=cc:to:in-reply-to:references:message-id:content-transfer-encoding
+         :content-type:mime-version:subject:date:from:from:to:cc:subject:date
+         :message-id:reply-to:content-type;
+        bh=bbNhV3sGP6oWXmNCm4cU9gjHDsysd2+OUMzLU54oMEk=;
+        b=oVMiWs+ny7QHSYQ3rAgqrvUaO7wGDex8E7nTySllWBT1FDp8sypk3gk6wyiE3h93Bw
+         14xtmhlxR92hn8nZ/eqIifUQ/VJYO5ZcQcHqiaRacMF5lwNAhRaE26euhIQyR7gSC6re
+         ekQfT45dRks9GxfnJlKB/vta+LWuGV3jDeiDZrOEP24B8LqrNVea003TLzeT9MeToZNT
+         p5yNmBVfOdcIIQUH1ITDRsntjRux7pg++szmmK+bcya5B0ythJj/HDZYxt0gE9nCq8eL
+         MgO2OdxOib5VXkqw12zO7RvAAxAFPHLuLXNHK+fKKlon6H0g8O0yIM6Osi+1VPwEdYxN
+         VBZg==
+X-Google-DKIM-Signature: v=1; a=rsa-sha256; c=relaxed/relaxed;
+        d=1e100.net; s=20260707; t=1790727192; x=1791331992;
+        h=cc:to:in-reply-to:references:message-id:content-transfer-encoding
+         :content-type:mime-version:subject:date:from:x-gm-gg
+         :x-gm-message-state:from:to:cc:subject:date:message-id:reply-to
+         :content-type;
+        bh=bbNhV3sGP6oWXmNCm4cU9gjHDsysd2+OUMzLU54oMEk=;
+        b=MMTH0KVHajhzKf5BMYzrHYB6MCjUYjB7Xnp1EEpxT3phcznoptQrBQU5aTyJ/HBjuf
+         FhNT7W0KVEH1kyMBkz6AaPbTudvXZ8jXIPeeQkPVjSpp3dYqBAdnkII9pRFnY5vwAvvN
+         A7qctSODXZTiKfJlPdd55EL7aVlyrchpmvRYBZvaMc4uEfYsDXNcTDgPes2k1UNZINeW
+         qGuZb/VGQAMDDOC95gl0OzeIY2A+OAbvuQjsdUJUu6zqlalK2Y1yEUS6PFQ9sGx9f4Fy
+         gDD1lX2+As7JsT8rwr5NeiA1KO7qKL3tylXhN+ztHIjbDzZ6/g10nwtxhioQtomwg/Rp
+         ulvQ==
+X-Forwarded-Encrypted: i=1; AKwUvBzsKWcxsDdJpD0boOq2jBuukODd0/S8x8H7uOvcyzamtwN2YfAdYP1gxE+Z3B4biTDNTzOov4984DtA@vger.kernel.org
+X-Gm-Message-State: AFuF++l0QL2qVa/rU0Sae5GTcRNkmriiEaSKlkDZaSVraHAoLMz2uQkn
+	8CKhOHiHe3mVStGCXM632eVSdDXTlP4iwV1f5EUzmHXYMW6KG+s9lkr+mRmCvi27GO0D28cFQnj
+	jqvNJhNw=
+X-Gm-Gg: AYBFou3LIPhKS/QlnuX2n0U8CkkFsjbfb38dmUOLAO9lh+34KA3j0Cz57ISjWLiyUob
+	VJdrBAd9dYo9ZspzaCFd6H+IBnpKvP9xkCpGcFV4MxC28uACxHpTVd9bTXSHxcizEKdh46q7P9F
+	8QWWITeG1SdX6a+6pYe9efQ4e9OomoCY8XhDPnj83xD4mrl/tVLujqqsjsR0/zwiw3U4GGcAlH1
+	imBXWGPWOArzG72u5rqDxskFKpXlamBlssL58pIWzaPFRZfTWXG7L3qs2tNcucxt6GJ4JYx5Jyk
+	XEgEh0KAN25lPo/H/T+Cad0XrixXv0ApDT2cB5Od3/v+0UoMro8PWf2SuXhSJ75QvRll/R2BHF4
+	1c2JvP6GobU88zv0QSzO+s7xxKzDif+29/EOuvWJQr7snF0+9QG0rVV92v80O436UiFTeuu2UZm
+	EAlkA8Wl6PpxbWijgnRiEH1VapvN4ZZsxOb4EQoPhSh5IFKMBssYyteLW3Vhq49+wUXFqwKNviV
+	oU1JMVkKL9pOymd6UiV85TUUdD62Xu/JhkVGOKFfSggbXMbMnILtU3MJ26ksQ==
+X-Received: by 2002:a05:600c:8b0e:b0:49c:fa20:cbfc with SMTP id 5b1f17b1804b1-4a015028f1emr11800335e9.19.1790727191701;
+        Tue, 29 Sep 2026 17:13:11 -0700 (PDT)
+Received: from [127.0.1.1] ([94.4.85.166])
+        by smtp.gmail.com with ESMTPSA id 5b1f17b1804b1-4a015a89ffasm6320635e9.1.2026.09.29.17.13.09
+        (version=TLS1_3 cipher=TLS_AES_256_GCM_SHA384 bits=256/256);
+        Tue, 29 Sep 2026 17:13:11 -0700 (PDT)
+From: Alexey Klimov <alexey.klimov@linaro.org>
+Date: Wed, 30 Sep 2026 01:12:57 +0100
+Subject: [PATCH v7 2/6] dt-bindings: soc: samsung: exynos-pmu: Require
+ pmu-intr-gen-syscon for Exynos850
+Precedence: bulk
+X-Mailing-List: devicetree@vger.kernel.org
+List-Id: <devicetree.vger.kernel.org>
+List-Subscribe: <mailto:devicetree+subscribe@vger.kernel.org>
+List-Unsubscribe: <mailto:devicetree+unsubscribe@vger.kernel.org>
+MIME-Version: 1.0
+Content-Type: text/plain; charset="utf-8"
+Content-Transfer-Encoding: 7bit
+Message-Id: <20260930-exynos850-cpuhotplug-v7-2-203245826333@linaro.org>
+References: <20260930-exynos850-cpuhotplug-v7-0-203245826333@linaro.org>
+In-Reply-To: <20260930-exynos850-cpuhotplug-v7-0-203245826333@linaro.org>
+To: Sam Protsenko <semen.protsenko@linaro.org>, 
+ linux-samsung-soc@vger.kernel.org, Krzysztof Kozlowski <krzk@kernel.org>, 
+ Peter Griffin <peter.griffin@linaro.org>
+Cc: =?utf-8?q?Andr=C3=A9_Draszik?= <andre.draszik@linaro.org>, 
+ Tudor Ambarus <tudor.ambarus@linaro.org>, Rob Herring <robh@kernel.org>, 
+ Krzysztof Kozlowski <krzk+dt@kernel.org>, 
+ Conor Dooley <conor+dt@kernel.org>, Alim Akhtar <alim.akhtar@samsung.com>, 
+ Henrik Grimler <henrik@grimler.se>, linux-arm-kernel@lists.infradead.org, 
+ devicetree@vger.kernel.org, linux-kernel@vger.kernel.org
+X-Mailer: b4 0.14.3
+
+Update the Exynos PMU schema to mandate the 'google,pmu-intr-gen-syscon'
+property for the 'samsung,exynos850-pmu' compatible so the driver can
+obtain the necessary syscon regmap.
+
+The Exynos850 PMU relies on a separate system controller block to handle
+interrupts generation, similar to the hardware design of the GS101
+SoC. To ensure the hardware is correctly described, this syscon phandle
+must be explicitly provided.
+
+Reviewed-by: Peter Griffin <peter.griffin@linaro.org>
+Acked-by: Rob Herring (Arm) <robh@kernel.org>
+Signed-off-by: Alexey Klimov <alexey.klimov@linaro.org>
+---
+ Documentation/devicetree/bindings/soc/samsung/exynos-pmu.yaml | 1 +
+ 1 file changed, 1 insertion(+)
+
+diff --git a/Documentation/devicetree/bindings/soc/samsung/exynos-pmu.yaml b/Documentation/devicetree/bindings/soc/samsung/exynos-pmu.yaml
+index 5bd39876e3b3..7d58976dccc4 100644
+--- a/Documentation/devicetree/bindings/soc/samsung/exynos-pmu.yaml
++++ b/Documentation/devicetree/bindings/soc/samsung/exynos-pmu.yaml
+@@ -196,6 +196,7 @@ allOf:
+           contains:
+             enum:
+               - google,gs101-pmu
++              - samsung,exynos850-pmu
+     then:
+       properties:
+         reboot-mode:
+
+-- 
+2.51.0
+
+
+From mboxrd@z Thu Jan  1 00:00:00 1970
+Received: from mail-wr2-f12.google.com (mail-wr2-f12.google.com [74.125.225.76])
+	(using TLSv1.2 with cipher ECDHE-RSA-AES128-GCM-SHA256 (128/128 bits))
+	(No client certificate requested)
+	by smtp.subspace.kernel.org (Postfix) with ESMTPS id 9CB0D1AF0BB
+	for <devicetree@vger.kernel.org>; Wed, 30 Sep 2026 00:13:14 +0000 (UTC)
+Authentication-Results: smtp.subspace.kernel.org; arc=none smtp.client-ip=74.125.225.76
+ARC-Seal: i=1; a=rsa-sha256; d=subspace.kernel.org; s=arc-20240116;
+	t=1790727199; cv=none; b=XWNa5VCZRAyquGND8Yz2QmMPGASVoe6y7HFHs24n9IXK0XC0EbXLCEOJdhhrQv6yW0fJNtkGUwXJDNdJnOAKaSZdb311sHwzPJr8n28O7k+L3dmrT3wqjHfAW7tSt3xDlx7s69G+sFww1hD2gIqQIvm2EKfhraGX6mxth9N2NNs=
+ARC-Message-Signature: i=1; a=rsa-sha256; d=subspace.kernel.org;
+	s=arc-20240116; t=1790727199; c=relaxed/simple;
+	bh=ezAyUHX1uGUOiXHQMp9nWuXLQUO7zQLzrqb/Ns8QEDc=;
+	h=From:Date:Subject:MIME-Version:Content-Type:Message-Id:References:
+	 In-Reply-To:To:Cc; b=gidSLnW3R0tMkpjjeWegMlKkiY+bx/7sjscNZbyKTXoj/szgF5g+ZSN+wgkw7+GwKU3sOEZFTyuV1AprfQM+akHkWZ8GlgFWMgxXw7PVyaIqfXduvv+27NJFyDxz5+0/ihTXY/r80jdaPAPu6l4QM4CrFvU26uGQxTtp0ln0u7M=
+ARC-Authentication-Results: i=1; smtp.subspace.kernel.org; dmarc=pass (p=none dis=none) header.from=linaro.org; spf=pass smtp.mailfrom=linaro.org; dkim=pass (2048-bit key) header.d=linaro.org header.i=@linaro.org header.b=CK/FSXhp; arc=none smtp.client-ip=74.125.225.76
+Authentication-Results: smtp.subspace.kernel.org; dmarc=pass (p=none dis=none) header.from=linaro.org
+Authentication-Results: smtp.subspace.kernel.org; spf=pass smtp.mailfrom=linaro.org
+Authentication-Results: smtp.subspace.kernel.org;
+	dkim=pass (2048-bit key) header.d=linaro.org header.i=@linaro.org header.b="CK/FSXhp"
+Received: by mail-wr2-f12.google.com with SMTP id ffacd0b85a97d-4843c3ee4cfso2357144f8f.2
+        for <devicetree@vger.kernel.org>; Tue, 29 Sep 2026 17:13:14 -0700 (PDT)
+DKIM-Signature: v=1; a=rsa-sha256; c=relaxed/relaxed;
+        d=linaro.org; s=google; t=1790727193; x=1791331993; darn=vger.kernel.org;
+        h=cc:to:in-reply-to:references:message-id:content-transfer-encoding
+         :content-type:mime-version:subject:date:from:from:to:cc:subject:date
+         :message-id:reply-to:content-type;
+        bh=6AWayRV+M2nmWV9WiEW+wquJLc2CmKvyn0XFf7Vowoo=;
+        b=CK/FSXhptSC18ivXqQjYbILinH003vnPQroz8DyFwCJjQi0HTnSgUGMg0NLotz4jmO
+         H8EIs0qUZ+6U809gvEA6P2G8ohioZAbmitvFg6OlTTJeHciTTaFBOAC2jWsnh4PpiOBp
+         zK72cnRKuG37S0jose4IYsGY39crQmmBJ2sEYzQ9fnMIuGKaKrCrllMojkKSqgCth0Vi
+         fIALB4PO8Z8HUNSlEGg6wp6Jrutjpk5/6UR08lpOa2VCeqzJCLkISxckv0YOKQOUYORL
+         x5Oii45aZYae5Egago2axw+O1OZXFIisp1EcndF5oj/epV92WjdjJImLwbDH8FYC/KFe
+         mdkA==
+X-Google-DKIM-Signature: v=1; a=rsa-sha256; c=relaxed/relaxed;
+        d=1e100.net; s=20260707; t=1790727193; x=1791331993;
+        h=cc:to:in-reply-to:references:message-id:content-transfer-encoding
+         :content-type:mime-version:subject:date:from:x-gm-gg
+         :x-gm-message-state:from:to:cc:subject:date:message-id:reply-to
+         :content-type;
+        bh=6AWayRV+M2nmWV9WiEW+wquJLc2CmKvyn0XFf7Vowoo=;
+        b=VeYfgcSuHwhKbryKYH+j3eG8PQWOcn1BJJcdL5662rPTQFtx7Z2fONW8aw5503LvBI
+         2YyVtK1azLNVuYhBYph6ymYMz14sCZs9ZTIizlunDB2sQJU295cH49rNcNR5wWfXKjjH
+         wqckgzfSMWIiVlyISBQVlQL3+1EYjrkM6ySkQxYSTbx1WjgpDR7AVvfUcJ4D5PL1oT+5
+         f8FnhLvamQWLeoQpHCJnF3O1xJGhhHpiEzo3WGMlhiefOFJNAWR5fAPsvk0MNmTiKHEw
+         Kvla6TyqncUhkT/yYl3c1ADsxLCZvSPUdsiRWVKarImI/gtLsu4UBeoDdI5D/5GA7BhI
+         vm6Q==
+X-Forwarded-Encrypted: i=1; AKwUvBxqxncE79EtiTPvp5m3A7maY6lAbyewv7UiiJbSbi5XGp/hxVezXjX8LAzFMHQhRRTNY9Y0kc2QFDHJ@vger.kernel.org
+X-Gm-Message-State: AFuF++kxPERoBtFMdhus7bGe9k7tb1uI7T0moba5eoE1T5AdluJ7BBHx
+	xRARVPmK0ZfVuq39wQol0Xh9NWuZlVwlI0G84IRUxqehzfxubpteL58x7h30bGjbzK0=
+X-Gm-Gg: AYBFou3vupH5HwLRHVXp+lUbFxCQBO4FCXh1RjOYuJ8pV8qmYzxTrkn9SCHaMjzIgIX
+	sebkZNBxZ3g40jRGR3ZHNt360zLj54wc9mhcz8rKszTAjlQ+3Nei44e/N16APC1sRo0hGDD8IK0
+	VvGZPPpTYJaFmu94+ahHl+4TK/hlrw6LPqW5ouEq804MS04ch6o2pfPuuTzvwalzTYsJppDngQk
+	GOXHd63eEDVwTryQT0gw1gxohIimZ2+bpcuUxEGOnC5kMB0bIRllgbhazT/XYn4g/ZJlyv42Puw
+	unmf38wJe+ukIqpikx1N/NZ/R3AsCkTDGMQDoySdmz6qz+tdV7AGBuhh/MRfRXzKkVeTSUACDCp
+	79fEPpE+nbBkJ+kqpQ8QKf72FHyD0w6TjIYu8IV0++jHmL3TZUArQwLM2NgTnUaoZ2nZTKMOr/R
+	i1mD4zxeDca/iMiaTuvloViu6m5+7lCabmblWtvC4AAmwj/1DZbhgHiBHYGTyYSyhi2ju0T6JVn
+	Biz4rDoO4fOY53udkuogFrT4TIfJBpTLW6RNzBnAhPb2Jw4O4PZsjsaqNFhMQ==
+X-Received: by 2002:a05:600c:1d0a:b0:49d:29ab:540b with SMTP id 5b1f17b1804b1-4a01502312dmr10165745e9.15.1790727192856;
+        Tue, 29 Sep 2026 17:13:12 -0700 (PDT)
+Received: from [127.0.1.1] ([94.4.85.166])
+        by smtp.gmail.com with ESMTPSA id 5b1f17b1804b1-4a015a89ffasm6320635e9.1.2026.09.29.17.13.11
+        (version=TLS1_3 cipher=TLS_AES_256_GCM_SHA384 bits=256/256);
+        Tue, 29 Sep 2026 17:13:12 -0700 (PDT)
+From: Alexey Klimov <alexey.klimov@linaro.org>
+Date: Wed, 30 Sep 2026 01:12:58 +0100
+Subject: [PATCH v7 3/6] soc: samsung: exynos-pmu: generalise gs101-specific
+ cpu{idle,hotplug} for Exynos SoCs
+Precedence: bulk
+X-Mailing-List: devicetree@vger.kernel.org
+List-Id: <devicetree.vger.kernel.org>
+List-Subscribe: <mailto:devicetree+subscribe@vger.kernel.org>
+List-Unsubscribe: <mailto:devicetree+unsubscribe@vger.kernel.org>
+MIME-Version: 1.0
+Content-Type: text/plain; charset="utf-8"
+Content-Transfer-Encoding: 7bit
+Message-Id: <20260930-exynos850-cpuhotplug-v7-3-203245826333@linaro.org>
+References: <20260930-exynos850-cpuhotplug-v7-0-203245826333@linaro.org>
+In-Reply-To: <20260930-exynos850-cpuhotplug-v7-0-203245826333@linaro.org>
+To: Sam Protsenko <semen.protsenko@linaro.org>, 
+ linux-samsung-soc@vger.kernel.org, Krzysztof Kozlowski <krzk@kernel.org>, 
+ Peter Griffin <peter.griffin@linaro.org>
+Cc: =?utf-8?q?Andr=C3=A9_Draszik?= <andre.draszik@linaro.org>, 
+ Tudor Ambarus <tudor.ambarus@linaro.org>, Rob Herring <robh@kernel.org>, 
+ Krzysztof Kozlowski <krzk+dt@kernel.org>, 
+ Conor Dooley <conor+dt@kernel.org>, Alim Akhtar <alim.akhtar@samsung.com>, 
+ Henrik Grimler <henrik@grimler.se>, linux-arm-kernel@lists.infradead.org, 
+ devicetree@vger.kernel.org, linux-kernel@vger.kernel.org
+X-Mailer: b4 0.14.3
+
+The cpuhotplug and cpuidle support for GS101-based SoCs which
+utilizes GS101 PMU interrupts generation block can be generalised
+to be (re)used for other Exynos-based SoCs. Also, the GS101 PMU
+interrupts generation block is not exclusive to Google GS101 SoCs
+and should be made more Exynos-generic.
+
+Specifically, apply the following changes:
+- rename gs101-specific calls, structs, names to be exynos-prefixed;
+- move exynos_pmu_context and CPU_INFORM_* defines into exynos-pmu.h;
+- introduce cpu_pmu_{offline,online} callbacks in driver-specific
+  exynos_pmu_data which can be used to hold PMU and PMU intr gen
+  update routines for different platforms and update cpuidle and cpuhotplug
+  support to use them;
+- add checks for the presense of cpu_pmu_{offline,online} callbacks;
+- move and rename gs101-specific cpu{offline,online} PMU updates
+  routines into gs101-pmu.c file, also removing underscore prefix;
+- update gs101_pmu_data to use newly introduced callbacks;
+- rename PMU interrupts generation GS101_INTR_* regs to EXYNOS_INTR_*.
+
+This allows other platforms to add cpuhotplug and cpuidle support in
+a similar manner, using their own platform-specific PMU and
+PMU intr gen update routines.
+
+Reviewed-by: Peter Griffin <peter.griffin@linaro.org>
+Tested-by: Peter Griffin <peter.griffin@linaro.org>
+Signed-off-by: Alexey Klimov <alexey.klimov@linaro.org>
+---
+ drivers/soc/samsung/exynos-pmu.c            | 125 ++++++----------------------
+ drivers/soc/samsung/exynos-pmu.h            |  33 ++++++++
+ drivers/soc/samsung/gs101-pmu.c             |  51 ++++++++++++
+ include/linux/soc/samsung/exynos-regs-pmu.h |  10 +--
+ 4 files changed, 114 insertions(+), 105 deletions(-)
+
+diff --git a/drivers/soc/samsung/exynos-pmu.c b/drivers/soc/samsung/exynos-pmu.c
+index c764f35fbfc2..9efaaf4696cf 100644
+--- a/drivers/soc/samsung/exynos-pmu.c
++++ b/drivers/soc/samsung/exynos-pmu.c
+@@ -24,24 +24,6 @@
+ 
+ #include "exynos-pmu.h"
+ 
+-struct exynos_pmu_context {
+-	struct device *dev;
+-	const struct exynos_pmu_data *pmu_data;
+-	struct regmap *pmureg;
+-	struct regmap *pmuintrgen;
+-	/*
+-	 * Serialization lock for CPU hot plug and cpuidle ACPM hint
+-	 * programming. Also protects in_cpuhp, sys_insuspend & sys_inreboot
+-	 * flags.
+-	 */
+-	raw_spinlock_t cpupm_lock;
+-	unsigned long *in_cpuhp;
+-	bool sys_insuspend;
+-	bool sys_inreboot;
+-	int cpuhp_prepare_state;
+-	int cpuhp_online_state;
+-};
+-
+ void __iomem *pmu_base_addr;
+ static struct exynos_pmu_context *pmu_context;
+ /* forward declaration */
+@@ -221,44 +203,8 @@ struct regmap *exynos_get_pmu_regmap_by_phandle(struct device_node *np,
+ }
+ EXPORT_SYMBOL_GPL(exynos_get_pmu_regmap_by_phandle);
+ 
+-/*
+- * CPU_INFORM register "hint" values are required to be programmed in addition to
+- * the standard PSCI calls to have functional CPU hotplug and CPU idle states.
+- * This is required to workaround limitations in the el3mon/ACPM firmware.
+- */
+-#define CPU_INFORM_CLEAR	0
+-#define CPU_INFORM_C2		1
+-
+-/*
+- * __gs101_cpu_pmu_ prefix functions are common code shared by CPU PM notifiers
+- * (CPUIdle) and CPU hotplug callbacks. Functions should be called with IRQs
+- * disabled and cpupm_lock held.
+- */
+-static int __gs101_cpu_pmu_online(unsigned int cpu)
+-	__must_hold(&pmu_context->cpupm_lock)
+-{
+-	unsigned int cpuhint = smp_processor_id();
+-	u32 reg, mask;
+-
+-	/* clear cpu inform hint */
+-	regmap_write(pmu_context->pmureg, GS101_CPU_INFORM(cpuhint),
+-		     CPU_INFORM_CLEAR);
+-
+-	mask = BIT(cpu);
+-
+-	regmap_update_bits(pmu_context->pmuintrgen, GS101_GRP2_INTR_BID_ENABLE,
+-			   mask, (0 << cpu));
+-
+-	regmap_read(pmu_context->pmuintrgen, GS101_GRP2_INTR_BID_UPEND, &reg);
+-
+-	regmap_write(pmu_context->pmuintrgen, GS101_GRP2_INTR_BID_CLEAR,
+-		     reg & mask);
+-
+-	return 0;
+-}
+-
+ /* Called from CPU PM notifier (CPUIdle code path) with IRQs disabled */
+-static int gs101_cpu_pmu_online(void)
++static int exynos_cpu_pmu_online(void)
+ {
+ 	int cpu;
+ 
+@@ -270,20 +216,20 @@ static int gs101_cpu_pmu_online(void)
+ 	}
+ 
+ 	cpu = smp_processor_id();
+-	__gs101_cpu_pmu_online(cpu);
++	pmu_context->pmu_data->cpu_pmu_online(pmu_context, cpu);
+ 	raw_spin_unlock(&pmu_context->cpupm_lock);
+ 
+ 	return NOTIFY_OK;
+ }
+ 
+ /* Called from CPU hot plug callback with IRQs enabled */
+-static int gs101_cpuhp_pmu_online(unsigned int cpu)
++static int exynos_cpuhp_pmu_online(unsigned int cpu)
+ {
+ 	unsigned long flags;
+ 
+ 	raw_spin_lock_irqsave(&pmu_context->cpupm_lock, flags);
+ 
+-	__gs101_cpu_pmu_online(cpu);
++	pmu_context->pmu_data->cpu_pmu_online(pmu_context, cpu);
+ 	/*
+ 	 * Mark this CPU as having finished the hotplug.
+ 	 * This means this CPU can now enter C2 idle state.
+@@ -294,35 +240,8 @@ static int gs101_cpuhp_pmu_online(unsigned int cpu)
+ 	return 0;
+ }
+ 
+-/* Common function shared by both CPU hot plug and CPUIdle */
+-static int __gs101_cpu_pmu_offline(unsigned int cpu)
+-	__must_hold(&pmu_context->cpupm_lock)
+-{
+-	unsigned int cpuhint = smp_processor_id();
+-	u32 reg, mask;
+-
+-	/* set cpu inform hint */
+-	regmap_write(pmu_context->pmureg, GS101_CPU_INFORM(cpuhint),
+-		     CPU_INFORM_C2);
+-
+-	mask = BIT(cpu);
+-	regmap_update_bits(pmu_context->pmuintrgen, GS101_GRP2_INTR_BID_ENABLE,
+-			   mask, BIT(cpu));
+-
+-	regmap_read(pmu_context->pmuintrgen, GS101_GRP1_INTR_BID_UPEND, &reg);
+-	regmap_write(pmu_context->pmuintrgen, GS101_GRP1_INTR_BID_CLEAR,
+-		     reg & mask);
+-
+-	mask = (BIT(cpu + 8));
+-	regmap_read(pmu_context->pmuintrgen, GS101_GRP1_INTR_BID_UPEND, &reg);
+-	regmap_write(pmu_context->pmuintrgen, GS101_GRP1_INTR_BID_CLEAR,
+-		     reg & mask);
+-
+-	return 0;
+-}
+-
+ /* Called from CPU PM notifier (CPUIdle code path) with IRQs disabled */
+-static int gs101_cpu_pmu_offline(void)
++static int exynos_cpu_pmu_offline(void)
+ {
+ 	int cpu;
+ 
+@@ -340,14 +259,14 @@ static int gs101_cpu_pmu_offline(void)
+ 		return NOTIFY_OK;
+ 	}
+ 
+-	__gs101_cpu_pmu_offline(cpu);
++	pmu_context->pmu_data->cpu_pmu_offline(pmu_context, cpu);
+ 	raw_spin_unlock(&pmu_context->cpupm_lock);
+ 
+ 	return NOTIFY_OK;
+ }
+ 
+ /* Called from CPU hot plug callback with IRQs enabled */
+-static int gs101_cpuhp_pmu_offline(unsigned int cpu)
++static int exynos_cpuhp_pmu_offline(unsigned int cpu)
+ {
+ 	unsigned long flags;
+ 
+@@ -357,29 +276,29 @@ static int gs101_cpuhp_pmu_offline(unsigned int cpu)
+ 	 * ACPM the CPU entering hotplug should not enter C2 idle state.
+ 	 */
+ 	set_bit(cpu, pmu_context->in_cpuhp);
+-	__gs101_cpu_pmu_offline(cpu);
++	pmu_context->pmu_data->cpu_pmu_offline(pmu_context, cpu);
+ 
+ 	raw_spin_unlock_irqrestore(&pmu_context->cpupm_lock, flags);
+ 
+ 	return 0;
+ }
+ 
+-static int gs101_cpu_pm_notify_callback(struct notifier_block *self,
++static int exynos_cpu_pm_notify_callback(struct notifier_block *self,
+ 					unsigned long action, void *v)
+ {
+ 	switch (action) {
+ 	case CPU_PM_ENTER:
+-		return gs101_cpu_pmu_offline();
++		return exynos_cpu_pmu_offline();
+ 
+ 	case CPU_PM_EXIT:
+-		return gs101_cpu_pmu_online();
++		return exynos_cpu_pmu_online();
+ 	}
+ 
+ 	return NOTIFY_OK;
+ }
+ 
+-static struct notifier_block gs101_cpu_pm_notifier = {
+-	.notifier_call = gs101_cpu_pm_notify_callback,
++static struct notifier_block exynos_cpu_pm_notifier = {
++	.notifier_call = exynos_cpu_pm_notify_callback,
+ 	/*
+ 	 * We want to be called first, as the ACPM hint and handshake is what
+ 	 * puts the CPU into C2.
+@@ -417,6 +336,12 @@ static int setup_cpuhp_and_cpuidle(struct device *dev)
+ 	void __iomem *virt_addr;
+ 	int ret, cpu;
+ 
++	if (!pmu_context->pmu_data->cpu_pmu_offline || !pmu_context->pmu_data->cpu_pmu_online) {
++		dev_warn(dev,
++			"PMU write/update sequence is not present for cpuhotplug and cpuidle\n");
++		return 0;
++	}
++
+ 	if (!intr_gen_node) {
+ 		/*
+ 		 * To maintain support for older DTs that didn't specify syscon
+@@ -457,28 +382,28 @@ static int setup_cpuhp_and_cpuidle(struct device *dev)
+ 
+ 	/* set PMU to power on */
+ 	for_each_online_cpu(cpu)
+-		gs101_cpuhp_pmu_online(cpu);
++		exynos_cpuhp_pmu_online(cpu);
+ 
+ 	/* register CPU hotplug callbacks */
+ 	pmu_context->cpuhp_prepare_state = CPUHP_INVALID;
+ 	pmu_context->cpuhp_online_state = CPUHP_INVALID;
+ 
+ 	ret = cpuhp_setup_state(CPUHP_BP_PREPARE_DYN, "soc/exynos-pmu:prepare",
+-				gs101_cpuhp_pmu_online, NULL);
++				exynos_cpuhp_pmu_online, NULL);
+ 	if (ret < 0)
+ 		return ret;
+ 
+ 	pmu_context->cpuhp_prepare_state = ret;
+ 
+ 	ret = cpuhp_setup_state(CPUHP_AP_ONLINE_DYN, "soc/exynos-pmu:online",
+-				NULL, gs101_cpuhp_pmu_offline);
++				NULL, exynos_cpuhp_pmu_offline);
+ 	if (ret < 0)
+ 		goto clean_cpuhp_state_prepare;
+ 
+ 	pmu_context->cpuhp_online_state = ret;
+ 
+ 	/* register CPU PM notifiers for cpuidle */
+-	ret = cpu_pm_register_notifier(&gs101_cpu_pm_notifier);
++	ret = cpu_pm_register_notifier(&exynos_cpu_pm_notifier);
+ 	if (ret)
+ 		goto clean_cpuhp_states;
+ 
+@@ -487,7 +412,7 @@ static int setup_cpuhp_and_cpuidle(struct device *dev)
+ 		/* Success */
+ 		return ret;
+ 
+-	cpu_pm_unregister_notifier(&gs101_cpu_pm_notifier);
++	cpu_pm_unregister_notifier(&exynos_cpu_pm_notifier);
+ 
+ clean_cpuhp_states:
+ 	cpuhp_remove_state(pmu_context->cpuhp_online_state);
+@@ -502,7 +427,7 @@ static int setup_cpuhp_and_cpuidle(struct device *dev)
+ 
+ static void destroy_cpuhp_and_cpuidle(void)
+ {
+-	cpu_pm_unregister_notifier(&gs101_cpu_pm_notifier);
++	cpu_pm_unregister_notifier(&exynos_cpu_pm_notifier);
+ 	unregister_reboot_notifier(&exynos_cpupm_reboot_nb);
+ 
+ 	if (pmu_context->cpuhp_prepare_state != CPUHP_INVALID)
+diff --git a/drivers/soc/samsung/exynos-pmu.h b/drivers/soc/samsung/exynos-pmu.h
+index fbe381e2a2e1..733e188fa2b1 100644
+--- a/drivers/soc/samsung/exynos-pmu.h
++++ b/drivers/soc/samsung/exynos-pmu.h
+@@ -13,6 +13,14 @@
+ 
+ #define PMU_TABLE_END	(-1U)
+ 
++/*
++ * CPU_INFORM register "hint" values are required to be programmed in addition to
++ * the standard PSCI calls to have functional CPU hotplug and CPU idle states.
++ * This is required to workaround limitations in the el3mon/ACPM firmware.
++ */
++#define CPU_INFORM_CLEAR	0
++#define CPU_INFORM_C2		1
++
+ struct regmap_access_table;
+ 
+ struct exynos_pmu_conf {
+@@ -20,6 +28,24 @@ struct exynos_pmu_conf {
+ 	u8 val[NUM_SYS_POWERDOWN];
+ };
+ 
++struct exynos_pmu_context {
++	struct device *dev;
++	const struct exynos_pmu_data *pmu_data;
++	struct regmap *pmureg;
++	struct regmap *pmuintrgen;
++	/*
++	 * Serialization lock for CPU hot plug and cpuidle ACPM hint
++	 * programming. Also protects in_cpuhp, sys_insuspend & sys_inreboot
++	 * flags.
++	 */
++	raw_spinlock_t cpupm_lock;
++	unsigned long *in_cpuhp;
++	bool sys_insuspend;
++	bool sys_inreboot;
++	int cpuhp_prepare_state;
++	int cpuhp_online_state;
++};
++
+ /**
+  * struct exynos_pmu_data - of_device_id (match) data
+  *
+@@ -44,6 +70,10 @@ struct exynos_pmu_conf {
+  *            used (i.e. when @pmu_secure is @true).
+  * @wr_table: A table of writable register ranges in case a custom regmap is
+  *            used (i.e. when @pmu_secure is @true).
++ * @cpu_pmu_offline: Optional callback to be called before entering CPU offline
++ *                   or idle state. Only valid when pmu_cpuhp set to true.
++ * @cpu_pmu_online: Optional callback to be called after CPU onlined or after
++ *                  exiting idle state. Only valid when pmu_cpuhp set to true.
+  */
+ struct exynos_pmu_data {
+ 	const struct exynos_pmu_conf *pmu_config;
+@@ -57,6 +87,9 @@ struct exynos_pmu_data {
+ 
+ 	const struct regmap_access_table *rd_table;
+ 	const struct regmap_access_table *wr_table;
++
++	int (*cpu_pmu_offline)(struct exynos_pmu_context *pmu_context, unsigned int cpu);
++	int (*cpu_pmu_online)(struct exynos_pmu_context *pmu_context, unsigned int cpu);
+ };
+ 
+ extern void __iomem *pmu_base_addr;
+diff --git a/drivers/soc/samsung/gs101-pmu.c b/drivers/soc/samsung/gs101-pmu.c
+index 17dadc1b9c6e..ee7897eed20a 100644
+--- a/drivers/soc/samsung/gs101-pmu.c
++++ b/drivers/soc/samsung/gs101-pmu.c
+@@ -322,11 +322,62 @@ static const struct regmap_access_table gs101_pmu_wr_table = {
+ 	.n_no_ranges = ARRAY_SIZE(gs101_pmu_ro_registers),
+ };
+ 
++/*
++ * gs101_cpu_pmu_ prefix functions are common code shared by CPU PM notifiers
++ * (CPUIdle) and CPU hotplug callbacks. Functions should be called with IRQs
++ * disabled and cpupm_lock held.
++ */
++static int gs101_cpu_pmu_online(struct exynos_pmu_context *pmu_context, unsigned int cpu)
++	__must_hold(&pmu_context->cpupm_lock)
++{
++	unsigned int cpuhint = smp_processor_id();
++	u32 reg, mask;
++
++	/* clear cpu inform hint */
++	regmap_write(pmu_context->pmureg, GS101_CPU_INFORM(cpuhint), CPU_INFORM_CLEAR);
++
++	mask = BIT(cpu);
++	regmap_update_bits(pmu_context->pmuintrgen, EXYNOS_GRP2_INTR_BID_ENABLE,
++			   mask, (0 << cpu));
++
++	regmap_read(pmu_context->pmuintrgen, EXYNOS_GRP2_INTR_BID_UPEND, &reg);
++
++	regmap_write(pmu_context->pmuintrgen, EXYNOS_GRP2_INTR_BID_CLEAR, reg & mask);
++
++	return 0;
++}
++
++/* Common function shared by both CPU hot plug and CPUIdle */
++static int gs101_cpu_pmu_offline(struct exynos_pmu_context *pmu_context, unsigned int cpu)
++	__must_hold(&pmu_context->cpupm_lock)
++{
++	unsigned int cpuhint = smp_processor_id();
++	u32 reg, mask;
++
++	/* set cpu inform hint */
++	regmap_write(pmu_context->pmureg, GS101_CPU_INFORM(cpuhint), CPU_INFORM_C2);
++
++	mask = BIT(cpu);
++	regmap_update_bits(pmu_context->pmuintrgen, EXYNOS_GRP2_INTR_BID_ENABLE,
++			   mask, BIT(cpu));
++
++	regmap_read(pmu_context->pmuintrgen, EXYNOS_GRP1_INTR_BID_UPEND, &reg);
++	regmap_write(pmu_context->pmuintrgen, EXYNOS_GRP1_INTR_BID_CLEAR, reg & mask);
++
++	mask = (BIT(cpu + 8));
++	regmap_read(pmu_context->pmuintrgen, EXYNOS_GRP1_INTR_BID_UPEND, &reg);
++	regmap_write(pmu_context->pmuintrgen, EXYNOS_GRP1_INTR_BID_CLEAR, reg & mask);
++
++	return 0;
++}
++
+ const struct exynos_pmu_data gs101_pmu_data = {
+ 	.pmu_secure = true,
+ 	.pmu_cpuhp = true,
+ 	.rd_table = &gs101_pmu_rd_table,
+ 	.wr_table = &gs101_pmu_wr_table,
++	.cpu_pmu_offline = gs101_cpu_pmu_offline,
++	.cpu_pmu_online = gs101_cpu_pmu_online,
+ };
+ 
+ /*
+diff --git a/include/linux/soc/samsung/exynos-regs-pmu.h b/include/linux/soc/samsung/exynos-regs-pmu.h
+index db8a7ca81080..9c4d3da41dbf 100644
+--- a/include/linux/soc/samsung/exynos-regs-pmu.h
++++ b/include/linux/soc/samsung/exynos-regs-pmu.h
+@@ -1009,11 +1009,11 @@
+ #define GS101_PHY_CTRL_UFS                      0x3ec8
+ 
+ /* PMU INTR GEN */
+-#define GS101_GRP1_INTR_BID_UPEND				(0x0108)
+-#define GS101_GRP1_INTR_BID_CLEAR				(0x010c)
+-#define GS101_GRP2_INTR_BID_ENABLE				(0x0200)
+-#define GS101_GRP2_INTR_BID_UPEND				(0x0208)
+-#define GS101_GRP2_INTR_BID_CLEAR				(0x020c)
++#define EXYNOS_GRP1_INTR_BID_UPEND				(0x0108)
++#define EXYNOS_GRP1_INTR_BID_CLEAR				(0x010c)
++#define EXYNOS_GRP2_INTR_BID_ENABLE				(0x0200)
++#define EXYNOS_GRP2_INTR_BID_UPEND				(0x0208)
++#define EXYNOS_GRP2_INTR_BID_CLEAR				(0x020c)
+ 
+ /* exynosautov920 */
+ #define EXYNOSAUTOV920_PHY_CTRL_USB20				(0x0710)
+
+-- 
+2.51.0
+
+
+From mboxrd@z Thu Jan  1 00:00:00 1970
+Received: from mail-wm2-f12.google.com (mail-wm2-f12.google.com [74.125.225.140])
+	(using TLSv1.2 with cipher ECDHE-RSA-AES128-GCM-SHA256 (128/128 bits))
+	(No client certificate requested)
+	by smtp.subspace.kernel.org (Postfix) with ESMTPS id 85C2715665C
+	for <devicetree@vger.kernel.org>; Wed, 30 Sep 2026 00:13:18 +0000 (UTC)
+Authentication-Results: smtp.subspace.kernel.org; arc=none smtp.client-ip=74.125.225.140
+ARC-Seal: i=1; a=rsa-sha256; d=subspace.kernel.org; s=arc-20240116;
+	t=1790727200; cv=none; b=odgMLPS2EKGVqLv6+j7RCeKGwEP9yDi/OuX96uW919uCK0E7zg4ew8MbPumMpkvagsh377B9k2jrt4giGcZEWJ+5BywCYmd5ZJ0tqcNuvy7VxEI/ch5FQQ/IzDwxCdey6mQM9kElsp7zYKNX7HEHRWX0gEdtdEcEBFWVrvSVICc=
+ARC-Message-Signature: i=1; a=rsa-sha256; d=subspace.kernel.org;
+	s=arc-20240116; t=1790727200; c=relaxed/simple;
+	bh=RakvmJw5IkGbBl14MJEb5sEKCKJHoqcetMUQUhf3ra0=;
+	h=From:Date:Subject:MIME-Version:Content-Type:Message-Id:References:
+	 In-Reply-To:To:Cc; b=LckyzP3Z6xCQwvenZXRh6qOWPlEMBKHxgFs4vuc/vb4leqOTGuRsDb9jZ0+0GJnw3m/7SQN/Z/DjsTnlwSckMAmmRM1mxyUGpppYPAZ1VGQx8ATTEybk8wznNTy13roklXmDGlXTVdbHLxbr2ZYWuQMOd0ZaoLRk1+JcQUaHckw=
+ARC-Authentication-Results: i=1; smtp.subspace.kernel.org; dmarc=pass (p=none dis=none) header.from=linaro.org; spf=pass smtp.mailfrom=linaro.org; dkim=pass (2048-bit key) header.d=linaro.org header.i=@linaro.org header.b=kap0kCJA; arc=none smtp.client-ip=74.125.225.140
+Authentication-Results: smtp.subspace.kernel.org; dmarc=pass (p=none dis=none) header.from=linaro.org
+Authentication-Results: smtp.subspace.kernel.org; spf=pass smtp.mailfrom=linaro.org
+Authentication-Results: smtp.subspace.kernel.org;
+	dkim=pass (2048-bit key) header.d=linaro.org header.i=@linaro.org header.b="kap0kCJA"
+Received: by mail-wm2-f12.google.com with SMTP id 5b1f17b1804b1-49ffe281cb1so22841895e9.1
+        for <devicetree@vger.kernel.org>; Tue, 29 Sep 2026 17:13:18 -0700 (PDT)
+DKIM-Signature: v=1; a=rsa-sha256; c=relaxed/relaxed;
+        d=linaro.org; s=google; t=1790727195; x=1791331995; darn=vger.kernel.org;
+        h=cc:to:in-reply-to:references:message-id:content-transfer-encoding
+         :content-type:mime-version:subject:date:from:from:to:cc:subject:date
+         :message-id:reply-to:content-type;
+        bh=awL/I0DSNdektaGl90hrS+nSMvd7q8sCEI8KJnLzrw0=;
+        b=kap0kCJAX528IJO+GW6dPvK24rf3SvLfHvjQTdpRLGoqUq1FkQ0sOpgEaYaB00PTMP
+         gpB37c4nVU8suJbq/y1pV0NtOiNZjqH6G28/6AmC4xFCjiY1zJSGi6oWBVYW60+NeDfT
+         /uMhlYWGNcDoeactWu37gR+pq9A6kFHqBIJD2D7IXMpEC3hwtms64WIECEbYJIi97e5V
+         oFo4aMZwHtpaj/cphEJOTEXH9GB6wifbnH0LqnV69rS5vLpL6tCC2ILGWbo4x535HbTe
+         gVHx9VOWpenbNXoNqFuC/In+S/HUBdklqeYPLM2LEepNtSOo2wPoah+bkR6YXSWTI6Fo
+         MRFw==
+X-Google-DKIM-Signature: v=1; a=rsa-sha256; c=relaxed/relaxed;
+        d=1e100.net; s=20260707; t=1790727195; x=1791331995;
+        h=cc:to:in-reply-to:references:message-id:content-transfer-encoding
+         :content-type:mime-version:subject:date:from:x-gm-gg
+         :x-gm-message-state:from:to:cc:subject:date:message-id:reply-to
+         :content-type;
+        bh=awL/I0DSNdektaGl90hrS+nSMvd7q8sCEI8KJnLzrw0=;
+        b=vRHQiWhh0L58uqsyBJU4byNF0Hmm9jef6bRAj8Asxwsm3FrAwb/1T53gJJM3YVLWTT
+         tCOci6/r8hg5OThZiEbC8+pr9EuF1p6HJAMBUMga7StmB1XJHVws5locVeKX9HZrS77w
+         UGa4zdPx8oDXeai7MiO7a48WMrP1Nn+b0boE/nmViKcx/nsVyk3mxfxsYkebyVxIiWkH
+         MLWwUduL/7FhknldDpAoohVHrTzQAvqYnFggt8uKC2U7DVigXBQNINB5UGBMkXXrX0Oy
+         BJbbtpi5caxEpwk6ZkTYM7RitVgi7apR2heAgaqtV6uM+0S0Eoqd7GcSDCSc0z+yQd0w
+         bHoA==
+X-Forwarded-Encrypted: i=1; AKwUvByhgrrsbX2T7o1ae0fe8GUfYtR1d1AbcwFeczpvGYUOvGHq+5uPWXLXUS31uo72zX3OmsVTPgKbMoQ/@vger.kernel.org
+X-Gm-Message-State: AFuF++kNbXrfgV8bSeUzU7zZBbgpKn/lEm5D3Y0A7A3GQlDo/X9FeB3v
+	7lK/HXltFcs4vpllmWMc/H1TXZ4XdSU2/5H45ZzHxJTO9QUY7Mfpx7UvWyaIUxMirhs=
+X-Gm-Gg: AYBFou25wzO8+sVKsbUISIigrUpuliquxoW7giTJVuDrxneRUGgDnYMKch8YuRNIMtY
+	81t813XxWx9/p4PcJLaUMvY04eXt0jPLVNhStP2lUCZPIbM1JsgJ+O+kk8MznsqLZj2gaWnqta9
+	M+44JdYSW3TTrmuKdWs/xYoKBhEE2M1cnmWco3ub9d02Rv8mtURLZVL7X1cT7U3A2kmVQgUIDCJ
+	Yyo0szjaP1QVqv2KSwz83FHsgHWqXU7fPoif9G6i6+i/U97Kh7qDXpQJABUkXnzYWI0qjFzkBY3
+	LAQRHjnsO6LJccvbIa+LxTl/i3dUjQB9kPl/+lNirxyyTlyULF33p7jbHZWnXYJhBQJYE7iuVx6
+	GVa7DqnSOu4wh4odLLOugISOXFkVrZ1eIbiYICVP1QJydzlUvJIEK2kU2tLoakT+BRXmISfDuO+
+	gg8c76I9NdZCYqRGwoiGyrU/P2xCIOj7cUjfoEXMgRDaJuSCI20i7YTv5shyZM+2JQWmCzrIRv/
+	QlzKl1St72EybztSPm12qhDBqRNG7xiC30x1CsXzugN8lbvi5kugWb7tk/86g==
+X-Received: by 2002:a05:600c:4fc5:b0:49f:f997:7ed7 with SMTP id 5b1f17b1804b1-4a01503ca46mr9945865e9.11.1790727195101;
+        Tue, 29 Sep 2026 17:13:15 -0700 (PDT)
+Received: from [127.0.1.1] ([94.4.85.166])
+        by smtp.gmail.com with ESMTPSA id 5b1f17b1804b1-4a015a89ffasm6320635e9.1.2026.09.29.17.13.14
+        (version=TLS1_3 cipher=TLS_AES_256_GCM_SHA384 bits=256/256);
+        Tue, 29 Sep 2026 17:13:14 -0700 (PDT)
+From: Alexey Klimov <alexey.klimov@linaro.org>
+Date: Wed, 30 Sep 2026 01:13:00 +0100
+Subject: [PATCH v7 5/6] MAINTAINERS: add Exynos850 PMU entry
+Precedence: bulk
+X-Mailing-List: devicetree@vger.kernel.org
+List-Id: <devicetree.vger.kernel.org>
+List-Subscribe: <mailto:devicetree+subscribe@vger.kernel.org>
+List-Unsubscribe: <mailto:devicetree+unsubscribe@vger.kernel.org>
+MIME-Version: 1.0
+Content-Type: text/plain; charset="utf-8"
+Content-Transfer-Encoding: 7bit
+Message-Id: <20260930-exynos850-cpuhotplug-v7-5-203245826333@linaro.org>
+References: <20260930-exynos850-cpuhotplug-v7-0-203245826333@linaro.org>
+In-Reply-To: <20260930-exynos850-cpuhotplug-v7-0-203245826333@linaro.org>
+To: Sam Protsenko <semen.protsenko@linaro.org>, 
+ linux-samsung-soc@vger.kernel.org, Krzysztof Kozlowski <krzk@kernel.org>, 
+ Peter Griffin <peter.griffin@linaro.org>
+Cc: =?utf-8?q?Andr=C3=A9_Draszik?= <andre.draszik@linaro.org>, 
+ Tudor Ambarus <tudor.ambarus@linaro.org>, Rob Herring <robh@kernel.org>, 
+ Krzysztof Kozlowski <krzk+dt@kernel.org>, 
+ Conor Dooley <conor+dt@kernel.org>, Alim Akhtar <alim.akhtar@samsung.com>, 
+ Henrik Grimler <henrik@grimler.se>, linux-arm-kernel@lists.infradead.org, 
+ devicetree@vger.kernel.org, linux-kernel@vger.kernel.org
+X-Mailer: b4 0.14.3
+
+Add Exynos850 PMU entry describing new file
+drivers/soc/samsung/exynos850-pmu.c.
+Add myself as M there since I contributed Exynos850
+PMU support and intend to maintain that.
+
+Signed-off-by: Alexey Klimov <alexey.klimov@linaro.org>
+---
+ MAINTAINERS | 7 +++++++
+ 1 file changed, 7 insertions(+)
+
+diff --git a/MAINTAINERS b/MAINTAINERS
+index 137297bf508b..810111c83478 100644
+--- a/MAINTAINERS
++++ b/MAINTAINERS
+@@ -24622,6 +24622,13 @@ F:	arch/arm64/boot/dts/exynos/exynos2200*
+ F:	drivers/clk/samsung/clk-exynos2200.c
+ F:	include/dt-bindings/clock/samsung,exynos2200-cmu.h
+ 
++SAMSUNG EXYNOS850 PMU SUPPORT
++M:	Alexey Klimov <alexey.klimov@linaro.org>
++L:	linux-arm-kernel@lists.infradead.org (moderated for non-subscribers)
++L:	linux-samsung-soc@vger.kernel.org
++S:	Maintained
++F:	drivers/soc/samsung/exynos850-pmu.c
++
+ SAMSUNG EXYNOS850 SoC SUPPORT
+ M:	Sam Protsenko <semen.protsenko@linaro.org>
+ L:	linux-arm-kernel@lists.infradead.org (moderated for non-subscribers)
+
+-- 
+2.51.0
+
+
+From mboxrd@z Thu Jan  1 00:00:00 1970
+Received: from mail-wm2-f12.google.com (mail-wm2-f12.google.com [74.125.225.140])
+	(using TLSv1.2 with cipher ECDHE-RSA-AES128-GCM-SHA256 (128/128 bits))
+	(No client certificate requested)
+	by smtp.subspace.kernel.org (Postfix) with ESMTPS id 0385013B58C
+	for <devicetree@vger.kernel.org>; Wed, 30 Sep 2026 00:13:15 +0000 (UTC)
+Authentication-Results: smtp.subspace.kernel.org; arc=none smtp.client-ip=74.125.225.140
+ARC-Seal: i=1; a=rsa-sha256; d=subspace.kernel.org; s=arc-20240116;
+	t=1790727200; cv=none; b=T7QFkZPb0pt5qhlR6K/Ez0qhKSul4Z9sWwQcC1qjobld5xt8kFciXOjYEossoe0xzsTGVp5yEGZFMn6xJf/GHePmpYdlKec0gVWqvzS+BmBWVeQKyDOI0HpntutOVXPAd8sKijLPYWlnooBEsu8ybu5ltb4SZdPaD7gklfumMOc=
+ARC-Message-Signature: i=1; a=rsa-sha256; d=subspace.kernel.org;
+	s=arc-20240116; t=1790727200; c=relaxed/simple;
+	bh=GWmLbQPkVqZvAacGJwWnj+TGudlmrrVKrK0k/SiCCQA=;
+	h=From:Date:Subject:MIME-Version:Content-Type:Message-Id:References:
+	 In-Reply-To:To:Cc; b=r5d8ofPt4sXXZfFQ9BkzlWpA8uLyxF/orBkeY6Oru20Gh7Ft6CLIArAk4dPM89sllNMnQmUUZtwX/h3bGQcuHIvTskzX2RtjwCkM2Isq05t4Ac0f4LC6ntRs+ybU6RDTuvguQHIK0C2KcBJnQVyFQxz+Unb7M0TeDtAx+tuvXME=
+ARC-Authentication-Results: i=1; smtp.subspace.kernel.org; dmarc=pass (p=none dis=none) header.from=linaro.org; spf=pass smtp.mailfrom=linaro.org; dkim=pass (2048-bit key) header.d=linaro.org header.i=@linaro.org header.b=ge01Yibx; arc=none smtp.client-ip=74.125.225.140
+Authentication-Results: smtp.subspace.kernel.org; dmarc=pass (p=none dis=none) header.from=linaro.org
+Authentication-Results: smtp.subspace.kernel.org; spf=pass smtp.mailfrom=linaro.org
+Authentication-Results: smtp.subspace.kernel.org;
+	dkim=pass (2048-bit key) header.d=linaro.org header.i=@linaro.org header.b="ge01Yibx"
+Received: by mail-wm2-f12.google.com with SMTP id 5b1f17b1804b1-4a003bd18e5so15154515e9.0
+        for <devicetree@vger.kernel.org>; Tue, 29 Sep 2026 17:13:15 -0700 (PDT)
+DKIM-Signature: v=1; a=rsa-sha256; c=relaxed/relaxed;
+        d=linaro.org; s=google; t=1790727194; x=1791331994; darn=vger.kernel.org;
+        h=cc:to:in-reply-to:references:message-id:content-transfer-encoding
+         :content-type:mime-version:subject:date:from:from:to:cc:subject:date
+         :message-id:reply-to:content-type;
+        bh=zunoGt3p1/PW1enbE+6uwAqIoWez0F52cgDPOOrhXyQ=;
+        b=ge01Yibx7H+5ta8EC3bewK3HSAd4qI1xk7XhZf9WhSM/zzuTt3z/Y1841lKCzIQExL
+         letnVuVxI4K7dp3P34MG5J7wAiajPeSWRegM/zZ91KAFDyzx7v5b8iYVEOw6zprlC+L+
+         jwXZ3hBKLdzG5JfxlnCAqe01QTvJzGdP8o3izz2wccVxbi3i3N768Q0NNhMwF7I/Ev36
+         5suqrbNG0sad1DkZeH+SdWZeERgMjZsCrLpV2nguKRlEZsHWJKMuxxS8V78zF+ni7ICT
+         n/a139dUTdGbzwoeyqbDEckzO0+fCEYMo5h6e6FFYXKG9arTP9NiUoUr5q3gWcQh19U9
+         gfvQ==
+X-Google-DKIM-Signature: v=1; a=rsa-sha256; c=relaxed/relaxed;
+        d=1e100.net; s=20260707; t=1790727194; x=1791331994;
+        h=cc:to:in-reply-to:references:message-id:content-transfer-encoding
+         :content-type:mime-version:subject:date:from:x-gm-gg
+         :x-gm-message-state:from:to:cc:subject:date:message-id:reply-to
+         :content-type;
+        bh=zunoGt3p1/PW1enbE+6uwAqIoWez0F52cgDPOOrhXyQ=;
+        b=QAwyZCTMB2w87aw4BSU4/qiOfqj9hd3z7jNf0NNDSzgf2UqSWAURJ4lGdMvD+FY7Wf
+         6AT1zf8aqM4aJMUJAY5i7O9yCmZPtqAsbmlL9hjjVdgb0TIX64xs3lWV+1917Yvc7IbR
+         +0kb/aZ9wOgsk70ZhrgfDIH7AqOpRO29VT9BNbLCFcV/+TY/sUANyKI1y5hdTRZVMJJE
+         Bbhaxg7JyUrDuKj8w6+clt2qst6clvaz2/w6U3czhYLzPWrveU0Ygfme8PW//YxbdWRa
+         wXpuqPZfCIaMQhPyzBtE8OJtrzZ8eTWWQAZWA17AvOZPME5rS5O7ETmpcjZ8A+K2E2o3
+         ywfQ==
+X-Forwarded-Encrypted: i=1; AKwUvBxM/pn1G/0mCov8M0ac6MKzqYGbetDOaMTEwyBWHgEah21eSN6egPAHpKWtjAA2x2Lj/z0dKm6rJ0LZ@vger.kernel.org
+X-Gm-Message-State: AFuF++lyoxQv1tBj6upOOgPOUjvDYZ4ykjQlkZ0B/k7riSAvFgMOQwyb
+	ibIkOPadCTNSIF9fe/+A4DhLfuupLRwFjJApIii8Gr4nPhBmoC0bJ0d3NrgCX9rtFx0=
+X-Gm-Gg: AYBFou2Ip57K535M7WyENnXqqAkiRp76xC8lXAee0AwOdSPPbVJ2E8LU/zyqJn2LhbY
+	Yn9JjbMR+Xu4cnnFvUNY+jt0S+y0X0G5lCuiMWXnrF1IJTIZrsNz5vO2pJUHlsBXC48i+G7jDrL
+	HMFQSsCTsZZL3H3bbweLWC53N50pchnhknf60XuJhS0jcoyrQaEpaggLgtUY8CUpnxgZZKgLZcf
+	8nFEVddav2hOok7xcVc0hPGDQwVnU6cNveua72fEnp/DhxCGR+6cJP8GTEG3EIfotv/ZICjrt3Y
+	fLz2x18eRY3fS8hFC/7krMML9ABBwL52FRkMZ/SXzetoaXrQ4Mwo47+BTLuaYQMhmnzOTGbNMI0
+	TY1hUFMQCD6tR+mpA/f/MT2f8jEGnclAloqyP2Zv2eRGmDAPQ73RSnz7rA8Rv138KQ5rvNNSuVl
+	XtSXadVlbSZgBqkVvPCXmuWABnjA3D78onfmKavlyct4pxpxv6k1AG8ixwQ5l40SRZUFcJf5CpH
+	YLzg/qcsByje8TtAQU+1IZ/t48FMZdNAM6HTAB5G4DZxbxCK95x+Oc/4hc2kA==
+X-Received: by 2002:a05:600c:c48f:b0:4a0:2b0:1cb2 with SMTP id 5b1f17b1804b1-4a015147f97mr9643765e9.20.1790727193949;
+        Tue, 29 Sep 2026 17:13:13 -0700 (PDT)
+Received: from [127.0.1.1] ([94.4.85.166])
+        by smtp.gmail.com with ESMTPSA id 5b1f17b1804b1-4a015a89ffasm6320635e9.1.2026.09.29.17.13.12
+        (version=TLS1_3 cipher=TLS_AES_256_GCM_SHA384 bits=256/256);
+        Tue, 29 Sep 2026 17:13:13 -0700 (PDT)
+From: Alexey Klimov <alexey.klimov@linaro.org>
+Date: Wed, 30 Sep 2026 01:12:59 +0100
+Subject: [PATCH v7 4/6] soc: samsung: exynos-pmu: add Exynos850 CPU hotplug
+ support
+Precedence: bulk
+X-Mailing-List: devicetree@vger.kernel.org
+List-Id: <devicetree.vger.kernel.org>
+List-Subscribe: <mailto:devicetree+subscribe@vger.kernel.org>
+List-Unsubscribe: <mailto:devicetree+unsubscribe@vger.kernel.org>
+MIME-Version: 1.0
+Content-Type: text/plain; charset="utf-8"
+Content-Transfer-Encoding: 7bit
+Message-Id: <20260930-exynos850-cpuhotplug-v7-4-203245826333@linaro.org>
+References: <20260930-exynos850-cpuhotplug-v7-0-203245826333@linaro.org>
+In-Reply-To: <20260930-exynos850-cpuhotplug-v7-0-203245826333@linaro.org>
+To: Sam Protsenko <semen.protsenko@linaro.org>, 
+ linux-samsung-soc@vger.kernel.org, Krzysztof Kozlowski <krzk@kernel.org>, 
+ Peter Griffin <peter.griffin@linaro.org>
+Cc: =?utf-8?q?Andr=C3=A9_Draszik?= <andre.draszik@linaro.org>, 
+ Tudor Ambarus <tudor.ambarus@linaro.org>, Rob Herring <robh@kernel.org>, 
+ Krzysztof Kozlowski <krzk+dt@kernel.org>, 
+ Conor Dooley <conor+dt@kernel.org>, Alim Akhtar <alim.akhtar@samsung.com>, 
+ Henrik Grimler <henrik@grimler.se>, linux-arm-kernel@lists.infradead.org, 
+ devicetree@vger.kernel.org, linux-kernel@vger.kernel.org
+X-Mailer: b4 0.14.3
+
+Add cpuhotplug support for Exynos850 platforms. This SoC requires
+its own specific set of writes/updates to PMU and PMU interrupts
+generation block in order to put a CPU or a group of CPUs into
+a different sleep states or prepare these entities for a CPU_OFF
+or wake-up out of idle state or after CPU online.
+Without these writes/updates the CPU(s) wake-up or online fails.
+
+This also requires syscon regmap with raw spinlocks, so add
+its initialisation to main exynos pmu probe() routine.
+
+Signed-off-by: Alexey Klimov <alexey.klimov@linaro.org>
+---
+ drivers/soc/samsung/Makefile                |  2 +-
+ drivers/soc/samsung/exynos-pmu.c            | 24 ++++++++
+ drivers/soc/samsung/exynos-pmu.h            |  1 +
+ drivers/soc/samsung/exynos850-pmu.c         | 95 +++++++++++++++++++++++++++++
+ include/linux/soc/samsung/exynos-regs-pmu.h |  5 ++
+ 5 files changed, 126 insertions(+), 1 deletion(-)
+
+diff --git a/drivers/soc/samsung/Makefile b/drivers/soc/samsung/Makefile
+index 636a762608c9..7f544e3c1fcc 100644
+--- a/drivers/soc/samsung/Makefile
++++ b/drivers/soc/samsung/Makefile
+@@ -7,7 +7,7 @@ exynos_chipid-y			+= exynos-chipid.o exynos-asv.o
+ obj-$(CONFIG_EXYNOS_USI)	+= exynos-usi.o
+ 
+ obj-$(CONFIG_EXYNOS_PMU)	+= exynos_pmu.o
+-exynos_pmu-y			+= exynos-pmu.o gs101-pmu.o
++exynos_pmu-y			+= exynos-pmu.o gs101-pmu.o exynos850-pmu.o
+ 
+ obj-$(CONFIG_EXYNOS_PMU_ARM_DRIVERS)	+= exynos3250-pmu.o exynos4-pmu.o \
+ 					exynos5250-pmu.o exynos5420-pmu.o
+diff --git a/drivers/soc/samsung/exynos-pmu.c b/drivers/soc/samsung/exynos-pmu.c
+index 9efaaf4696cf..387ed149fa71 100644
+--- a/drivers/soc/samsung/exynos-pmu.c
++++ b/drivers/soc/samsung/exynos-pmu.c
+@@ -92,6 +92,14 @@ static const struct regmap_config regmap_smccfg = {
+ 	.use_raw_spinlock = true,
+ };
+ 
++static const struct regmap_config regmap_pmu = {
++	.name = "pmu_regs",
++	.reg_bits = 32,
++	.val_bits = 32,
++	.reg_stride = 4,
++	.use_raw_spinlock = true,
++};
++
+ static const struct regmap_config regmap_pmu_intr = {
+ 	.name = "pmu_intr_gen",
+ 	.reg_bits = 32,
+@@ -133,6 +141,7 @@ static const struct of_device_id exynos_pmu_of_device_ids[] = {
+ 		.compatible = "samsung,exynos7-pmu",
+ 	}, {
+ 		.compatible = "samsung,exynos850-pmu",
++		.data = &exynos850_pmu_data,
+ 	},
+ 	{ /*sentinel*/ },
+ };
+@@ -480,6 +489,21 @@ static int exynos_pmu_probe(struct platform_device *pdev)
+ 		ret = of_syscon_register_regmap(dev->of_node, regmap);
+ 		if (ret)
+ 			return ret;
++	/*
++	 * For SoCs that support cpuhotplug/cpuidle via PMU updates callbacks.
++	 * Such callbacks are executed under raw_spinlock so we need a custom
++	 * regmap too.
++	 */
++	} else if (pmu_context->pmu_data && pmu_context->pmu_data->pmu_cpuhp) {
++		regmap = devm_regmap_init_mmio(dev, pmu_base_addr, &regmap_pmu);
++		if (IS_ERR(regmap))
++			return dev_err_probe(dev, PTR_ERR(regmap),
++					     "hotplug regmap init failed\n");
++
++		ret = of_syscon_register_regmap(dev->of_node, regmap);
++		if (ret)
++			return dev_err_probe(dev, ret,
++					     "failed to register hotplug regmap with syscon\n");
+ 	} else {
+ 		/* let syscon create mmio regmap */
+ 		regmap = syscon_node_to_regmap(dev->of_node);
+diff --git a/drivers/soc/samsung/exynos-pmu.h b/drivers/soc/samsung/exynos-pmu.h
+index 733e188fa2b1..4ecbf53cd4f7 100644
+--- a/drivers/soc/samsung/exynos-pmu.h
++++ b/drivers/soc/samsung/exynos-pmu.h
+@@ -104,6 +104,7 @@ extern const struct exynos_pmu_data exynos5250_pmu_data;
+ extern const struct exynos_pmu_data exynos5420_pmu_data;
+ #endif
+ extern const struct exynos_pmu_data gs101_pmu_data;
++extern const struct exynos_pmu_data exynos850_pmu_data;
+ 
+ extern void pmu_raw_writel(u32 val, u32 offset);
+ extern u32 pmu_raw_readl(u32 offset);
+diff --git a/drivers/soc/samsung/exynos850-pmu.c b/drivers/soc/samsung/exynos850-pmu.c
+new file mode 100644
+index 000000000000..0503c54d6363
+--- /dev/null
++++ b/drivers/soc/samsung/exynos850-pmu.c
+@@ -0,0 +1,95 @@
++// SPDX-License-Identifier: GPL-2.0
++/*
++ * Copyright 2026 Linaro Ltd.
++ *
++ * Exynos850 PMU support
++ */
++
++#define pr_fmt(fmt)	KBUILD_MODNAME ": " fmt
++
++#include <linux/bits.h>
++#include <linux/printk.h>
++#include <linux/regmap.h>
++#include <linux/soc/samsung/exynos-pmu.h>
++#include <linux/soc/samsung/exynos-regs-pmu.h>
++#include <linux/topology.h>
++#include <asm/cputype.h>
++
++#include "exynos-pmu.h"
++
++static int exynos850_cpu_pmu_offline(struct exynos_pmu_context *pmu_context, unsigned int cpu)
++	__must_hold(&pmu_context->cpupm_lock)
++{
++	int cluster_id, core_id;
++	u32 reg, mask;
++
++	cluster_id = topology_cluster_id(cpu);
++	if (cluster_id < 0) {
++		pr_err_ratelimited("invalid cluster ID for cpu: %u\n", cpu);
++		return -EINVAL;
++	}
++
++	core_id = topology_core_id(cpu);
++	if (core_id < 0) {
++		pr_err_ratelimited("invalid core ID for cpu: %u\n", cpu);
++		return -EINVAL;
++	}
++
++	/* set cpu inform hint */
++	regmap_write(pmu_context->pmureg, EXYNOS850_CPU_INFORM(cpu), CPU_INFORM_C2);
++
++	mask = BIT(cpu);
++	regmap_update_bits(pmu_context->pmuintrgen, EXYNOS_GRP2_INTR_BID_ENABLE,
++			   mask, BIT(cpu));
++
++	regmap_read(pmu_context->pmuintrgen, EXYNOS_GRP1_INTR_BID_UPEND, &reg);
++	regmap_write(pmu_context->pmuintrgen, EXYNOS_GRP1_INTR_BID_CLEAR, reg & mask);
++
++	mask = (BIT(cpu + 8));
++	regmap_read(pmu_context->pmuintrgen, EXYNOS_GRP1_INTR_BID_UPEND, &reg);
++	regmap_write(pmu_context->pmuintrgen, EXYNOS_GRP1_INTR_BID_CLEAR, reg & mask);
++
++	regmap_update_bits(pmu_context->pmureg,
++			   EXYNOS850_CLUSTER_CPU_INT_EN(cluster_id, core_id), 1 << 3, 1 << 3);
++	return 0;
++}
++
++static int exynos850_cpu_pmu_online(struct exynos_pmu_context *pmu_context, unsigned int cpu)
++	__must_hold(&pmu_context->cpupm_lock)
++{
++	int cluster_id, core_id;
++	u32 reg, mask;
++
++	cluster_id = topology_cluster_id(cpu);
++	if (cluster_id < 0) {
++		pr_err_ratelimited("invalid cluster ID for cpu: %u\n", cpu);
++		return -EINVAL;
++	}
++
++	core_id = topology_core_id(cpu);
++	if (core_id < 0) {
++		pr_err_ratelimited("invalid core ID for cpu: %u\n", cpu);
++		return -EINVAL;
++	}
++
++	/* clear cpu inform hint */
++	regmap_write(pmu_context->pmureg, EXYNOS850_CPU_INFORM(cpu), CPU_INFORM_CLEAR);
++
++	mask = BIT(cpu);
++	regmap_update_bits(pmu_context->pmuintrgen, EXYNOS_GRP2_INTR_BID_ENABLE,
++			   mask, (0 << cpu));
++
++	regmap_read(pmu_context->pmuintrgen, EXYNOS_GRP2_INTR_BID_UPEND, &reg);
++
++	regmap_write(pmu_context->pmuintrgen, EXYNOS_GRP2_INTR_BID_CLEAR, reg & mask);
++
++	regmap_update_bits(pmu_context->pmureg,
++			   EXYNOS850_CLUSTER_CPU_INT_EN(cluster_id, core_id), 1 << 3, 0 << 3);
++	return 0;
++}
++
++const struct exynos_pmu_data exynos850_pmu_data = {
++	.pmu_cpuhp = true,
++	.cpu_pmu_offline = exynos850_cpu_pmu_offline,
++	.cpu_pmu_online = exynos850_cpu_pmu_online,
++};
+diff --git a/include/linux/soc/samsung/exynos-regs-pmu.h b/include/linux/soc/samsung/exynos-regs-pmu.h
+index 9c4d3da41dbf..c7a82635fc36 100644
+--- a/include/linux/soc/samsung/exynos-regs-pmu.h
++++ b/include/linux/soc/samsung/exynos-regs-pmu.h
+@@ -1015,6 +1015,11 @@
+ #define EXYNOS_GRP2_INTR_BID_UPEND				(0x0208)
+ #define EXYNOS_GRP2_INTR_BID_CLEAR				(0x020c)
+ 
++/* Exynos850 PMU Alive */
++#define EXYNOS850_CPU_INFORM(cpu)		(0x0860 + ((cpu) & 7) * 4)
++#define EXYNOS850_CLUSTER_CPU_OFFSET(cl, cpu)	(0x1000 + (((cl) * 0x400) + ((cpu) * 0x80)))
++#define EXYNOS850_CLUSTER_CPU_INT_EN(cl, cpu)	(EXYNOS850_CLUSTER_CPU_OFFSET(cl, cpu) + 0x44)
++
+ /* exynosautov920 */
+ #define EXYNOSAUTOV920_PHY_CTRL_USB20				(0x0710)
+ #define EXYNOSAUTOV920_PHY_CTRL_USB31				(0x0714)
+
+-- 
+2.51.0
+
+
+From mboxrd@z Thu Jan  1 00:00:00 1970
+Received: from mail-wm2-f12.google.com (mail-wm2-f12.google.com [74.125.225.140])
+	(using TLSv1.2 with cipher ECDHE-RSA-AES128-GCM-SHA256 (128/128 bits))
+	(No client certificate requested)
+	by smtp.subspace.kernel.org (Postfix) with ESMTPS id 8C97C157A5A
+	for <devicetree@vger.kernel.org>; Wed, 30 Sep 2026 00:13:18 +0000 (UTC)
+Authentication-Results: smtp.subspace.kernel.org; arc=none smtp.client-ip=74.125.225.140
+ARC-Seal: i=1; a=rsa-sha256; d=subspace.kernel.org; s=arc-20240116;
+	t=1790727201; cv=none; b=btvlIbbEHRcb45oq0m4Lul5UN3imr3TjVtJZcV7vlW0rYx+SX5IGuIHmcgixCIIg4vQ+k+ZTpkYu9fDrqq9buVjx84wMp/wQf5BsXapOZ1NAOLwfj1eowp2yLU6Fgn6xITwaGalcXG2Q1wpBAVN8Z1K0LvvDn7FaeMzev7X7Qtc=
+ARC-Message-Signature: i=1; a=rsa-sha256; d=subspace.kernel.org;
+	s=arc-20240116; t=1790727201; c=relaxed/simple;
+	bh=03oIVo7Mwx5/dyCToWlLUM6KJ0gWVtj9L4EMotVyIgM=;
+	h=From:Date:Subject:MIME-Version:Content-Type:Message-Id:References:
+	 In-Reply-To:To:Cc; b=DBO8maCP1BNufS3uouq3+DfddR/bjm2ToA9B/f454vR1NTKI+0Tok6Ri3B8RNoRizCPCHJtPOFjMFv4ISSVLI5Kh+LwXBM6slnMGBzCoykhBsSI8eABEf46SSgwfMTsauHplIagOMgvbhFHU9QJzMcZ6ocXQGpmqS3Ud5EBPrpU=
+ARC-Authentication-Results: i=1; smtp.subspace.kernel.org; dmarc=pass (p=none dis=none) header.from=linaro.org; spf=pass smtp.mailfrom=linaro.org; dkim=pass (2048-bit key) header.d=linaro.org header.i=@linaro.org header.b=pEhg/oFx; arc=none smtp.client-ip=74.125.225.140
+Authentication-Results: smtp.subspace.kernel.org; dmarc=pass (p=none dis=none) header.from=linaro.org
+Authentication-Results: smtp.subspace.kernel.org; spf=pass smtp.mailfrom=linaro.org
+Authentication-Results: smtp.subspace.kernel.org;
+	dkim=pass (2048-bit key) header.d=linaro.org header.i=@linaro.org header.b="pEhg/oFx"
+Received: by mail-wm2-f12.google.com with SMTP id 5b1f17b1804b1-49b912d37b6so26016715e9.0
+        for <devicetree@vger.kernel.org>; Tue, 29 Sep 2026 17:13:18 -0700 (PDT)
+DKIM-Signature: v=1; a=rsa-sha256; c=relaxed/relaxed;
+        d=linaro.org; s=google; t=1790727197; x=1791331997; darn=vger.kernel.org;
+        h=cc:to:in-reply-to:references:message-id:content-transfer-encoding
+         :content-type:mime-version:subject:date:from:from:to:cc:subject:date
+         :message-id:reply-to:content-type;
+        bh=xxnJMxigiIcSjCIhGGC3UJY5HM/ObSeIMc3ufp0EpQs=;
+        b=pEhg/oFxkX+a0WR3vjlI3rea4s8gT30QGTwYAgwTPbc0/48MMlIrTmMjpp2YoJrXJY
+         /h57zAgqkaH+Nt4fssR+1BrItXJ3gsIA447lVseKujY/oUrR4ItXw7qgZDd5bLXX39sH
+         C3hxlPUeAJ6fG/R31GZWm9h3CEcbJUN+sbACfoxz3c1vI3SAIcxpvX9g8NAYH3NYTEOq
+         aGKZjNa2HHdzyXyk9P6yK117z4/qLqSg7W8QujHOgQvOG4A/lJ0YFK8dOJWDKR6bxo/q
+         mRHNWoSQpvNLw5oUd1n9mqPiWwmmBpzVBCw2Lh6jbuAD2vd6HzKT52mU5eFTO7/eLzYH
+         agpw==
+X-Google-DKIM-Signature: v=1; a=rsa-sha256; c=relaxed/relaxed;
+        d=1e100.net; s=20260707; t=1790727197; x=1791331997;
+        h=cc:to:in-reply-to:references:message-id:content-transfer-encoding
+         :content-type:mime-version:subject:date:from:x-gm-gg
+         :x-gm-message-state:from:to:cc:subject:date:message-id:reply-to
+         :content-type;
+        bh=xxnJMxigiIcSjCIhGGC3UJY5HM/ObSeIMc3ufp0EpQs=;
+        b=sCrRV5VSBaFs8LbvezVmYopJ7VtvN1wb/yGVGr/ha8+ZCpRpNKSjhW7YiYAHfv/RiK
+         i/HuB8UTOLlNgyfUNgiEDYnWdbVEc44UgtKhT2apisXySx2UbLEmouxBx/0HkvD7uAwC
+         OthjwHkWSkWrgVamKRteoF87ApIQBnvYwZHXPFd5FAmcunX/XpsewegUTGL9u1jTj0rn
+         UY6sbwCMRvB9QLHRanjVuxYnd6gcL35c+pKofdGBWR3PUEpeMb9rxp4Tjwi3UMZFxTwI
+         IcLLltOkpBGS/3SIJJ9Yn4YiXBAaOnPkLoViFg15ADIKXQzvIxMnFoFcVrA57GR0/v8A
+         pjzg==
+X-Forwarded-Encrypted: i=1; AKwUvBx4lBpFqdDct2RSW6eTR4pysJw0VgouP9IdZs1R5W4kQL/QNdDamgyMf98RH6K8EqkWztKNfOo9GVcw@vger.kernel.org
+X-Gm-Message-State: AFuF++n/AcR1zJCmsRgAJS6RX/3pdFBC89iSkZq1KsHTs0qK0qKgz8Qq
+	DN9+QEmEt7no4kLKWuGKL6Kbfs+lGDTCSph3sBJUpxBGIrYoQbWEepnJAUFb/9UAn6c=
+X-Gm-Gg: AYBFou1Y2dIj24t+CDsnvbYUw82AfdhDB5SB4rVmk4hmWE2/H//9yc6tGQR7EEw/4sK
+	ZgaCfIhutlhGWzGQ5sG74l1ZgTsNWWUqcHgVjXCOY1e/qz73o08ZwncK89rgWcskTmbeOPD8zcN
+	O36SvWUkHg1mFmCljN4lY/3x7r42A4fhsBNg1JJ6AMFgIknMVjF8Ph1HNmpIZ15kByYeZBeIii7
+	PyAS0HDOQnArErUewU3gmmV0IqAv7uTFDA1SYkr59kvQuwbxIwQ+kcBORgDw0qGfaZTGFYifoJF
+	c3AlLgxlhmY533GcrmhNklqkatZDH7UEmxxjCdpXPOexvltupJh2FHGIbbNu9BBgM5dEA9jeUtk
+	iAAqKWDewizISPLj4WDCwB0Gm1ljIj4s6qwFIdi8ZFuNoL+I23yT8PXeb9ii4AKBckmihxOoCdw
+	L8ipBVxH/Z+/yIe0FEVH4KpXSVQd774Cy5IsssoZ26QCzJdGWTv7MiQvcUKIjvjp+0vKRLkOzt1
+	7ECbbeKZpZjXc5QKORGsTe2NUUYTENauqwOl/PvZQpTc4lGGgQzag/ar0oUCg==
+X-Received: by 2002:a05:600c:8b4c:b0:49f:ce78:3562 with SMTP id 5b1f17b1804b1-4a01502b7b2mr11612155e9.19.1790727196898;
+        Tue, 29 Sep 2026 17:13:16 -0700 (PDT)
+Received: from [127.0.1.1] ([94.4.85.166])
+        by smtp.gmail.com with ESMTPSA id 5b1f17b1804b1-4a015a89ffasm6320635e9.1.2026.09.29.17.13.15
+        (version=TLS1_3 cipher=TLS_AES_256_GCM_SHA384 bits=256/256);
+        Tue, 29 Sep 2026 17:13:15 -0700 (PDT)
+From: Alexey Klimov <alexey.klimov@linaro.org>
+Date: Wed, 30 Sep 2026 01:13:01 +0100
+Subject: [PATCH v7 6/6] arm64: dts: exynos850: add PMU interrupt generation
+ node
+Precedence: bulk
+X-Mailing-List: devicetree@vger.kernel.org
+List-Id: <devicetree.vger.kernel.org>
+List-Subscribe: <mailto:devicetree+subscribe@vger.kernel.org>
+List-Unsubscribe: <mailto:devicetree+unsubscribe@vger.kernel.org>
+MIME-Version: 1.0
+Content-Type: text/plain; charset="utf-8"
+Content-Transfer-Encoding: 7bit
+Message-Id: <20260930-exynos850-cpuhotplug-v7-6-203245826333@linaro.org>
+References: <20260930-exynos850-cpuhotplug-v7-0-203245826333@linaro.org>
+In-Reply-To: <20260930-exynos850-cpuhotplug-v7-0-203245826333@linaro.org>
+To: Sam Protsenko <semen.protsenko@linaro.org>, 
+ linux-samsung-soc@vger.kernel.org, Krzysztof Kozlowski <krzk@kernel.org>, 
+ Peter Griffin <peter.griffin@linaro.org>
+Cc: =?utf-8?q?Andr=C3=A9_Draszik?= <andre.draszik@linaro.org>, 
+ Tudor Ambarus <tudor.ambarus@linaro.org>, Rob Herring <robh@kernel.org>, 
+ Krzysztof Kozlowski <krzk+dt@kernel.org>, 
+ Conor Dooley <conor+dt@kernel.org>, Alim Akhtar <alim.akhtar@samsung.com>, 
+ Henrik Grimler <henrik@grimler.se>, linux-arm-kernel@lists.infradead.org, 
+ devicetree@vger.kernel.org, linux-kernel@vger.kernel.org
+X-Mailer: b4 0.14.3
+
+Add pmu_intr_gen node for Exynos850. This hw block is required
+for different power management routines like CPU hotplug and
+different sleep and idle states.
+Also reference this node from main PMU node.
+
+Reviewed-by: Peter Griffin <peter.griffin@linaro.org>
+Signed-off-by: Alexey Klimov <alexey.klimov@linaro.org>
+---
+ arch/arm64/boot/dts/exynos/exynos850.dtsi | 6 ++++++
+ 1 file changed, 6 insertions(+)
+
+diff --git a/arch/arm64/boot/dts/exynos/exynos850.dtsi b/arch/arm64/boot/dts/exynos/exynos850.dtsi
+index 8a4771899a8e..803fc127d895 100644
+--- a/arch/arm64/boot/dts/exynos/exynos850.dtsi
++++ b/arch/arm64/boot/dts/exynos/exynos850.dtsi
+@@ -231,6 +231,7 @@ gic: interrupt-controller@12a01000 {
+ 		pmu_system_controller: system-controller@11860000 {
+ 			compatible = "samsung,exynos850-pmu", "syscon";
+ 			reg = <0x11860000 0x10000>;
++			google,pmu-intr-gen-syscon = <&pmu_intr_gen>;
+ 
+ 			poweroff: syscon-poweroff {
+ 				compatible = "syscon-poweroff";
+@@ -248,6 +249,11 @@ reboot: syscon-reboot {
+ 			};
+ 		};
+ 
++		pmu_intr_gen: syscon@11870000 {
++			compatible = "samsung,exynos850-pmu-intr-gen", "syscon";
++			reg = <0x11870000 0x10000>;
++		};
++
+ 		watchdog_cl0: watchdog@10050000 {
+ 			compatible = "samsung,exynos850-wdt";
+ 			reg = <0x10050000 0x100>;
+
+-- 
+2.51.0
+
+
+From mboxrd@z Thu Jan  1 00:00:00 1970
+Received: from smtp.kernel.org (aws-us-west-2-korg-mail-alma10-1.taild15c8.ts.net [100.103.45.18])
+	(using TLSv1.2 with cipher ECDHE-RSA-AES256-GCM-SHA384 (256/256 bits))
+	(No client certificate requested)
+	by smtp.subspace.kernel.org (Postfix) with ESMTPS id 8E1741643B
+	for <devicetree@vger.kernel.org>; Wed, 30 Sep 2026 00:20:22 +0000 (UTC)
+Authentication-Results: smtp.subspace.kernel.org; arc=none smtp.client-ip=100.103.45.18
+ARC-Seal: i=1; a=rsa-sha256; d=subspace.kernel.org; s=arc-20240116;
+	t=1790727623; cv=none; b=XqLG6KtNqgB/U662dYIoIcO5eoWocJTEusVvMyYEtlnTWUbNWnEMtnYZVWUooVGyRh210YKw3AoBLYNQA6uEEv0+qEIAVUA1LcFK2BTCCz/gUsmLAbYQwPJMCzne7Fvn0Say73ClHwCh4luNC+I+5WlGKx7/Q3kEv0oynJ4WP8M=
+ARC-Message-Signature: i=1; a=rsa-sha256; d=subspace.kernel.org;
+	s=arc-20240116; t=1790727623; c=relaxed/simple;
+	bh=Y/REJJckGutvq0UpZhJDhW2jds7aXaEaqk6EQ4CJvKY=;
+	h=From:Subject:To:Cc:In-Reply-To:References:Content-Type:Date:
+	 Message-Id; b=gAofe43D8jZSm1Cel4H85RMTLYW38xk4o42xfGFpBUCrzEWyiz7My73jFWGCt9bD//Z5dbezqT9zn6tUKRDZStp73DDfSp8kkJtVPTK9cfOdBTlOm9HATIKMWhYijE7Qz/AhSygF+0P+EdI0ojlPBbwV0NgpT6GL6jlf01gKPDE=
+ARC-Authentication-Results: i=1; smtp.subspace.kernel.org; dkim=pass (2048-bit key) header.d=kernel.org header.i=@kernel.org header.b=BOfFepts; arc=none smtp.client-ip=100.103.45.18
+Authentication-Results: smtp.subspace.kernel.org;
+	dkim=pass (2048-bit key) header.d=kernel.org header.i=@kernel.org header.b="BOfFepts"
+Received: by smtp.kernel.org (Postfix) with ESMTPSA id 0B09F1F00898;
+	Wed, 30 Sep 2026 00:20:21 +0000 (UTC)
+DKIM-Signature: v=1; a=rsa-sha256; c=relaxed/relaxed; d=kernel.org;
+	s=k20260515; t=1790727622;
+	bh=U2FE6DS2LTakAuHu9mZgpqnAuSCe/t3o23HWXKkJ5ac=;
+	h=From:Subject:Reply-To:To:Cc:In-Reply-To:References:Date;
+	b=BOfFeptsP55bOSr8dGExydA8BSpcPFcM+HCW8D6suJy/57wwd3YdnjuvcypKhvYFB
+	 bGOv1v/NwXe5M1Lcnhgclb3XNIEuiMlf7gHDKSMDhp+DVoWXrXGb0cnlhQZ72FUmAF
+	 D/HuBMf0Ge2QhL5c7nbUF9VSix1+ukCTY7z+XprvQcQtMx8MqRW0VokPiyCeRW3j2J
+	 qb2aRz422hcSjk3evdRGdzEtLUisejfIbpOnQ0mT4deZ3BagOMxPXyEf3I3ppF2RU+
+	 S5lrtAEN1I7+YA8irB412CZ4fsnEqV6O0jFps9pjpuXcjJB8zAqExoIRjJrr1eszXL
+	 waaR4m8jeL+9g==
+From: sashiko-bot@kernel.org
+Subject: Re: [PATCH v7 2/6] dt-bindings: soc: samsung: exynos-pmu: Require
+ pmu-intr-gen-syscon for Exynos850
+Reply-To: sashiko-reviews@lists.linux.dev
+To: "Alexey Klimov" <alexey.klimov@linaro.org>
+Cc: conor+dt@kernel.org, devicetree@vger.kernel.org, robh@kernel.org
+In-Reply-To: <20260930-exynos850-cpuhotplug-v7-2-203245826333@linaro.org>
+References: <20260930-exynos850-cpuhotplug-v7-0-203245826333@linaro.org>
+ <20260930-exynos850-cpuhotplug-v7-2-203245826333@linaro.org>
+Content-Type: text/plain; charset=utf-8
+Content-Transfer-Encoding: quoted-printable
+Date: Wed, 30 Sep 2026 00:20:21 +0000
+Message-Id: <20260930002022.0B09F1F00898@smtp.kernel.org>
+Precedence: bulk
+X-Mailing-List: devicetree@vger.kernel.org
+List-Id: <devicetree.vger.kernel.org>
+List-Subscribe: <mailto:devicetree+subscribe@vger.kernel.org>
+List-Unsubscribe: <mailto:devicetree+unsubscribe@vger.kernel.org>
+
+Thank you for your contribution! Sashiko AI review found 1 potential issue(=
+s) to consider:
+- [Low] dt-bindings: incorrect reboot-mode restrictions applied to Exynos850
+--
+
+commit f0529e2252a91a7f009c0becdb948b0784d4d52f
+Author: Alexey Klimov <alexey.klimov@linaro.org>
+
+dt-bindings: soc: samsung: exynos-pmu: Require pmu-intr-gen-syscon for Exyn=
+os850
+
+This commit updates the Exynos PMU schema to mandate the
+google,pmu-intr-gen-syscon property for the samsung,exynos850-pmu compatibl=
+e.
+This ensures the hardware is correctly described for the driver to obtain t=
+he
+syscon regmap.
+
+> diff --git a/Documentation/devicetree/bindings/soc/samsung/exynos-pmu.yam=
+l b/Documentation/devicetree/bindings/soc/samsung/exynos-pmu.yaml
+> --- a/Documentation/devicetree/bindings/soc/samsung/exynos-pmu.yaml
+> +++ b/Documentation/devicetree/bindings/soc/samsung/exynos-pmu.yaml
+> @@ -196,6 +196,7 @@ allOf:
+>            contains:
+>              enum:
+>                - google,gs101-pmu
+> +              - samsung,exynos850-pmu
+
+[Severity: Low]
+By appending samsung,exynos850-pmu to the google,gs101-pmu conditional block
+to enforce the syscon property, does this unintentionally apply Google
+Pixel-specific reboot-mode constraints to a standard Samsung SoC?
+
+The reboot-mode pattern properties in this block use a negative lookahead
+regex to allow only specific modes (like dm-verity-device-corrupted or
+reboot-ab-update). Standard Samsung Exynos devices utilize mode-download,
+which is explicitly rejected by this GS101 negative lookahead regex.
+
+Should the requirement for google,pmu-intr-gen-syscon for exynos850-pmu be
+encapsulated in its own separate conditional block to avoid breaking schema
+validation for valid Exynos850 device trees?
+
+>      then:
+>        properties:
+>          reboot-mode:
+
+--=20
+Sashiko AI review =C2=B7 https://sashiko.dev/#/patchset/20260930-exynos850-=
+cpuhotplug-v7-0-203245826333@linaro.org?part=3D2
+
+From mboxrd@z Thu Jan  1 00:00:00 1970
+Received: from smtp.kernel.org (aws-us-west-2-korg-mail-alma10-1.taild15c8.ts.net [100.103.45.18])
+	(using TLSv1.2 with cipher ECDHE-RSA-AES256-GCM-SHA384 (256/256 bits))
+	(No client certificate requested)
+	by smtp.subspace.kernel.org (Postfix) with ESMTPS id 74678265CA8
+	for <devicetree@vger.kernel.org>; Wed, 30 Sep 2026 00:23:35 +0000 (UTC)
+Authentication-Results: smtp.subspace.kernel.org; arc=none smtp.client-ip=100.103.45.18
+ARC-Seal: i=1; a=rsa-sha256; d=subspace.kernel.org; s=arc-20240116;
+	t=1790727817; cv=none; b=aV+r6WF0ho4EHDEfrG477aO2GYpw5k8uqH7KyKlqdQU4Xwkm8E2AruMl1qfnDQBbjSDtKDgVdqnrWQN0GXY+XUXuqby3xrH7hIDOMFNKZG6AptV26FhG2nNZ7BpIrxv7l8RJK6tQFLnPKodB82jZsM2kbBCTXqZxm3l+urSeAXg=
+ARC-Message-Signature: i=1; a=rsa-sha256; d=subspace.kernel.org;
+	s=arc-20240116; t=1790727817; c=relaxed/simple;
+	bh=4GvX1207IlhlAnKosEst2KE/AYpap1q0o2xA0Y+3ag8=;
+	h=From:Subject:To:Cc:In-Reply-To:References:Content-Type:Date:
+	 Message-Id; b=lJVgwywBq2E2YAhqFLKdQT/+lQbeZw0JExaucaaogQ56xXgq4J8gYMer7tETwMgEq7YvQNe0/wUROuJmcLgcVaPgbaemGDIzcqw4dabqW1mylGPUs4zzk1jGkpFfMTXCj8x5eLwYIEV5QI8lPhJteC7j4iboETLZBtheQsTcpQw=
+ARC-Authentication-Results: i=1; smtp.subspace.kernel.org; dkim=pass (2048-bit key) header.d=kernel.org header.i=@kernel.org header.b=JGrVzZ+O; arc=none smtp.client-ip=100.103.45.18
+Authentication-Results: smtp.subspace.kernel.org;
+	dkim=pass (2048-bit key) header.d=kernel.org header.i=@kernel.org header.b="JGrVzZ+O"
+Received: by smtp.kernel.org (Postfix) with ESMTPSA id 2650B1F00899;
+	Wed, 30 Sep 2026 00:23:34 +0000 (UTC)
+DKIM-Signature: v=1; a=rsa-sha256; c=relaxed/relaxed; d=kernel.org;
+	s=k20260515; t=1790727814;
+	bh=IlRwMQZeD4g8nc1zfteeWJPbBwtSCB5JmroDzWwoXr4=;
+	h=From:Subject:Reply-To:To:Cc:In-Reply-To:References:Date;
+	b=JGrVzZ+OGOPdYaOgqMRi16WX1LbrVvn/gjce5KMNJx8S4u68S8/Nh/3G1IqnC4xh6
+	 XsE5wTtouo1xr8x0DWhnf+8aQqNAkDColGSEaIZpm0FGaiVk4pZAB78WDdhlmZF3Ix
+	 /Kb3u5qbPy19ygX4ZiKlmX64ksUSDY/LERdFbvZfn8vjDscdeo89kX8WugX0JZFzME
+	 sHyDFvI5JYHD622uEJpq3HSKhacSWi26YUuoin27SCZXTnicnWalPqyHUwj5ilIEgG
+	 uH3wiRzZl9JUKEd+6PQQMM3LzYEmSNx4pKrjcfc9zx05mfwW/Lt9fQ3gdkxuoEAp0f
+	 e+zrP7LpXbr6g==
+From: sashiko-bot@kernel.org
+Subject: Re: [PATCH v7 6/6] arm64: dts: exynos850: add PMU interrupt
+ generation node
+Reply-To: sashiko-reviews@lists.linux.dev
+To: "Alexey Klimov" <alexey.klimov@linaro.org>
+Cc: devicetree@vger.kernel.org, conor+dt@kernel.org, robh@kernel.org
+In-Reply-To: <20260930-exynos850-cpuhotplug-v7-6-203245826333@linaro.org>
+References: <20260930-exynos850-cpuhotplug-v7-0-203245826333@linaro.org>
+ <20260930-exynos850-cpuhotplug-v7-6-203245826333@linaro.org>
+Content-Type: text/plain; charset=utf-8
+Content-Transfer-Encoding: quoted-printable
+Date: Wed, 30 Sep 2026 00:23:33 +0000
+Message-Id: <20260930002334.2650B1F00899@smtp.kernel.org>
+Precedence: bulk
+X-Mailing-List: devicetree@vger.kernel.org
+List-Id: <devicetree.vger.kernel.org>
+List-Subscribe: <mailto:devicetree+subscribe@vger.kernel.org>
+List-Unsubscribe: <mailto:devicetree+unsubscribe@vger.kernel.org>
+
+Thank you for your contribution! Sashiko AI review found 1 potential issue(=
+s) to consider:
+- [High] cpu/hotplug: ignored PMU callback returns mask silent CPU wakeup f=
+ailures
+--
+
+commit ed843ac940e60ee64cbd03b344104cc24b925c4a
+Author: Alexey Klimov <alexey.klimov@linaro.org>
+
+arm64: dts: exynos850: add PMU interrupt generation node
+
+Add pmu_intr_gen node for Exynos850. This hw block is required
+for different power management routines like CPU hotplug and
+different sleep and idle states. Also reference this node from main PMU
+node.
+
+> diff --git a/arch/arm64/boot/dts/exynos/exynos850.dtsi b/arch/arm64/boot/=
+dts/exynos/exynos850.dtsi
+> index 8a4771899a8e6..803fc127d8956 100644
+> --- a/arch/arm64/boot/dts/exynos/exynos850.dtsi
+> +++ b/arch/arm64/boot/dts/exynos/exynos850.dtsi
+> @@ -231,6 +231,7 @@ gic: interrupt-controller@12a01000 {
+>  		pmu_system_controller: system-controller@11860000 {
+>  			compatible =3D "samsung,exynos850-pmu", "syscon";
+>  			reg =3D <0x11860000 0x10000>;
+> +			google,pmu-intr-gen-syscon =3D <&pmu_intr_gen>;
+
+[Severity: High]
+Does enabling CPU hotplug and PMU configuration here mask silent CPU wakeup
+failures?
+
+The hotplug framework requires an error code to abort the hotplug operation,
+but exynos_cpuhp_pmu_online() in drivers/soc/samsung/exynos-pmu.c
+unconditionally returns 0:
+
+drivers/soc/samsung/exynos-pmu.c:exynos_cpuhp_pmu_online() {
+...
+	pmu_context->pmu_data->cpu_pmu_online(pmu_context, cpu);
+	/*
+	 * Mark this CPU as having finished the hotplug.
+	 * This means this CPU can now enter C2 idle state.
+	 */
+	clear_bit(cpu, pmu_context->in_cpuhp);
+	raw_spin_unlock_irqrestore(&pmu_context->cpupm_lock, flags);
+
+	return 0;
+}
+
+Similarly, exynos_cpu_pmu_online() returns NOTIFY_OK to the CPU_PM framework
+even if the PMU failed to configure correctly:
+
+drivers/soc/samsung/exynos-pmu.c:exynos_cpu_pmu_online() {
+...
+	pmu_context->pmu_data->cpu_pmu_online(pmu_context, cpu);
+	raw_spin_unlock(&pmu_context->cpupm_lock);
+
+	return NOTIFY_OK;
+}
+
+If topology_cluster_id() or topology_core_id() fails (or if a PMU hardware
+initialization fails), the cpu_pmu_online callback returns an error code.
+Since the error is unconditionally dropped, the CPU/PM frameworks are
+incorrectly told the hardware operation succeeded.
+
+Could this cause the CPU to fail to wake up, potentially hanging the hotplug
+state machine or leaving the CPU permanently stuck in idle without the kern=
+el
+knowing?
+
+[ ... ]
+
+--=20
+Sashiko AI review =C2=B7 https://sashiko.dev/#/patchset/20260930-exynos850-=
+cpuhotplug-v7-0-203245826333@linaro.org?part=3D6
+
+From mboxrd@z Thu Jan  1 00:00:00 1970
+Received: from smtp.kernel.org (aws-us-west-2-korg-mail-alma10-1.taild15c8.ts.net [100.103.45.18])
+	(using TLSv1.2 with cipher ECDHE-RSA-AES256-GCM-SHA384 (256/256 bits))
+	(No client certificate requested)
+	by smtp.subspace.kernel.org (Postfix) with ESMTPS id 8F4C01096F
+	for <devicetree@vger.kernel.org>; Wed, 30 Sep 2026 00:25:05 +0000 (UTC)
+Authentication-Results: smtp.subspace.kernel.org; arc=none smtp.client-ip=100.103.45.18
+ARC-Seal: i=1; a=rsa-sha256; d=subspace.kernel.org; s=arc-20240116;
+	t=1790727906; cv=none; b=G1riMGy6Q1naz3oMbWfG116C//b9SiQktdVWbQfdXDmeQZKvh2OvcSKm5sKWkbcXMyPEr/LkL8cvM6ge6M2Q69JP5tMs6EqbrDKaMN97EfrIyU5J+4cO7GQ1TKnuxvJiHzS9ak7mfu/gugFAWz6oejA4O8lh5dVjrPwfePEXp7E=
+ARC-Message-Signature: i=1; a=rsa-sha256; d=subspace.kernel.org;
+	s=arc-20240116; t=1790727906; c=relaxed/simple;
+	bh=XaIaQrQvCGe4dF+dBj05sSnvPJlXkXfMZwDiXUgizeM=;
+	h=From:Subject:To:Cc:In-Reply-To:References:Content-Type:Date:
+	 Message-Id; b=FQNXWYluRh5n0A86TPZJF3cTizCsEkcqYlQ9k9XYXcnW6Qc1k7gciZkdyTDKNNmyBIprQPAKb+Wd/cCgmNY5BRoCt/g7WPWLd7JDAroXYczs6j4gjxWVgXpc3K/jyu4ow/yefZNwCM8OoYtpKmK63YtyHO6O6Z9jY3tuLL+Rhow=
+ARC-Authentication-Results: i=1; smtp.subspace.kernel.org; dkim=pass (2048-bit key) header.d=kernel.org header.i=@kernel.org header.b=dgFB7Cdt; arc=none smtp.client-ip=100.103.45.18
+Authentication-Results: smtp.subspace.kernel.org;
+	dkim=pass (2048-bit key) header.d=kernel.org header.i=@kernel.org header.b="dgFB7Cdt"
+Received: by smtp.kernel.org (Postfix) with ESMTPSA id EDF021F000FF;
+	Wed, 30 Sep 2026 00:25:04 +0000 (UTC)
+DKIM-Signature: v=1; a=rsa-sha256; c=relaxed/relaxed; d=kernel.org;
+	s=k20260515; t=1790727905;
+	bh=zvFg+zZUn4IXrNr7yNC9Ot5brZRzz1McbQmPHr6G0hE=;
+	h=From:Subject:Reply-To:To:Cc:In-Reply-To:References:Date;
+	b=dgFB7Cdtp/tmyCjysAQvqeBPBMButpxuPRr+cgmQDaNRa4ipuDLuY+IEb7zmsR4mN
+	 4KKrPe9ioMwHi+/9B9n2R4aK6qGcLda0xqXKC72vr4zmSNHNWGIXTd5eQtbsqa3AzY
+	 PGu3S6xzBlYJKgyKWDw5ECU2Yfws9AYBj28qMPjPlmmtygdGW/2FiNLDltd6C5QeJi
+	 3Zb6c8Ah4By8JvJ62ewAn5OrpTbde/aQrWum+6bGJU46sjnnYkcFCL1r7wRPD6bGIO
+	 WQHqN2//5GaRQmIcwDtQBLm4UY73xiDSmY4X3pIEUD2ucQc4G8i93aAx19+Ca50Odt
+	 1/dsuHt/xpN5g==
+From: sashiko-bot@kernel.org
+Subject: Re: [PATCH v7 4/6] soc: samsung: exynos-pmu: add Exynos850 CPU
+ hotplug support
+Reply-To: sashiko-reviews@lists.linux.dev
+To: "Alexey Klimov" <alexey.klimov@linaro.org>
+Cc: devicetree@vger.kernel.org, robh@kernel.org, conor+dt@kernel.org
+In-Reply-To: <20260930-exynos850-cpuhotplug-v7-4-203245826333@linaro.org>
+References: <20260930-exynos850-cpuhotplug-v7-0-203245826333@linaro.org>
+ <20260930-exynos850-cpuhotplug-v7-4-203245826333@linaro.org>
+Content-Type: text/plain; charset=utf-8
+Content-Transfer-Encoding: quoted-printable
+Date: Wed, 30 Sep 2026 00:25:04 +0000
+Message-Id: <20260930002504.EDF021F000FF@smtp.kernel.org>
+Precedence: bulk
+X-Mailing-List: devicetree@vger.kernel.org
+List-Id: <devicetree.vger.kernel.org>
+List-Subscribe: <mailto:devicetree+subscribe@vger.kernel.org>
+List-Unsubscribe: <mailto:devicetree+unsubscribe@vger.kernel.org>
+
+Thank you for your contribution! Sashiko AI review found 2 potential issue(=
+s) to consider:
+- [High] syscon: use-after-free of devm regmap on probe failure or driver u=
+nbind
+- [High] soc: samsung: hardware registers incorrectly indexed by logical CP=
+U ID
+--
+
+commit afd8000549f41385d9df745be4acc40a4d6c283b
+Author: Alexey Klimov <alexey.klimov@linaro.org>
+
+soc: samsung: exynos-pmu: add Exynos850 CPU hotplug support
+
+This commit adds cpuhotplug support for Exynos850 platforms by introducing
+SoC-specific PMU and PMU interrupt writes/updates. It also initializes a
+syscon regmap with raw spinlocks in the main probe routine to handle these
+states safely.
+
+> diff --git a/drivers/soc/samsung/exynos-pmu.c b/drivers/soc/samsung/exyno=
+s-pmu.c
+> --- a/drivers/soc/samsung/exynos-pmu.c
+> +++ b/drivers/soc/samsung/exynos-pmu.c
+[ ... ]
+> @@ -480,6 +489,21 @@ static int exynos_pmu_probe(struct platform_device *=
+pdev)
+>  		ret =3D of_syscon_register_regmap(dev->of_node, regmap);
+>  		if (ret)
+>  			return ret;
+> +	/*
+> +	 * For SoCs that support cpuhotplug/cpuidle via PMU updates callbacks.
+> +	 * Such callbacks are executed under raw_spinlock so we need a custom
+> +	 * regmap too.
+> +	 */
+> +	} else if (pmu_context->pmu_data && pmu_context->pmu_data->pmu_cpuhp) {
+> +		regmap =3D devm_regmap_init_mmio(dev, pmu_base_addr, &regmap_pmu);
+> +		if (IS_ERR(regmap))
+> +			return dev_err_probe(dev, PTR_ERR(regmap),
+> +					     "hotplug regmap init failed\n");
+> +
+> +		ret =3D of_syscon_register_regmap(dev->of_node, regmap);
+
+[Severity: High]
+Does this sequence create a use-after-free if probe fails later or the driv=
+er
+unbinds? The driver allocates a devm-managed regmap via
+devm_regmap_init_mmio() and permanently registers it with the global syscon
+list via of_syscon_register_regmap().
+
+If probe fails later, for instance when calling devm_mfd_add_devices(),
+devres will automatically free the regmap. However, syscon does not support
+unregistering, so the syscon list will retain a dangling pointer to the
+freed regmap. Any subsequent driver requesting this syscon node by phandle
+could dereference freed memory.
+
+> diff --git a/drivers/soc/samsung/exynos850-pmu.c b/drivers/soc/samsung/ex=
+ynos850-pmu.c
+> new file mode 100644
+> --- /dev/null
+> +++ b/drivers/soc/samsung/exynos850-pmu.c
+[ ... ]
+> +static int exynos850_cpu_pmu_offline(struct exynos_pmu_context *pmu_cont=
+ext, unsigned int cpu)
+> +	__must_hold(&pmu_context->cpupm_lock)
+> +{
+> +	int cluster_id, core_id;
+> +	u32 reg, mask;
+> +
+> +	cluster_id =3D topology_cluster_id(cpu);
+> +	if (cluster_id < 0) {
+> +		pr_err_ratelimited("invalid cluster ID for cpu: %u\n", cpu);
+> +		return -EINVAL;
+> +	}
+> +
+> +	core_id =3D topology_core_id(cpu);
+> +	if (core_id < 0) {
+> +		pr_err_ratelimited("invalid core ID for cpu: %u\n", cpu);
+> +		return -EINVAL;
+> +	}
+> +
+> +	/* set cpu inform hint */
+> +	regmap_write(pmu_context->pmureg, EXYNOS850_CPU_INFORM(cpu), CPU_INFORM=
+_C2);
+> +
+> +	mask =3D BIT(cpu);
+
+[Severity: High]
+Are we passing a logical Linux CPU ID directly into hardware-facing macros
+and bitmask generators here? Logical CPU IDs are not guaranteed to match
+physical hardware core indices, especially when booting with maxcpus, during
+kdump, or with sparse topologies.
+
+If the logical and physical IDs diverge, the bit shifts and register access=
+es
+will target the wrong CPU's hardware registers. If cpu is 32 or higher,
+BIT(cpu) assigned to a 32-bit mask could invoke undefined behavior or
+truncate.
+
+> diff --git a/include/linux/soc/samsung/exynos-regs-pmu.h b/include/linux/=
+soc/samsung/exynos-regs-pmu.h
+> --- a/include/linux/soc/samsung/exynos-regs-pmu.h
+> +++ b/include/linux/soc/samsung/exynos-regs-pmu.h
+[ ... ]
+> @@ -1015,6 +1015,11 @@
+>  #define EXYNOS_GRP2_INTR_BID_UPEND				(0x0208)
+>  #define EXYNOS_GRP2_INTR_BID_CLEAR				(0x020c)
+> =20
+> +/* Exynos850 PMU Alive */
+> +#define EXYNOS850_CPU_INFORM(cpu)		(0x0860 + ((cpu) & 7) * 4)
+
+[Severity: High]
+Can this macro cause register clashing if the logical CPU ID exceeds 7? The
+macro applies a hardcoded masking based on the assumption that it receives
+a flat 0-7 physical index. If cpu is a logical ID, this assumption might
+not hold.
+
+--=20
+Sashiko AI review =C2=B7 https://sashiko.dev/#/patchset/20260930-exynos850-=
+cpuhotplug-v7-0-203245826333@linaro.org?part=3D4
+
+From mboxrd@z Thu Jan  1 00:00:00 1970
+Received: from mail-ed2-f31.google.com (mail-ed2-f31.google.com [74.125.228.95])
+	(using TLSv1.2 with cipher ECDHE-RSA-AES128-GCM-SHA256 (128/128 bits))
+	(No client certificate requested)
+	by smtp.subspace.kernel.org (Postfix) with ESMTPS id 879231B6D1A
+	for <devicetree@vger.kernel.org>; Fri,  2 Oct 2026 12:41:54 +0000 (UTC)
+Authentication-Results: smtp.subspace.kernel.org; arc=pass smtp.client-ip=74.125.228.95
+ARC-Seal: i=2; a=rsa-sha256; d=subspace.kernel.org; s=arc-20240116;
+	t=1790944916; cv=pass; b=l/QRypXuv21LiNc3Hao2TGp7vOySBGmrtxGby4aO3gaoBeYlfNsYOmhMwB0fK/TuEVCbePt2OcfqPE8cjLtD62if9p21VlnKvVc2ugtP2UnxX0r1EMk62l6QOhA+ntqNke04tqUgFNVd+bvEsmPqZfnYZByKAb6h0H1lWOgqQ/8=
+ARC-Message-Signature: i=2; a=rsa-sha256; d=subspace.kernel.org;
+	s=arc-20240116; t=1790944916; c=relaxed/simple;
+	bh=ReEVztyiOkfCn3qjc+8FH6TucXrc4+FPvzJFCPedxsA=;
+	h=MIME-Version:References:In-Reply-To:From:Date:Message-ID:Subject:
+	 To:Cc:Content-Type; b=nsV/doWT1vc3xxfnE9/v/R2yp0/36V55JRUpE73uFMNDFH5OVocmHJ08P95eWwGmwcpv2RWWEaH1GO94sGIFjlhixvkixQ6Cfc7++9PicYK4uj7jV6e0gQk/Km14so6nr3BFJrV7gxEI2BgLCr9+uD3G4un//ZU9E6M/n/hdEGo=
+ARC-Authentication-Results: i=2; smtp.subspace.kernel.org; dmarc=pass (p=none dis=none) header.from=linaro.org; spf=pass smtp.mailfrom=linaro.org; dkim=pass (2048-bit key) header.d=linaro.org header.i=@linaro.org header.b=vjlpyWRk; arc=pass smtp.client-ip=74.125.228.95
+Authentication-Results: smtp.subspace.kernel.org; dmarc=pass (p=none dis=none) header.from=linaro.org
+Authentication-Results: smtp.subspace.kernel.org; spf=pass smtp.mailfrom=linaro.org
+Authentication-Results: smtp.subspace.kernel.org;
+	dkim=pass (2048-bit key) header.d=linaro.org header.i=@linaro.org header.b="vjlpyWRk"
+Received: by mail-ed2-f31.google.com with SMTP id 4fb4d7f45d1cf-6ae7aa02cb6so2784270a12.3
+        for <devicetree@vger.kernel.org>; Fri, 02 Oct 2026 05:41:54 -0700 (PDT)
+ARC-Seal: i=1; a=rsa-sha256; t=1790944913; cv=none;
+        d=google.com; s=arc-20260327;
+        b=JuZDBRTrL9H6A7QHGIpYoqn6T03/Hj45sbQdsYuj7kofFkwguvCY9azdfI4R31et4k
+         VrUwfDHlOs6UIlqmtgxQnpc076m/2puD0WXSDIihvf7QBvfU7/cL5FpUf9pPZrLy8K/a
+         vLMphWDARbAgFGUxICz/HFKlnL0NLdaBq8pcVj6bR8WeT1R7zA+CY71rSGpvY3Hbhl3Q
+         gsHis4im95UMdYiqgzCVpuooYnC/NOQLATPlRpb+Z7gBdXXQGQy5R8bFrUgt3a3QjPca
+         iyUw+gpXKLqXI9SsLQOq11FZxxUx77Ud7YJsD/UhUHfcEgx/xhcY/t2TBOe3MfxFtsfS
+         IpIQ==
+ARC-Message-Signature: i=1; a=rsa-sha256; c=relaxed/relaxed; d=google.com; s=arc-20260327;
+        h=cc:to:subject:message-id:date:from:in-reply-to:references
+         :mime-version:dkim-signature;
+        bh=plQYNgLxbF2e7nZsCy1YGDViTw7GlGDjjOk8UAdqcgQ=;
+        fh=+8he6qrh2G8esShaveojTrg9Cn61mOEdIjb3F8+7Bls=;
+        b=e4NqwGTwC3lPXJEQEC6rvj/PhTG0oBdKeeB7cLowE+J7tHJlIi9q8CdTIlUjay6KuK
+         +5zQRG1oWUFOXDqO3BuCY91M4lkw258/YO0p5yrM8b31EyuXfx0n/ZtGMCENWlCTEbLS
+         ZojXpzozOiQ3Np9pHfR+f04R+ii50M8cyGnlQZiRhwNdsbVaysQXrX8dOESiEJjWJ595
+         FdBxmUjWCGzcneLr+HsmF9UjAn2CzxdAeb8jOBdnUmqtuSFmmzDIHYNGxQSvDo53OTMT
+         Tax3WlrfBs7ahAKIyf3fBkgU474pIVjLjojLjYFvjNPnRqDmNZNWP+htoE/X12l2mNav
+         btcg==;
+        darn=vger.kernel.org
+ARC-Authentication-Results: i=1; mx.google.com; arc=none
+DKIM-Signature: v=1; a=rsa-sha256; c=relaxed/relaxed;
+        d=linaro.org; s=google; t=1790944913; x=1791549713; darn=vger.kernel.org;
+        h=content-type:cc:to:subject:message-id:date:from:in-reply-to
+         :references:mime-version:from:to:cc:subject:date:message-id:reply-to
+         :content-type;
+        bh=plQYNgLxbF2e7nZsCy1YGDViTw7GlGDjjOk8UAdqcgQ=;
+        b=vjlpyWRkZCPBNxjAqMUuYusyAC6TId2L+XvQXhfT2MkCFw+e9pyd0tamIyAax8t7xX
+         C4MUcG728fTJmuEagPY+cGH1qKOHh0ZFd4JApdus+7cJOPwQbuzhLy0A8m9e1JFX6ngw
+         URErfVHA5TP1nPDVE8QLTrl0HhAiVRwnYedXrmgBifNxUPD7D1/0Lrth4PyIzRwSu6Vy
+         Ft6lU+oKpzugzc0Rx6rFXXPt9spBPjRl59pTSWc8uJGszWFHGrtou/g3rBYVd4Pzn2QV
+         bN5E6NDbVnNF2h6DNbSwgEq/mNHJHx22OO59/09F26+B2E3dovzXKMoVALH7Ds3bJyEG
+         dBNg==
+X-Google-DKIM-Signature: v=1; a=rsa-sha256; c=relaxed/relaxed;
+        d=1e100.net; s=20260707; t=1790944913; x=1791549713;
+        h=content-type:cc:to:subject:message-id:date:from:in-reply-to
+         :references:mime-version:x-gm-gg:x-gm-message-state:from:to:cc
+         :subject:date:message-id:reply-to:content-type;
+        bh=plQYNgLxbF2e7nZsCy1YGDViTw7GlGDjjOk8UAdqcgQ=;
+        b=vh6Q7BUWFsd25rmET/wsULL83WoqWLm8TNiwWypM+9eghmOh30CUemK3SoA6NHXCSj
+         jEFSq5XK4EE31UaDX7mBu3kkMcJF8i4ijcQltC1Sxi7SwKk82g6Kz+vS3b80msEo30f0
+         cj5NsPNSIFJ1uAXZApmEuVQS/um2WBH+NVDONw9+eQB3zxZJP+qioXCWterGNrKwBHQU
+         m1hJhodt7Xmfu6G8c9ewDWqKZyhIYhWRnw5XMFGfaW516TXRgzHk51PpIoYKsaDWT3cx
+         BU7YLmLJiNl8mfWwrt/seLc1kiEZvVOUUbdG+8swp6BWWqGZP7j0udX60EDxOWMwfqmB
+         vzHg==
+X-Forwarded-Encrypted: i=1; AKwUvBxPtCGxdt6b/ZlgASRJWl+wx+iTmEj0a+c/j3ldvSw9K5xcdJBBTeFctslVE1dthm98gC52nP5t/1UR@vger.kernel.org
+X-Gm-Message-State: AFq9FYKlgHZ7hX2oTHWRCEaGjjod64MCLpvdrm9fAzSItbAhjYjOdnGT
+	EcUZc5/XqqwGKWhDBRYSBBYsCi6wDcEq1lCbhNT7b+hfZFd0vSR47sHHS3s1cmhhkEh/umW76ni
+	YZvZrZQJ/NiVaF9oAM0tPiq5/fLOCgkOUu8PU+ui7+A==
+X-Gm-Gg: AYBFou17jVGjZObag8LSnHraZEtH/HcYzQn87OSuD3KBRm5XfDEZ2Dhj9GG6p8LG/cL
+	Joskw1Tb0CNf1t2FF2FVlTUiB/qfmBBbCPETXC//CvZqO0XALcZwek7A5TEmpSgdgXZfdH1DY8W
+	4IRQWH8SmGrSvoWjhUdbXi4224Kfnt5uZ+6u5H/eMxH1QqFQlVF+oZLGCGtGsAa2Qjj01QrJFzO
+	4Jt5YwCTLl70qek/yhWoQ/0xbjxHc1sgEvTwCW/2ZYYEb+E/DIjwqN64jxlpOlq00hzSY5WDVNQ
+	jIqyLnHEHPtXAsX6PUY4is9KXgP+h3UwKt698JPNHTlJ8d1BeLC4Q0urFFvvi5uC+IK+cJoN/zt
+	DFDLkYrTI1r7edg==
+X-Received: by 2002:a05:6402:5113:b0:6aa:f1d2:ddbf with SMTP id
+ 4fb4d7f45d1cf-6af9e335ebemr1728168a12.35.1790944912779; Fri, 02 Oct 2026
+ 05:41:52 -0700 (PDT)
+Precedence: bulk
+X-Mailing-List: devicetree@vger.kernel.org
+List-Id: <devicetree.vger.kernel.org>
+List-Subscribe: <mailto:devicetree+subscribe@vger.kernel.org>
+List-Unsubscribe: <mailto:devicetree+unsubscribe@vger.kernel.org>
+MIME-Version: 1.0
+References: <20260930-exynos850-cpuhotplug-v7-0-203245826333@linaro.org> <20260930-exynos850-cpuhotplug-v7-6-203245826333@linaro.org>
+In-Reply-To: <20260930-exynos850-cpuhotplug-v7-6-203245826333@linaro.org>
+From: Peter Griffin <peter.griffin@linaro.org>
+Date: Fri, 2 Oct 2026 13:41:41 +0100
+X-Gm-Features: AclHuK_QyQlit6GQkvv90porbL6_8NAwZ9GwGxUXMwJD_qPCIZbSMtNOl5zyftM
+Message-ID: <CADrjBPrm0o5scen0vk2ZiCzGW6kdTWsciPvA9K7JW_yb+Mp8PA@mail.gmail.com>
+Subject: Re: [PATCH v7 6/6] arm64: dts: exynos850: add PMU interrupt
+ generation node
+To: Alexey Klimov <alexey.klimov@linaro.org>
+Cc: Sam Protsenko <semen.protsenko@linaro.org>, linux-samsung-soc@vger.kernel.org, 
+	Krzysztof Kozlowski <krzk@kernel.org>, =?UTF-8?Q?Andr=C3=A9_Draszik?= <andre.draszik@linaro.org>, 
+	Tudor Ambarus <tudor.ambarus@linaro.org>, Rob Herring <robh@kernel.org>, 
+	Krzysztof Kozlowski <krzk+dt@kernel.org>, Conor Dooley <conor+dt@kernel.org>, 
+	Alim Akhtar <alim.akhtar@samsung.com>, Henrik Grimler <henrik@grimler.se>, 
+	linux-arm-kernel@lists.infradead.org, devicetree@vger.kernel.org, 
+	linux-kernel@vger.kernel.org
+Content-Type: text/plain; charset="UTF-8"
+
+Hi Alexey,
+
+On Wed, 30 Sept 2026 at 01:13, Alexey Klimov <alexey.klimov@linaro.org> wrote:
+>
+> Add pmu_intr_gen node for Exynos850. This hw block is required
+> for different power management routines like CPU hotplug and
+> different sleep and idle states.
+> Also reference this node from main PMU node.
+>
+> Reviewed-by: Peter Griffin <peter.griffin@linaro.org>
+> Signed-off-by: Alexey Klimov <alexey.klimov@linaro.org>
+> ---
+>  arch/arm64/boot/dts/exynos/exynos850.dtsi | 6 ++++++
+>  1 file changed, 6 insertions(+)
+>
+> diff --git a/arch/arm64/boot/dts/exynos/exynos850.dtsi b/arch/arm64/boot/dts/exynos/exynos850.dtsi
+> index 8a4771899a8e..803fc127d895 100644
+> --- a/arch/arm64/boot/dts/exynos/exynos850.dtsi
+> +++ b/arch/arm64/boot/dts/exynos/exynos850.dtsi
+> @@ -231,6 +231,7 @@ gic: interrupt-controller@12a01000 {
+>                 pmu_system_controller: system-controller@11860000 {
+>                         compatible = "samsung,exynos850-pmu", "syscon";
+>                         reg = <0x11860000 0x10000>;
+> +                       google,pmu-intr-gen-syscon = <&pmu_intr_gen>;
+>
+>                         poweroff: syscon-poweroff {
+>                                 compatible = "syscon-poweroff";
+> @@ -248,6 +249,11 @@ reboot: syscon-reboot {
+>                         };
+>                 };
+>
+> +               pmu_intr_gen: syscon@11870000 {
+> +                       compatible = "samsung,exynos850-pmu-intr-gen", "syscon";
+> +                       reg = <0x11870000 0x10000>;
+> +               };
+> +
+
+Since you are now creating your own custom regmap in exynos-pmu you
+should drop the syscon compatible here. That should avoid syscon.c
+ever creating an MMIO regmap (with the wrong spinlock). I've copied
+some of the commit text from my commit
+a21d38b5e209c60e73f81e467cc53ad57b5d4080 below for the rationale
+behind this.
+
+   arm64: dts: exynos: gs101: remove syscon compatible from pmu node
+
+    Since commit ba5095ebbc7a ("mfd: syscon: Allow syscon nodes without a
+    "syscon" compatible") it is possible to register a regmap without the
+    syscon compatible in the node.
+
+    As mentioned in that commit, it's not correct to claim we are compatible
+    with syscon, as a MMIO regmap created by syscon won't work. Removing the
+    syscon compatible means syscon driver won't ever create a mmio regmap.
+
+    Note this isn't usually an issue today as exynos-pmu runs at an early
+    initcall so the custom regmap will have been registered first. However
+    changes proposed in [1] will bring -EPROBE_DEFER support to syscon allowing
+    this mechanism to be more robust, especially in highly modularized systems.
+
+    Technically this is a ABI break but no other platforms are
+    affected. Additionally (with the benefit of hindsight) a MMIO syscon has
+    never worked for PMU register writes, thus the ABI break is justified.
+
+    Link: https://lore.kernel.org/lkml/aQdHmrchkmOr34r3@stanley.mountain/ [1]
+
+Thanks,
+
+Peter
+
+From mboxrd@z Thu Jan  1 00:00:00 1970
+Received: from smtp.kernel.org (aws-us-west-2-korg-mail-alma10-1.taild15c8.ts.net [100.103.45.18])
+	(using TLSv1.2 with cipher ECDHE-RSA-AES256-GCM-SHA384 (256/256 bits))
+	(No client certificate requested)
+	by smtp.subspace.kernel.org (Postfix) with ESMTPS id 6CA35306767;
+	Sat,  3 Oct 2026 14:14:02 +0000 (UTC)
+Authentication-Results: smtp.subspace.kernel.org; arc=none smtp.client-ip=100.103.45.18
+ARC-Seal: i=1; a=rsa-sha256; d=subspace.kernel.org; s=arc-20240116;
+	t=1791036843; cv=none; b=AgNWtmNxflw7NlSso1XC7C5RRuKNhehN9oTFlYsMvauJNHVDBd1TkK9QVJ5gPSdbqmQBeWOYj0LArCE89/1foqJOvWrt6F0Hyrs3hgXTngM4b4j7U/LzyIMv7YwyrOQkPwkxzbDkYguCw4u3ISD35mv1ZPQ0g06Ckkfy4CIyud8=
+ARC-Message-Signature: i=1; a=rsa-sha256; d=subspace.kernel.org;
+	s=arc-20240116; t=1791036843; c=relaxed/simple;
+	bh=IFP5d0Z+Gv8QWUPPd/FQnw8l4gkDCiKfYCYHfQq3XwI=;
+	h=Message-ID:Date:MIME-Version:Subject:To:Cc:References:From:
+	 In-Reply-To:Content-Type; b=eqPf89wBob7bMDsZi8cIGaib2Gy3RLDzhRfLaqc5hUhdNIWHefOSriX62LV77v0ZKqin3Cfjt4ob+v0ENSsxxOht2FTklR+TSbxxuyYXd+45J8IeICHY/QTnTRc+GOFg3qEQLKz9IeM887ch9jiLcMnlvgXfUVZeFvEwXnUgXLA=
+ARC-Authentication-Results: i=1; smtp.subspace.kernel.org; dkim=pass (2048-bit key) header.d=kernel.org header.i=@kernel.org header.b=ED9jen6y; arc=none smtp.client-ip=100.103.45.18
+Authentication-Results: smtp.subspace.kernel.org;
+	dkim=pass (2048-bit key) header.d=kernel.org header.i=@kernel.org header.b="ED9jen6y"
+Received: by smtp.kernel.org (Postfix) with ESMTPSA id D0EDE1F0089B;
+	Sat,  3 Oct 2026 14:13:58 +0000 (UTC)
+DKIM-Signature: v=1; a=rsa-sha256; c=relaxed/relaxed; d=kernel.org;
+	s=k20260515; t=1791036842;
+	bh=BR3sE4c9XWone9rFuR5bM48qhAQYLIPPfD75FeLODH4=;
+	h=Date:Subject:To:Cc:References:From:In-Reply-To;
+	b=ED9jen6ypnY26FixKFJauvFjGbm7n9ZpIidlX5JkkUrYooB3AL9PphzLh5kytctd5
+	 M4AQkx/B24s+cvjOp1UXl1KAg0COo/nsG3QBpuTdDQ49jmM768dfqd4lhgLhLHN4Y9
+	 Gp/HKYmjNvUX50nM94tSf91WMZtwdAG2ldPNREuhVjKD4k3jznIZp6vvT8/JTOYXMR
+	 kAFASNzA+3FOkQ7IK0XkeVc7QWcKYxIZNeHQG4RZlsufWfrm6ZGF3MQjPew00egcOw
+	 FFdCS4vsLh9CTAd3hV2OsjSnhV13UurVF1qNQzBIeVm6DlVCSglTDV6uUaRcuaG+Zk
+	 2ESfEuovtsUMQ==
+Message-ID: <4d421941-4508-49f2-a1dc-a9f27d075982@kernel.org>
+Date: Sat, 3 Oct 2026 16:13:57 +0200
+Precedence: bulk
+X-Mailing-List: devicetree@vger.kernel.org
+List-Id: <devicetree.vger.kernel.org>
+List-Subscribe: <mailto:devicetree+subscribe@vger.kernel.org>
+List-Unsubscribe: <mailto:devicetree+unsubscribe@vger.kernel.org>
+MIME-Version: 1.0
+User-Agent: Mozilla Thunderbird
+Subject: Re: [PATCH v7 6/6] arm64: dts: exynos850: add PMU interrupt
+ generation node
+To: Peter Griffin <peter.griffin@linaro.org>,
+ Alexey Klimov <alexey.klimov@linaro.org>
+Cc: Sam Protsenko <semen.protsenko@linaro.org>,
+ linux-samsung-soc@vger.kernel.org, =?UTF-8?Q?Andr=C3=A9_Draszik?=
+ <andre.draszik@linaro.org>, Tudor Ambarus <tudor.ambarus@linaro.org>,
+ Rob Herring <robh@kernel.org>, Krzysztof Kozlowski <krzk+dt@kernel.org>,
+ Conor Dooley <conor+dt@kernel.org>, Alim Akhtar <alim.akhtar@samsung.com>,
+ Henrik Grimler <henrik@grimler.se>, linux-arm-kernel@lists.infradead.org,
+ devicetree@vger.kernel.org, linux-kernel@vger.kernel.org
+References: <20260930-exynos850-cpuhotplug-v7-0-203245826333@linaro.org>
+ <20260930-exynos850-cpuhotplug-v7-6-203245826333@linaro.org>
+ <CADrjBPrm0o5scen0vk2ZiCzGW6kdTWsciPvA9K7JW_yb+Mp8PA@mail.gmail.com>
+From: Krzysztof Kozlowski <krzk@kernel.org>
+Content-Language: en-US
+Autocrypt: addr=krzk@kernel.org; keydata=
+ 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
+In-Reply-To: <CADrjBPrm0o5scen0vk2ZiCzGW6kdTWsciPvA9K7JW_yb+Mp8PA@mail.gmail.com>
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 7bit
+
+On 02/10/2026 14:41, Peter Griffin wrote:
+>>
+>> +               pmu_intr_gen: syscon@11870000 {
+>> +                       compatible = "samsung,exynos850-pmu-intr-gen", "syscon";
+>> +                       reg = <0x11870000 0x10000>;
+>> +               };
+>> +
+> 
+> Since you are now creating your own custom regmap in exynos-pmu you
+> should drop the syscon compatible here. That should avoid syscon.c
+> ever creating an MMIO regmap (with the wrong spinlock). I've copied
+> some of the commit text from my commit
+
+Yes, there should be no syscon fallback.
+
+Best regards,
+Krzysztof
+
+From mboxrd@z Thu Jan  1 00:00:00 1970
+Received: from smtp.kernel.org (aws-us-west-2-korg-mail-alma10-1.taild15c8.ts.net [100.103.45.18])
+	(using TLSv1.2 with cipher ECDHE-RSA-AES256-GCM-SHA384 (256/256 bits))
+	(No client certificate requested)
+	by smtp.subspace.kernel.org (Postfix) with ESMTPS id 07F9832B11C;
+	Sat,  3 Oct 2026 14:15:07 +0000 (UTC)
+Authentication-Results: smtp.subspace.kernel.org; arc=none smtp.client-ip=100.103.45.18
+ARC-Seal: i=1; a=rsa-sha256; d=subspace.kernel.org; s=arc-20240116;
+	t=1791036909; cv=none; b=NKlGqW15WOplJj+INsRPICqK+3Y9Yz6E6KS0Xtc3aviAvDfYI3Hahhx2OgVYkW4f04Tnm5GzhK4ba6nF7rHjZ7/142swUDM9do95+2mC3cb/FZnfQZL9CpEsJ7/zP5fd0/qFUWSA2Ni4JiJ/4FAw0YJoaFvmrfZ0PYx0sHjZXNg=
+ARC-Message-Signature: i=1; a=rsa-sha256; d=subspace.kernel.org;
+	s=arc-20240116; t=1791036909; c=relaxed/simple;
+	bh=TAAItWWIVHFH/c3RF9mRzGRDE1Bh3FDhCHQVu0dwpBQ=;
+	h=Message-ID:Date:MIME-Version:Subject:From:To:Cc:References:
+	 In-Reply-To:Content-Type; b=eOK/jnb+ZBiBaV1sL2zXPTphz+RLwKzBd88YQHt3mOnzxINqbqNNe8trd51v5+pt5watDoL0LYKw/WKVlvTJXSYIheVkB5oStIDCAZldSr57l1I/8pqM1r7Jjss4uzgk49BSfoFPXBNqeubphlUk9fwWvJV0K9ICs3oonw0BKeQ=
+ARC-Authentication-Results: i=1; smtp.subspace.kernel.org; dkim=pass (2048-bit key) header.d=kernel.org header.i=@kernel.org header.b=jNZoUpeY; arc=none smtp.client-ip=100.103.45.18
+Authentication-Results: smtp.subspace.kernel.org;
+	dkim=pass (2048-bit key) header.d=kernel.org header.i=@kernel.org header.b="jNZoUpeY"
+Received: by smtp.kernel.org (Postfix) with ESMTPSA id 2E9B91F0089B;
+	Sat,  3 Oct 2026 14:15:03 +0000 (UTC)
+DKIM-Signature: v=1; a=rsa-sha256; c=relaxed/relaxed; d=kernel.org;
+	s=k20260515; t=1791036907;
+	bh=wLr4Gthn8kmw75l6iaGG4y5Zxf+aPQGpnPskN0Vov/c=;
+	h=Date:Subject:From:To:Cc:References:In-Reply-To;
+	b=jNZoUpeYFSVKW7N7mP5VUgrYrtxq1oK3TZuXj7mdXSLbypzdS/6M2FKZtD87r3lA6
+	 myrpLgZzf5EpslRsdD+lOd3nqZN2ryKRfuaTS+2gER2tsbf3vtWq8nbNdXLSeZV5ng
+	 BCHB4xTa6PvCSk66cBdFTvfXNY8SO6S/0lqQW+GHYlomHN2oXz4KuhOvhsevqTOATx
+	 MpiNzGr2pP5sM0jiK9BDH2rqkV972yHJmxgiCvt3vL0L3IeDoS3MzZzvqbu+1EHgkZ
+	 8MtjHv8BZ+e3aCSZFQ0uKigOArxhJ27dilFq2y06vMMA9DEiuIq642ADLfWqRkf3NP
+	 k4uNNNI5zUYjg==
+Message-ID: <45fbf350-9d75-4f44-927b-d37d7e4c3cd1@kernel.org>
+Date: Sat, 3 Oct 2026 16:15:02 +0200
+Precedence: bulk
+X-Mailing-List: devicetree@vger.kernel.org
+List-Id: <devicetree.vger.kernel.org>
+List-Subscribe: <mailto:devicetree+subscribe@vger.kernel.org>
+List-Unsubscribe: <mailto:devicetree+unsubscribe@vger.kernel.org>
+MIME-Version: 1.0
+User-Agent: Mozilla Thunderbird
+Subject: Re: [PATCH v7 6/6] arm64: dts: exynos850: add PMU interrupt
+ generation node
+From: Krzysztof Kozlowski <krzk@kernel.org>
+To: Peter Griffin <peter.griffin@linaro.org>,
+ Alexey Klimov <alexey.klimov@linaro.org>
+Cc: Sam Protsenko <semen.protsenko@linaro.org>,
+ linux-samsung-soc@vger.kernel.org, =?UTF-8?Q?Andr=C3=A9_Draszik?=
+ <andre.draszik@linaro.org>, Tudor Ambarus <tudor.ambarus@linaro.org>,
+ Rob Herring <robh@kernel.org>, Krzysztof Kozlowski <krzk+dt@kernel.org>,
+ Conor Dooley <conor+dt@kernel.org>, Alim Akhtar <alim.akhtar@samsung.com>,
+ Henrik Grimler <henrik@grimler.se>, linux-arm-kernel@lists.infradead.org,
+ devicetree@vger.kernel.org, linux-kernel@vger.kernel.org
+References: <20260930-exynos850-cpuhotplug-v7-0-203245826333@linaro.org>
+ <20260930-exynos850-cpuhotplug-v7-6-203245826333@linaro.org>
+ <CADrjBPrm0o5scen0vk2ZiCzGW6kdTWsciPvA9K7JW_yb+Mp8PA@mail.gmail.com>
+ <4d421941-4508-49f2-a1dc-a9f27d075982@kernel.org>
+Content-Language: en-US
+Autocrypt: addr=krzk@kernel.org; keydata=
+ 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
+In-Reply-To: <4d421941-4508-49f2-a1dc-a9f27d075982@kernel.org>
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 7bit
+
+On 03/10/2026 16:13, Krzysztof Kozlowski wrote:
+> On 02/10/2026 14:41, Peter Griffin wrote:
+>>>
+>>> +               pmu_intr_gen: syscon@11870000 {
+>>> +                       compatible = "samsung,exynos850-pmu-intr-gen", "syscon";
+>>> +                       reg = <0x11870000 0x10000>;
+>>> +               };
+>>> +
+>>
+>> Since you are now creating your own custom regmap in exynos-pmu you
+>> should drop the syscon compatible here. That should avoid syscon.c
+>> ever creating an MMIO regmap (with the wrong spinlock). I've copied
+>> some of the commit text from my commit
+> 
+> Yes, there should be no syscon fallback.
+
+... although not here, but for existing PMU node.
+
+Best regards,
+Krzysztof
+
+From mboxrd@z Thu Jan  1 00:00:00 1970
+Received: from smtp.kernel.org (aws-us-west-2-korg-mail-alma10-1.taild15c8.ts.net [100.103.45.18])
+	(using TLSv1.2 with cipher ECDHE-RSA-AES256-GCM-SHA384 (256/256 bits))
+	(No client certificate requested)
+	by smtp.subspace.kernel.org (Postfix) with ESMTPS id BE96F233947;
+	Sat,  3 Oct 2026 14:20:57 +0000 (UTC)
+Authentication-Results: smtp.subspace.kernel.org; arc=none smtp.client-ip=100.103.45.18
+ARC-Seal: i=1; a=rsa-sha256; d=subspace.kernel.org; s=arc-20240116;
+	t=1791037258; cv=none; b=qBkbqi6xSGLazuYwyJL+FKJd7vEqx2+DQiTi9whKmTqlQJGXTdp3CPs03CBej6Sug+/EuFGRZGejrGsEYSc3mXCfwmIDMeEZcS4BelfFiTxDCQu/jE/lai3mWACXDvE0OKXwGSnXg3RGh87SdweD76m8je6sYDMKeyByiS5/TH0=
+ARC-Message-Signature: i=1; a=rsa-sha256; d=subspace.kernel.org;
+	s=arc-20240116; t=1791037258; c=relaxed/simple;
+	bh=CdrDd7JPK9elI96Wjy/u4uu8qHnkL0bVpKh7QfklLtM=;
+	h=Message-ID:Date:MIME-Version:Subject:To:Cc:References:From:
+	 In-Reply-To:Content-Type; b=h55hnp3XUKU/cp87UC1MF284wNwikkayz+SbPlzQT0gQFSFO38I2NGFLq/h8v0d1+lA333vf+DUwSuiVlZLcwLDuPBQMCc3on1f/Sh9vfvHBs6AQc3ThV85p8xadOuqG6cQooMraH3msamsMrrN3OuHPKwzQRI+ebQLDojJyD2I=
+ARC-Authentication-Results: i=1; smtp.subspace.kernel.org; dkim=pass (2048-bit key) header.d=kernel.org header.i=@kernel.org header.b=jZnE2ebG; arc=none smtp.client-ip=100.103.45.18
+Authentication-Results: smtp.subspace.kernel.org;
+	dkim=pass (2048-bit key) header.d=kernel.org header.i=@kernel.org header.b="jZnE2ebG"
+Received: by smtp.kernel.org (Postfix) with ESMTPSA id 0FEE91F0089B;
+	Sat,  3 Oct 2026 14:20:53 +0000 (UTC)
+DKIM-Signature: v=1; a=rsa-sha256; c=relaxed/relaxed; d=kernel.org;
+	s=k20260515; t=1791037257;
+	bh=ow6apkaIyJs+FJhaTHcJqis3ptHtMY0hpYCLPyEYvBw=;
+	h=Date:Subject:To:Cc:References:From:In-Reply-To;
+	b=jZnE2ebG5Q5iRuzUbWhR6ZpShVXxpL3k3mKvs+n23LBhgbiNJ67ZQDxiUbubyO9Qm
+	 BN0jjC/N1ewjIvCt6cwN0hGj/FqFovykTF1MAZ3KZ+t3WKtFyhodhT1x3yyl7HAIcK
+	 i0eTfoIOOI7t7TBGUkubGf6PVzM7CrkFacOHzESN/8FMD7Do6UQZqPM8k+NTOsTQ/a
+	 IZh45UZhIF4MGpOnMt6hAxWf9uGAVPZDJxMfRc0dmv0vq8OmqyHGXbrmjv04dUD9CY
+	 bLWAEP7lBv0DexqBwkWh9ZT/A/92hGp/duhbbC1geE3/CTr6KiLMf9ufLkaTZI7aeF
+	 kWEyJwqZxHzPQ==
+Message-ID: <c60662ba-f36c-4f6e-a6d6-289ca8c9286f@kernel.org>
+Date: Sat, 3 Oct 2026 16:20:52 +0200
+Precedence: bulk
+X-Mailing-List: devicetree@vger.kernel.org
+List-Id: <devicetree.vger.kernel.org>
+List-Subscribe: <mailto:devicetree+subscribe@vger.kernel.org>
+List-Unsubscribe: <mailto:devicetree+unsubscribe@vger.kernel.org>
+MIME-Version: 1.0
+User-Agent: Mozilla Thunderbird
+Subject: Re: [PATCH v7 4/6] soc: samsung: exynos-pmu: add Exynos850 CPU
+ hotplug support
+To: Alexey Klimov <alexey.klimov@linaro.org>,
+ Sam Protsenko <semen.protsenko@linaro.org>,
+ linux-samsung-soc@vger.kernel.org, Peter Griffin <peter.griffin@linaro.org>
+Cc: =?UTF-8?Q?Andr=C3=A9_Draszik?= <andre.draszik@linaro.org>,
+ Tudor Ambarus <tudor.ambarus@linaro.org>, Rob Herring <robh@kernel.org>,
+ Krzysztof Kozlowski <krzk+dt@kernel.org>, Conor Dooley
+ <conor+dt@kernel.org>, Alim Akhtar <alim.akhtar@samsung.com>,
+ Henrik Grimler <henrik@grimler.se>, linux-arm-kernel@lists.infradead.org,
+ devicetree@vger.kernel.org, linux-kernel@vger.kernel.org
+References: <20260930-exynos850-cpuhotplug-v7-0-203245826333@linaro.org>
+ <20260930-exynos850-cpuhotplug-v7-4-203245826333@linaro.org>
+From: Krzysztof Kozlowski <krzk@kernel.org>
+Content-Language: en-US
+Autocrypt: addr=krzk@kernel.org; keydata=
+ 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
+In-Reply-To: <20260930-exynos850-cpuhotplug-v7-4-203245826333@linaro.org>
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 7bit
+
+On 30/09/2026 02:12, Alexey Klimov wrote:
+> Add cpuhotplug support for Exynos850 platforms. This SoC requires
+
+Since I expect v8 due to DTS change, one nit below.
+
+
+>  		/* let syscon create mmio regmap */
+>  		regmap = syscon_node_to_regmap(dev->of_node);
+> diff --git a/drivers/soc/samsung/exynos-pmu.h b/drivers/soc/samsung/exynos-pmu.h
+> index 733e188fa2b1..4ecbf53cd4f7 100644
+> --- a/drivers/soc/samsung/exynos-pmu.h
+> +++ b/drivers/soc/samsung/exynos-pmu.h
+> @@ -104,6 +104,7 @@ extern const struct exynos_pmu_data exynos5250_pmu_data;
+>  extern const struct exynos_pmu_data exynos5420_pmu_data;
+>  #endif
+>  extern const struct exynos_pmu_data gs101_pmu_data;
+> +extern const struct exynos_pmu_data exynos850_pmu_data;
+
+Before gs101. Don't add to the end of such lists.
+
+
+Best regards,
+Krzysztof
+
+

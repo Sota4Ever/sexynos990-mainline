@@ -1,0 +1,447 @@
+From mboxrd@z Thu Jan  1 00:00:00 1970
+Authentication-Results: smtp.subspace.kernel.org; arc=none smtp.remote-ip=217.70.183.196
+ARC-Seal: i=1; d=subspace.kernel.org; s=arc20261015; a=rsa-sha256; cv=none;
+	t=1796516111;
+	b=e4JEXs/wuqtYwgynY0RUC6EHjg5SZ41s27N+8aylZ5y5NmeJCVPv7o074hrzXT9Am4+/
+	 gJItV/e3WX8HQqfhBvgDoJcbVFBUMivfJ+I1EFA+6omSGac7DooVWYw7yIQTynSQ0Q6FG
+	 KhQz9KancCJHz78RFyc80JIWIE4v+1QKtB10Vht5LBJI04IoaESjSohXpGACpX/A9YMJh
+	 xkmfS0JuZpcOzMDhIVWKHWZ2AzsU7tj4PK5QXtvlpPklZr4jZNCLAHWRyzOdAD1aIKIco
+	 Rlwm0P9yvOSXpbga8cxYqGsJ/jmk2fkQR37l7YFLqVudLzj6OIE2tyajlAKe+PQC5DQ==
+ARC-Message-Signature: i=1; d=subspace.kernel.org; s=arc20261015;
+	a=rsa-sha256; c=relaxed/relaxed; t=1796516111;
+	h=DMARC-Filter:Received:DKIM-Signature:Date:From:To:Cc:Subject:
+	 Message-ID:References:MIME-Version:Content-Type:Content-Disposition:
+	 Content-Transfer-Encoding:In-Reply-To:X-GND-Sasl:X-GND-Score:
+	 X-GND-Cause:X-GND-State;
+	bh=At93Iwhp9mXVix3A6cE0124ymtVjoUWrJu19/db/7zk=;
+	b=sBwP0X/hVUnduxxxxoM3fXvlmk9uAMbxVctqLpHHtA0tX10DAhHpcZ2fMKXga0LKhAeN
+	 KuSS9QyrIYr92aE/Y4eB/2SFqnOJaee3ErOkPHSxUudJ2b1AHbHGi2TtAlHoAB2Enwnln
+	 c37+4cyIkBzzw8s5BpbIOouh/gvPajfjKb/l2jRnpqZMDzxy7AQbKGtPH2EgW3CJg5U64
+	 e1vwaDrofhWgDZXogq+bVxeJa+jMzNyp9pMvM17c/NY7SQWosI3u33yCOXJMgwRN78SP7
+	 Snmf1X176bJObShY0YabqEDdp6dlUD/k0cH+RrnS/TYhlBzfu1s/zJbBf1onkpi4Duw==
+ARC-Authentication-Results: i=1; smtp.subspace.kernel.org; 
+	dmarc=pass header.from=a-marquet.fr;
+	spf=pass smtp.mailfrom=a-marquet.fr;
+	dkim=pass header.d=a-marquet.fr header.i=@a-marquet.fr header.a=rsa-sha256 header.s=gm1 header.b=P153ttzA;
+	arc=none smtp.remote-ip=217.70.183.196
+Received: from relay4-d.mail.gandi.net (relay4-d.mail.gandi.net [217.70.183.196])
+	(using TLSv1.3 with cipher TLS_AES_256_GCM_SHA384 (256/256 bits)
+	 key-exchange X25519 server-signature ECDSA (prime256v1) server-digest SHA256)
+	(No client certificate requested)
+	by smtp.subspace.kernel.org (Postfix) with ESMTPS id BD4E1606A322
+	for <linux-samsung-soc@vger.kernel.org>; Sun,  6 Dec 2026 00:15:09 +0000 (UTC)
+DMARC-Filter: OpenDMARC Filter v1.4.2 smtp.subspace.kernel.org BD4E1606A322
+Authentication-Results: smtp.subspace.kernel.org; dmarc=pass (p=none dis=none) header.from=a-marquet.fr
+Authentication-Results: smtp.subspace.kernel.org; spf=pass smtp.mailfrom=a-marquet.fr
+Authentication-Results: smtp.subspace.kernel.org;
+	dkim=pass (2048-bit key, unprotected) header.d=a-marquet.fr header.i=@a-marquet.fr header.a=rsa-sha256 header.s=gm1 header.b=P153ttzA
+Received: by mail.gandi.net (Postfix) with ESMTPSA id 34BA33EC5A;
+	Sun,  6 Dec 2026 00:15:00 +0000 (UTC)
+DKIM-Signature: v=1; a=rsa-sha256; c=relaxed/relaxed; d=a-marquet.fr;
+	s=gm1; t=1796516102;
+	h=from:from:reply-to:subject:subject:date:date:message-id:message-id:
+	 to:to:cc:cc:mime-version:mime-version:content-type:content-type:
+	 content-transfer-encoding:content-transfer-encoding:
+	 in-reply-to:in-reply-to:references:references;
+	bh=At93Iwhp9mXVix3A6cE0124ymtVjoUWrJu19/db/7zk=;
+	b=P153ttzAYMgCfdoVwFzWY0oQglzZ4VZ8CuPbvjobZGl/80M+u0+G5eS1Fy67m6bcj8lJ5G
+	PaNBl1B54ATKnse7RLkYu4nz6brDxvSxqKH7TbDDcISvBUQh7dShxuQIV0I6s7GOhkFBsN
+	tTApDa716eEj7sJXC5ZOTzJ3iLE4YwcWDL4hXr3G2yu9rmiI1cHtpgeVrNmWSJdConp3px
+	fZjintSV8pjI+twfHzmJjNw+II3ugAbsW/veRfhYE3cwH0fiyBfy/eThFrfMOAE9fBXE+g
+	7JpDSQSk7EB1lVFu50hHBhTzlQRo+Wq8++M6LQqVzN8F+3EhIe1oP5+TpjZvpA==
+Date: Sun, 6 Dec 2026 01:14:56 +0100
+From: Alexandre Marquet <tb@a-marquet.fr>
+To: Marek Szyprowski <m.szyprowski@samsung.com>
+Cc: dri-devel@lists.freedesktop.org, linux-samsung-soc@vger.kernel.org,
+	Jingoo Han <jingoohan1@gmail.com>, Inki Dae <inki.dae@samsung.com>,
+	Krzysztof Kozlowski <krzk@kernel.org>,
+	Peter Griffin <peter.griffin@linaro.org>,
+	Alim Akhtar <alim.akhtar@samsung.com>
+Subject: Re: [PATCH] drm/exynos: dp: Enable pipe clock from encoder
+ enable/disable callbacks
+Message-ID: <axSpANDNaU8AEHuq@laptop-218>
+References: <CGME20261119223849eucas1p1ead1f9ecc9bab76245a4cb6cb91d8e00@eucas1p1.samsung.com>
+ <20261119223843.3694307-1-m.szyprowski@samsung.com>
+X-Mailing-List: linux-samsung-soc@vger.kernel.org
+List-Id: <linux-samsung-soc.vger.kernel.org>
+List-Post: <mailto:linux-samsung-soc@vger.kernel.org>
+List-Help: <mailto:linux-samsung-soc+help@vger.kernel.org>
+List-Subscribe: <mailto:linux-samsung-soc+subscribe@vger.kernel.org>
+List-Unsubscribe: <mailto:linux-samsung-soc+unsubscribe@vger.kernel.org>
+List-Owner: <mailto:linux-samsung-soc+owner@vger.kernel.org>
+Precedence: list
+MIME-Version: 1.0
+Content-Type: text/plain; charset=iso-8859-1
+Content-Disposition: inline
+Content-Transfer-Encoding: 8bit
+In-Reply-To: <20261119223843.3694307-1-m.szyprowski@samsung.com>
+X-GND-Sasl: tb@a-marquet.fr
+X-GND-Score: -100
+X-GND-Cause: dmFkZTEjj7Uj/g92UCQa0QVDu2tb5lC8DNe3I2sxJjFJkxAezsvZBIVDh7BVI63sYXhx/G2yQkt6wZm+2g9R9ypXLlkkmYqwRGoMpZFZ6qi63J8Z0tdrIvCTW7j4fK+9aUMEcLCW7ybH0EsJO4f7oCsCphsUb/zjBWVBtVvfMnzIUaZNujaMUqe/8PPJBXhPFH0WofQxc4mmWF1POq8lO8oDaVGbBtnSaWXVCsgbNGopdPtWF9snbwTjdGQ/ce0S4Mc2ymrq2EC1ci3aQ/QmmpgPg0W4l3M9ma6TDQHOLw2izo3iEGxPn//kb0ONa7DiW45p2Gsa+pWZYG53s++C7T+YzmOEL0EJG6jrrLF/inIweO3ZHyoUPY0k0w1BOd0+mShjhM74kfVOLUQ9/4/zB2iLz7YrwTXpupxi/bbPeCpSTm0bOi9b3BAmhN1gkqthOw/1K7fLUzoSu5UlKaoxIgkTbXyfGp0SREFZa173lcovJm60p3wIggwu7ALlVwC6CwMsw7Gt9BZWJnPrCdljSjpvS5ODrOm7l9M4XPKEYi8lXxSymRCO7kdNu86z3lbJ2d1X+Cd5irgG0QUT1R6BLm4ArJgtd2WRlu0Q97lOruGmLgiKXnR2PcSl1nyHsdyNbAkO9IgGY9bdjAUnzVMZrx2mXT2gCBIUlw9now7qMKb7fV6GEw
+X-GND-State: clean
+
+Le Thu, Nov 19, 2026 at 11:38:42PM +0100, Marek Szyprowski a écrit :
+> The FIMD -> DP video (pipe) clock is switched from the analogix_dp
+> runtime PM callbacks through plat_data->power_on()/power_off(). This
+> only works if the DP device runtime suspends while the encoder is still
+> attached to the CRTC, i.e. synchronously from the bridge disable path,
+> and runtime resumes from the bridge enable path. Otherwise power_off()
+> bails out with -EPERM because encoder->crtc is already NULL, the FIMD
+> driver keeps its cached dp_clk_enabled state set, and after FIMD loses
+> power during system suspend the clock is never enabled again. Enabling
+> the bridge on resume then fails on Exynos5250 Snow:
+> 
+>   exynos-dp 145b0000.dp-controller: Timeout of slave video streamclk ok
+>   exynos-dp 145b0000.dp-controller: unable to config video
+>   [drm:analogix_dp_bridge_atomic_enable [analogix_dp]] *ERROR* dp commit error, ret = -110
+>   exynos-dp 145b0000.dp-controller: failed to set bridge, retry: 0
+>   ...
+>   exynos-dp 145b0000.dp-controller: too many times retry set bridge, give it up
+> 
+> This happens whenever the DP device stays runtime active across the
+> display disable, for example when runtime PM is blocked by writing "on"
+> to its power/control sysfs attribute. Since commit f2b556e3dad6 ("PM:
+> runtime: Update last_busy before calling rpm_suspend() in rpm_idle()")
+> it also happens by default, because pm_runtime_put_sync() in the bridge
+> disable path now only schedules an autosuspend after the 100ms delay and
+> the device is runtime suspended only later by
+> pm_runtime_force_suspend().
+> 
+> Tie the pipe clock to the display state instead of the DP device power
+> state: enable it from the encoder .enable callback and disable it from
+> the encoder .disable callback. The atomic helpers call them after the
+> CRTC is enabled and before the bridge enable, and after the bridge
+> disable and before the CRTC disable, so the FIMD is active, the clock
+> is running when the analogix DP configures the video input, and
+> encoder->crtc is valid in both cases. This also matches the other Exynos
+> DRM drivers, which switch the pipe clock from their enable/disable
+> callbacks.
+> 
+> Fixes: 3424e3a4f844 ("drm: bridge: analogix/dp: split exynos dp driver to bridge directory")
+> Fixes: 73f613908eb1 ("drm/bridge: analogix_dp: move platform and PHY power handling into runtime PM")
+> Closes: https://lore.kernel.org/all/av9AkwQDhB7O4wgl@google.com/
+> Signed-off-by: Marek Szyprowski <m.szyprowski@samsung.com>
+> ---
+> This patch has been developed with LLM assistance and have been tested
+> on the real Exynos5250-based Snow Chromebook device.
+> 
+> Best regards
+> Marek Szyprowski, PhD
+> Samsung R&D Institute Poland
+
+Tested-by: Alexandre Marquet <tb@a-marquet.fr>
+
+Works fine on Google Nexus 10 (using this patch as a drop-in replacement
+for PATCH 2/4 of [1].
+
+[1] https://lore.kernel.org/all/20261206-drm-misc-next-manta-auxbus-v2-0-390b739ce0db@a-marquet.fr/
+
+> ---
+>  drivers/gpu/drm/exynos/exynos_dp.c | 41 +++++++-----------------------
+>  1 file changed, 9 insertions(+), 32 deletions(-)
+> 
+> diff --git a/drivers/gpu/drm/exynos/exynos_dp.c b/drivers/gpu/drm/exynos/exynos_dp.c
+> index 4db7400c8a23..8beae1132dfa 100644
+> --- a/drivers/gpu/drm/exynos/exynos_dp.c
+> +++ b/drivers/gpu/drm/exynos/exynos_dp.c
+> @@ -32,8 +32,6 @@
+>  
+>  #include "exynos_drm_crtc.h"
+>  
+> -#define to_dp(nm)	container_of(nm, struct exynos_dp_device, nm)
+> -
+>  struct exynos_dp_device {
+>  	struct drm_encoder         encoder;
+>  	struct drm_device          *drm_dev;
+> @@ -43,39 +41,20 @@ struct exynos_dp_device {
+>  	struct analogix_dp_plat_data plat_data;
+>  };
+>  
+> -static int exynos_dp_crtc_clock_enable(struct analogix_dp_plat_data *plat_data,
+> -				bool enable)
+> -{
+> -	struct exynos_dp_device *dp = to_dp(plat_data);
+> -	struct drm_encoder *encoder = &dp->encoder;
+> -
+> -	if (!encoder->crtc)
+> -		return -EPERM;
+> -
+> -	exynos_drm_pipe_clk_enable(to_exynos_crtc(encoder->crtc), enable);
+> -
+> -	return 0;
+> -}
+> -
+> -static int exynos_dp_poweron(struct analogix_dp_plat_data *plat_data)
+> -{
+> -	return exynos_dp_crtc_clock_enable(plat_data, true);
+> -}
+> -
+> -static int exynos_dp_poweroff(struct analogix_dp_plat_data *plat_data)
+> -{
+> -	return exynos_dp_crtc_clock_enable(plat_data, false);
+> -}
+> -
+>  static void exynos_dp_mode_set(struct drm_encoder *encoder,
+>  			       struct drm_display_mode *mode,
+>  			       struct drm_display_mode *adjusted_mode)
+>  {
+>  }
+>  
+> -static void exynos_dp_nop(struct drm_encoder *encoder)
+> +static void exynos_dp_enable(struct drm_encoder *encoder)
+> +{
+> +	exynos_drm_pipe_clk_enable(to_exynos_crtc(encoder->crtc), true);
+> +}
+> +
+> +static void exynos_dp_disable(struct drm_encoder *encoder)
+>  {
+> -	/* do nothing */
+> +	exynos_drm_pipe_clk_enable(to_exynos_crtc(encoder->crtc), false);
+>  }
+>  
+>  static const struct drm_encoder_funcs exynos_dp_encoder_funcs = {
+> @@ -84,8 +63,8 @@ static const struct drm_encoder_funcs exynos_dp_encoder_funcs = {
+>  
+>  static const struct drm_encoder_helper_funcs exynos_dp_encoder_helper_funcs = {
+>  	.mode_set = exynos_dp_mode_set,
+> -	.enable = exynos_dp_nop,
+> -	.disable = exynos_dp_nop,
+> +	.enable = exynos_dp_enable,
+> +	.disable = exynos_dp_disable,
+>  };
+>  
+>  static int exynos_dp_bind(struct device *dev, struct device *master, void *data)
+> @@ -170,8 +149,6 @@ static int exynos_dp_probe(struct platform_device *pdev)
+>  
+>  	/* The remote port can be either a panel or a bridge */
+>  	dp->plat_data.dev_type = EXYNOS_DP;
+> -	dp->plat_data.power_on = exynos_dp_poweron;
+> -	dp->plat_data.power_off = exynos_dp_poweroff;
+>  	dp->plat_data.ops = &exynos_dp_ops;
+>  
+>  	dp->adp = analogix_dp_probe(dev, &dp->plat_data);
+> -- 
+> 2.43.0
+> 
+> 
+
+
+From mboxrd@z Thu Jan  1 00:00:00 1970
+Authentication-Results: smtp.subspace.kernel.org; arc=none smtp.remote-ip=210.118.77.12
+ARC-Seal: i=1; d=subspace.kernel.org; s=arc20261015; a=rsa-sha256; cv=none;
+	t=1795127934;
+	b=cabk2qLrxKms+shL6y1VDZDJd+9WDwobInNeJTJVzvQbx6DOA8PJQyL7e0bBdhAWf3V0
+	 xYNZO8OFYHgJsJoBInzFx/FS8CIfL69oi4khDp3OC4vVcd3OBZ3ePDWbEmKbH6Be+RKQ9
+	 6nJE9RtzNT1hZAEB26KOb7oS57js/e1e/csUwA3Ckwkk3hpspY7n1CYkUtckTHbS9OmRb
+	 FdeZrnsm2JGb5OPyr7oLNbhcV3bD6ytvUstm5xtNmCzBUtdmi/+1aUo0dpHu55DMOvZqM
+	 Bkvhr6lN873A6hwUhwIIegeyZ3KKppHsL2Ovl2SAZA3hAdNpb6+xttoedqUMSNf/rYQ==
+ARC-Message-Signature: i=1; d=subspace.kernel.org; s=arc20261015;
+	a=rsa-sha256; c=relaxed/relaxed; t=1795127934;
+	h=DMARC-Filter:Received:DKIM-Filter:DKIM-Signature:Received:Received:
+	 From:To:Cc:Subject:Date:Message-ID:X-Mailer:MIME-Version:
+	 Content-Transfer-Encoding:X-CMS-MailID:X-Msg-Generator:Content-Type:
+	 X-RootMTR:X-EPHeader:X-CMS-RootMailID:References;
+	bh=IyhCtPxAOxrGyki28nMoGyyI3HRHwoX1RJn1wNBIqdM=;
+	b=g+YReKkMQ6BQdQgblSk8Giu2bO5w9vkbO4C0C9fQUBMrvLDFltA7OwzImEFatAKYM1eZ
+	 XeidWdlX2opCyYG3D9ZRll7I9ahQyKhJweJWLlJRgwJj5MeWZDUD/JuTsET4lCKi4yAtG
+	 gl7WpExFbAwMeK+5vdPHMDTSIISzXceBhUw1gN/jh2zwDvA8JxCWb/CofvwYWPMacsBWq
+	 Cavn4r3w/zI71DWagQ7MbYNL0HpCVj/E4HXnh1tWob9TSSkOKNO3hrQ2EhMV68Atl6hs2
+	 +HgeRGw4A2ZgIgIQWDdG8KWoKej39UutqeVS6vDZz35UqFqsNAO3YOaLWqZwg77XGEg==
+ARC-Authentication-Results: i=1; smtp.subspace.kernel.org; 
+	dmarc=pass header.from=samsung.com;
+	spf=pass smtp.mailfrom=samsung.com;
+	dkim=pass header.d=samsung.com header.i=@samsung.com header.a=rsa-sha256 header.s=mail20170921 header.b=IU4FWGHU;
+	arc=none smtp.remote-ip=210.118.77.12
+Received: from mailout2.w1.samsung.com (mailout2.w1.samsung.com [210.118.77.12])
+	(using TLSv1.2 with cipher ECDHE-ECDSA-AES256-GCM-SHA384 (256/256 bits))
+	(No client certificate requested)
+	by smtp.subspace.kernel.org (Postfix) with ESMTPS id 1C079606A32A
+	for <linux-samsung-soc@vger.kernel.org>; Thu, 19 Nov 2026 22:38:52 +0000 (UTC)
+DMARC-Filter: OpenDMARC Filter v1.4.2 smtp.subspace.kernel.org 1C079606A32A
+Authentication-Results: smtp.subspace.kernel.org; dmarc=pass (p=none dis=none) header.from=samsung.com
+Authentication-Results: smtp.subspace.kernel.org; spf=pass smtp.mailfrom=samsung.com
+Authentication-Results: smtp.subspace.kernel.org;
+	dkim=pass (1024-bit key, unprotected) header.d=samsung.com header.i=@samsung.com header.a=rsa-sha256 header.s=mail20170921 header.b=IU4FWGHU
+Received: from eucas1p1.samsung.com (unknown [182.198.249.206])
+	by mailout2.w1.samsung.com (KnoxPortal) with ESMTP id 20261119223851euoutp02ea3a779c6f11aa7a5d98b2b4ea5245e7~pk1egu79s0813808138euoutp02b
+	for <linux-samsung-soc@vger.kernel.org>; Thu, 19 Nov 2026 22:38:50 +0000 (GMT)
+DKIM-Filter: OpenDKIM Filter v2.11.0 mailout2.w1.samsung.com 20261119223851euoutp02ea3a779c6f11aa7a5d98b2b4ea5245e7~pk1egu79s0813808138euoutp02b
+DKIM-Signature: v=1; a=rsa-sha256; c=relaxed/relaxed; d=samsung.com;
+	s=mail20170921; t=1795127931;
+	bh=IyhCtPxAOxrGyki28nMoGyyI3HRHwoX1RJn1wNBIqdM=;
+	h=From:To:Cc:Subject:Date:References:From;
+	b=IU4FWGHUfl0DbtLGw1Na3Qy++KX80T0mhcLMEqek1pq0/ZLaHPfoFZ+3YUSwtE+SM
+	 bq+ndUzSxhESdi0b8fffe6T7oZcogSWx66Yd2x8GWKmHNoViWh3nC3XnjSnWEpfQTK
+	 i5nqhOm00bF8ZypYhZh2Wdt3pa8N11HBjf1LWZQM=
+Received: from eusmtip1.samsung.com (unknown [203.254.199.221]) by
+	eucas1p1.samsung.com (KnoxPortal) with ESMTPA id
+	20261119223849eucas1p1ead1f9ecc9bab76245a4cb6cb91d8e00~pk1dY-Ne70286602866eucas1p1f;
+	Thu, 19 Nov 2026 22:38:49 +0000 (GMT)
+Received: from AMDC4653.digital.local (unknown [106.120.51.32]) by
+	eusmtip1.samsung.com (KnoxPortal) with ESMTPA id
+	20261119223849eusmtip1b6e16b1a8f5c9c9b906a997dd4b263fd~pk1c-LZqP1774617746eusmtip1e;
+	Thu, 19 Nov 2026 22:38:49 +0000 (GMT)
+From: Marek Szyprowski <m.szyprowski@samsung.com>
+To: dri-devel@lists.freedesktop.org, linux-samsung-soc@vger.kernel.org
+Cc: Marek Szyprowski <m.szyprowski@samsung.com>, Jingoo Han
+	<jingoohan1@gmail.com>, Inki Dae <inki.dae@samsung.com>, Krzysztof Kozlowski
+	<krzk@kernel.org>, Peter Griffin <peter.griffin@linaro.org>, Alim Akhtar
+	<alim.akhtar@samsung.com>
+Subject: [PATCH] drm/exynos: dp: Enable pipe clock from encoder
+ enable/disable callbacks
+Date: Thu, 19 Nov 2026 23:38:42 +0100
+Message-ID: <20261119223843.3694307-1-m.szyprowski@samsung.com>
+X-Mailer: git-send-email 2.43.0
+X-Mailing-List: linux-samsung-soc@vger.kernel.org
+List-Id: <linux-samsung-soc.vger.kernel.org>
+List-Post: <mailto:linux-samsung-soc@vger.kernel.org>
+List-Help: <mailto:linux-samsung-soc+help@vger.kernel.org>
+List-Subscribe: <mailto:linux-samsung-soc+subscribe@vger.kernel.org>
+List-Unsubscribe: <mailto:linux-samsung-soc+unsubscribe@vger.kernel.org>
+List-Owner: <mailto:linux-samsung-soc+owner@vger.kernel.org>
+Precedence: list
+MIME-Version: 1.0
+Content-Transfer-Encoding: 8bit
+X-CMS-MailID: 20261119223849eucas1p1ead1f9ecc9bab76245a4cb6cb91d8e00
+X-Msg-Generator: CA
+Content-Type: text/plain; charset="utf-8"
+X-RootMTR: 20261119223849eucas1p1ead1f9ecc9bab76245a4cb6cb91d8e00
+X-EPHeader: CA
+X-CMS-RootMailID: 20261119223849eucas1p1ead1f9ecc9bab76245a4cb6cb91d8e00
+References: <CGME20261119223849eucas1p1ead1f9ecc9bab76245a4cb6cb91d8e00@eucas1p1.samsung.com>
+
+The FIMD -> DP video (pipe) clock is switched from the analogix_dp
+runtime PM callbacks through plat_data->power_on()/power_off(). This
+only works if the DP device runtime suspends while the encoder is still
+attached to the CRTC, i.e. synchronously from the bridge disable path,
+and runtime resumes from the bridge enable path. Otherwise power_off()
+bails out with -EPERM because encoder->crtc is already NULL, the FIMD
+driver keeps its cached dp_clk_enabled state set, and after FIMD loses
+power during system suspend the clock is never enabled again. Enabling
+the bridge on resume then fails on Exynos5250 Snow:
+
+  exynos-dp 145b0000.dp-controller: Timeout of slave video streamclk ok
+  exynos-dp 145b0000.dp-controller: unable to config video
+  [drm:analogix_dp_bridge_atomic_enable [analogix_dp]] *ERROR* dp commit error, ret = -110
+  exynos-dp 145b0000.dp-controller: failed to set bridge, retry: 0
+  ...
+  exynos-dp 145b0000.dp-controller: too many times retry set bridge, give it up
+
+This happens whenever the DP device stays runtime active across the
+display disable, for example when runtime PM is blocked by writing "on"
+to its power/control sysfs attribute. Since commit f2b556e3dad6 ("PM:
+runtime: Update last_busy before calling rpm_suspend() in rpm_idle()")
+it also happens by default, because pm_runtime_put_sync() in the bridge
+disable path now only schedules an autosuspend after the 100ms delay and
+the device is runtime suspended only later by
+pm_runtime_force_suspend().
+
+Tie the pipe clock to the display state instead of the DP device power
+state: enable it from the encoder .enable callback and disable it from
+the encoder .disable callback. The atomic helpers call them after the
+CRTC is enabled and before the bridge enable, and after the bridge
+disable and before the CRTC disable, so the FIMD is active, the clock
+is running when the analogix DP configures the video input, and
+encoder->crtc is valid in both cases. This also matches the other Exynos
+DRM drivers, which switch the pipe clock from their enable/disable
+callbacks.
+
+Fixes: 3424e3a4f844 ("drm: bridge: analogix/dp: split exynos dp driver to bridge directory")
+Fixes: 73f613908eb1 ("drm/bridge: analogix_dp: move platform and PHY power handling into runtime PM")
+Closes: https://lore.kernel.org/all/av9AkwQDhB7O4wgl@google.com/
+Signed-off-by: Marek Szyprowski <m.szyprowski@samsung.com>
+---
+This patch has been developed with LLM assistance and have been tested
+on the real Exynos5250-based Snow Chromebook device.
+
+Best regards
+Marek Szyprowski, PhD
+Samsung R&D Institute Poland
+---
+ drivers/gpu/drm/exynos/exynos_dp.c | 41 +++++++-----------------------
+ 1 file changed, 9 insertions(+), 32 deletions(-)
+
+diff --git a/drivers/gpu/drm/exynos/exynos_dp.c b/drivers/gpu/drm/exynos/exynos_dp.c
+index 4db7400c8a23..8beae1132dfa 100644
+--- a/drivers/gpu/drm/exynos/exynos_dp.c
++++ b/drivers/gpu/drm/exynos/exynos_dp.c
+@@ -32,8 +32,6 @@
+ 
+ #include "exynos_drm_crtc.h"
+ 
+-#define to_dp(nm)	container_of(nm, struct exynos_dp_device, nm)
+-
+ struct exynos_dp_device {
+ 	struct drm_encoder         encoder;
+ 	struct drm_device          *drm_dev;
+@@ -43,39 +41,20 @@ struct exynos_dp_device {
+ 	struct analogix_dp_plat_data plat_data;
+ };
+ 
+-static int exynos_dp_crtc_clock_enable(struct analogix_dp_plat_data *plat_data,
+-				bool enable)
+-{
+-	struct exynos_dp_device *dp = to_dp(plat_data);
+-	struct drm_encoder *encoder = &dp->encoder;
+-
+-	if (!encoder->crtc)
+-		return -EPERM;
+-
+-	exynos_drm_pipe_clk_enable(to_exynos_crtc(encoder->crtc), enable);
+-
+-	return 0;
+-}
+-
+-static int exynos_dp_poweron(struct analogix_dp_plat_data *plat_data)
+-{
+-	return exynos_dp_crtc_clock_enable(plat_data, true);
+-}
+-
+-static int exynos_dp_poweroff(struct analogix_dp_plat_data *plat_data)
+-{
+-	return exynos_dp_crtc_clock_enable(plat_data, false);
+-}
+-
+ static void exynos_dp_mode_set(struct drm_encoder *encoder,
+ 			       struct drm_display_mode *mode,
+ 			       struct drm_display_mode *adjusted_mode)
+ {
+ }
+ 
+-static void exynos_dp_nop(struct drm_encoder *encoder)
++static void exynos_dp_enable(struct drm_encoder *encoder)
++{
++	exynos_drm_pipe_clk_enable(to_exynos_crtc(encoder->crtc), true);
++}
++
++static void exynos_dp_disable(struct drm_encoder *encoder)
+ {
+-	/* do nothing */
++	exynos_drm_pipe_clk_enable(to_exynos_crtc(encoder->crtc), false);
+ }
+ 
+ static const struct drm_encoder_funcs exynos_dp_encoder_funcs = {
+@@ -84,8 +63,8 @@ static const struct drm_encoder_funcs exynos_dp_encoder_funcs = {
+ 
+ static const struct drm_encoder_helper_funcs exynos_dp_encoder_helper_funcs = {
+ 	.mode_set = exynos_dp_mode_set,
+-	.enable = exynos_dp_nop,
+-	.disable = exynos_dp_nop,
++	.enable = exynos_dp_enable,
++	.disable = exynos_dp_disable,
+ };
+ 
+ static int exynos_dp_bind(struct device *dev, struct device *master, void *data)
+@@ -170,8 +149,6 @@ static int exynos_dp_probe(struct platform_device *pdev)
+ 
+ 	/* The remote port can be either a panel or a bridge */
+ 	dp->plat_data.dev_type = EXYNOS_DP;
+-	dp->plat_data.power_on = exynos_dp_poweron;
+-	dp->plat_data.power_off = exynos_dp_poweroff;
+ 	dp->plat_data.ops = &exynos_dp_ops;
+ 
+ 	dp->adp = analogix_dp_probe(dev, &dp->plat_data);
+-- 
+2.43.0
+
+

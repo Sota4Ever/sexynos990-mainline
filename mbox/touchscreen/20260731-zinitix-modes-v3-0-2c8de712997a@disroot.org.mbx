@@ -1,0 +1,1262 @@
+From mboxrd@z Thu Jan  1 00:00:00 1970
+Received: from layka.disroot.org (layka.disroot.org [178.21.23.139])
+	(using TLSv1.2 with cipher ECDHE-RSA-AES128-GCM-SHA256 (128/128 bits))
+	(No client certificate requested)
+	by smtp.subspace.kernel.org (Postfix) with ESMTPS id B6DD0388E7A;
+	Thu, 30 Jul 2026 20:18:55 +0000 (UTC)
+Authentication-Results: smtp.subspace.kernel.org; arc=none smtp.client-ip=178.21.23.139
+ARC-Seal: i=1; a=rsa-sha256; d=subspace.kernel.org; s=arc-20240116;
+	t=1785442737; cv=none; b=NzWpVLIapaPs1YoBS1diNKYXvi8WGvxtO3e1UZbRRBRVfvitQQyPIe2xhm4foUlqJO9QZ6XRsJMpNdmzVpjSrxa1JMoZ713bR0OKZ10MbydEKFUH8AyWTqBwgYwnEvIudptYnJIWK1ACExInR22h/2p9l3Kt6MHcq1aN+X+MEOk=
+ARC-Message-Signature: i=1; a=rsa-sha256; d=subspace.kernel.org;
+	s=arc-20240116; t=1785442737; c=relaxed/simple;
+	bh=kS07rs8jAWlfe7B/LvYSaMcoT0php0+PprTpBsh9mz0=;
+	h=From:Subject:Date:Message-Id:MIME-Version:Content-Type:To:Cc; b=lCmucU7asLVq3cZCfwasS03FC+yjyO/+RKDMt9sn9J5DYHbHk6Klokwbcp/Rw8n2tpjaRATtP3xtZUDjcnL5VQylrV/VTs1CBBmK0ElxDGKLfvJP3inYQHOeVh+/hGqJvO1lioJV8tp3q5BbwZojdh6keKEMtQ3T93Wtegkr3fs=
+ARC-Authentication-Results: i=1; smtp.subspace.kernel.org; dmarc=pass (p=reject dis=none) header.from=disroot.org; spf=pass smtp.mailfrom=disroot.org; dkim=pass (2048-bit key) header.d=disroot.org header.i=@disroot.org header.b=VyGQHtVQ; arc=none smtp.client-ip=178.21.23.139
+Authentication-Results: smtp.subspace.kernel.org; dmarc=pass (p=reject dis=none) header.from=disroot.org
+Authentication-Results: smtp.subspace.kernel.org; spf=pass smtp.mailfrom=disroot.org
+Authentication-Results: smtp.subspace.kernel.org;
+	dkim=pass (2048-bit key) header.d=disroot.org header.i=@disroot.org header.b="VyGQHtVQ"
+Received: from mail01.layka.lan (localhost [127.0.0.1])
+	by disroot.org (Postfix) with ESMTP id 014BD41C0E;
+	Thu, 30 Jul 2026 22:18:54 +0200 (CEST)
+X-Virus-Scanned: SPAM Filter at disroot.org
+Received: from layka.disroot.org ([127.0.0.1])
+ by localhost (disroot.org [127.0.0.1]) (amavis, port 10024) with ESMTP
+ id DWGMjAyJ6sSe; Thu, 30 Jul 2026 22:18:53 +0200 (CEST)
+DKIM-Signature: v=1; a=rsa-sha256; c=relaxed/simple; d=disroot.org; s=mail;
+	t=1785442733; bh=kS07rs8jAWlfe7B/LvYSaMcoT0php0+PprTpBsh9mz0=;
+	h=From:Subject:Date:To:Cc;
+	b=VyGQHtVQCiAKAqO4qzEvPg4T0GQUPVQUbWPMcarK+8avEWPCr75UxxvuP6C998Wdb
+	 W61i0LO9yuaEiQds3TeRc9CYPJwTP1zxQcK3OZ/Lj6pVu8itIYWfO8s0J52MGhckls
+	 iDiz6E32M9U7VE3Lh4xckLVFhvwg/IGaIy8lRZdWje5HbFsAxp9HzE89tV6z5iu9Px
+	 6e5CdaucoEMwtmA1KgV9cX4VIxIXF6S5Ld1AgxXX+Z/mPFgXmsbazXDL1Ig1Dxa5OZ
+	 4c1QESLRRV227ZvttJfhZAN4z7IltOaxMfyyAF2USnoAOQM/l9y+0kjZYliLwqHh0A
+	 /YzlVWCnHXwRg==
+From: Kaustabh Chakraborty <kauschluss@disroot.org>
+Subject: [PATCH v3 0/5] Support zinitix touch modes 0 and 1, dt changes to
+ Galaxy J6 (j6lte)
+Date: Fri, 31 Jul 2026 01:48:33 +0530
+Message-Id: <20260731-zinitix-modes-v3-0-2c8de712997a@disroot.org>
+Precedence: bulk
+X-Mailing-List: devicetree@vger.kernel.org
+List-Id: <devicetree.vger.kernel.org>
+List-Subscribe: <mailto:devicetree+subscribe@vger.kernel.org>
+List-Unsubscribe: <mailto:devicetree+unsubscribe@vger.kernel.org>
+MIME-Version: 1.0
+Content-Type: text/plain; charset="utf-8"
+Content-Transfer-Encoding: 7bit
+X-B4-Tracking: v=1; b=H4sIAAAAAAAC/12Nyw6CMBQFf8V0bU0fBKgr/8O4gPYWronUtLVBC
+ f8uxZgoy0nOzJlIAI8QyHE3EQ8JA7phAbnfEd03QwcUzcJEMFGySkj6wgEjjvTmDASqdGEKplo
+ FIMni3D1YHNfe+fLh8GivoGOO5EWPITr/XA8Tz7tvu9i0E6eM2tLYytRlU1f1yWDwzsWD8x3J9
+ SR+fMm3vsi+BQFaNYpJ/u/P8/wG/jIQ4P4AAAA=
+X-Change-ID: 20260723-zinitix-modes-9c4d409b9ee3
+To: Dmitry Torokhov <dmitry.torokhov@gmail.com>, 
+ Rob Herring <robh@kernel.org>, Krzysztof Kozlowski <krzk+dt@kernel.org>, 
+ Conor Dooley <conor+dt@kernel.org>, Michael Srba <Michael.Srba@seznam.cz>, 
+ Linus Walleij <linusw@kernel.org>, Peter Griffin <peter.griffin@linaro.org>, 
+ Alim Akhtar <alim.akhtar@samsung.com>
+Cc: linux-input@vger.kernel.org, linux-kernel@vger.kernel.org, 
+ devicetree@vger.kernel.org, linux-arm-kernel@lists.infradead.org, 
+ linux-samsung-soc@vger.kernel.org, 
+ Kaustabh Chakraborty <kauschluss@disroot.org>, 
+ Krzysztof Kozlowski <krzysztof.kozlowski@oss.qualcomm.com>
+
+The zinitix family of touchscreens support at least three modes, called
+0, 1, and 2. At least some digitizers (including, but not limited to
+ZT7548) are able to support multiple modes. Currently, the driver in
+linux supports mode 2 only. This series aims to add support for modes 0
+and 1, accompanied with necessary architectural changes.
+
+Among other things, perhaps the biggest difference between multiple
+modes is how the touch report schema is laid out. Modes may skip
+reporting certain properties such as touch width and pressure. For more
+implementation details, the android driver [1] can be referred to, which
+was also the primary reference material for these changes.
+
+The last patch is for the Samsung Galaxy J6 (samsung-j6lte), which has a
+zinitix touchscreen digitizer. By default, mode 2 is assumed for the
+touchscreen, however the downstream kernel driver [1] for this device
+uses mode 0 by default. This creates an issue with aftermarket
+digitizers where mode 2 implementation isn't available simply because
+it's not required by the driver downstream.
+
+This last patch needs to be accepted into next only when the former
+patches are in next.  
+
+[1] https://github.com/samsungexynos7870/android_kernel_samsung_exynos7870/blob/master/drivers/input/touchscreen/zinitix/zinitix_zt75xx_ts.c
+
+Signed-off-by: Kaustabh Chakraborty <kauschluss@disroot.org>
+---
+Changes in v3:
+- Add missing review trailers from v1
+- Link to v2: https://patch.msgid.link/20260731-zinitix-modes-v2-0-ffe2ec9a9031@disroot.org
+
+Changes in v2:
+- Change condition for calling zinitix_report_finger() (Dmitry Torokhov)
+- Use function pointer for read_status_mode* switching (Dmitry Torokhov)
+- Link to v1: https://patch.msgid.link/20260724-zinitix-modes-v1-0-f6df7d86a878@disroot.org
+
+---
+Kaustabh Chakraborty (5):
+      Input: zinitix - check all available fingers for every touch event
+      Input: zinitix - do not ignore non-moving fingers
+      Input: zinitix - add support for modes 0 and 1
+      dt-bindings: input/ts/zinitix: document mode 0
+      arm64: dts: exynos7870-j6lte: set mode 0 as default for zinitix touchscreen
+
+ .../bindings/input/touchscreen/zinitix,bt400.yaml  |   4 +-
+ arch/arm64/boot/dts/exynos/exynos7870-j6lte.dts    |   2 +
+ drivers/input/touchscreen/zinitix.c                | 141 +++++++++++++++++++--
+ 3 files changed, 132 insertions(+), 15 deletions(-)
+---
+base-commit: 290aaf24a551d5a0dce037e3fab30820f9113a10
+change-id: 20260723-zinitix-modes-9c4d409b9ee3
+
+Best regards,
+--  
+Kaustabh Chakraborty <kauschluss@disroot.org>
+
+
+From mboxrd@z Thu Jan  1 00:00:00 1970
+Received: from layka.disroot.org (layka.disroot.org [178.21.23.139])
+	(using TLSv1.2 with cipher ECDHE-RSA-AES128-GCM-SHA256 (128/128 bits))
+	(No client certificate requested)
+	by smtp.subspace.kernel.org (Postfix) with ESMTPS id CA729342509;
+	Thu, 30 Jul 2026 20:19:04 +0000 (UTC)
+Authentication-Results: smtp.subspace.kernel.org; arc=none smtp.client-ip=178.21.23.139
+ARC-Seal: i=1; a=rsa-sha256; d=subspace.kernel.org; s=arc-20240116;
+	t=1785442746; cv=none; b=UY76UWa4f0aFhPnEO0Q9FpHlZ26vbTRn//klFhdDQHL3FegI/0510lJw+9sR8CI4O072kYH7EuOXQIJhtiMqvqdDxMq/2aSZ4XjurP4rbLNNLxi4S1D/Bn58080eqcKjf7qR4nY9CSf+BMHwZd1jRypGAXSBes83oDFohgOU01g=
+ARC-Message-Signature: i=1; a=rsa-sha256; d=subspace.kernel.org;
+	s=arc-20240116; t=1785442746; c=relaxed/simple;
+	bh=yNCQ1hJmfPMg6tm7gbrV3yC9T9Hq5gOQ1U8UmvOOz90=;
+	h=From:Date:Subject:MIME-Version:Content-Type:Message-Id:References:
+	 In-Reply-To:To:Cc; b=YM1uyU/8u1HV7UEI2LGKHz7rocnq8W0vbtcWy5b4QDEb09YqMHmGSRa+mYSxo5yAod/uF+9fi7P1+RG5M29dxBgL2M7x5qMha4bWhnSs9wvojn1Cc9G/hMRRcLTC2EGn27CuSlYJaAyaRo4qEwGTinUeINEwDjaGlDH6VThuY7Y=
+ARC-Authentication-Results: i=1; smtp.subspace.kernel.org; dmarc=pass (p=reject dis=none) header.from=disroot.org; spf=pass smtp.mailfrom=disroot.org; dkim=pass (2048-bit key) header.d=disroot.org header.i=@disroot.org header.b=hFQWubHy; arc=none smtp.client-ip=178.21.23.139
+Authentication-Results: smtp.subspace.kernel.org; dmarc=pass (p=reject dis=none) header.from=disroot.org
+Authentication-Results: smtp.subspace.kernel.org; spf=pass smtp.mailfrom=disroot.org
+Authentication-Results: smtp.subspace.kernel.org;
+	dkim=pass (2048-bit key) header.d=disroot.org header.i=@disroot.org header.b="hFQWubHy"
+Received: from mail01.layka.lan (localhost [127.0.0.1])
+	by disroot.org (Postfix) with ESMTP id 42DAB41BF9;
+	Thu, 30 Jul 2026 22:19:03 +0200 (CEST)
+X-Virus-Scanned: SPAM Filter at disroot.org
+Received: from layka.disroot.org ([127.0.0.1])
+ by localhost (disroot.org [127.0.0.1]) (amavis, port 10024) with ESMTP
+ id 1LqmO0BPDn1u; Thu, 30 Jul 2026 22:19:02 +0200 (CEST)
+DKIM-Signature: v=1; a=rsa-sha256; c=relaxed/simple; d=disroot.org; s=mail;
+	t=1785442742; bh=yNCQ1hJmfPMg6tm7gbrV3yC9T9Hq5gOQ1U8UmvOOz90=;
+	h=From:Date:Subject:References:In-Reply-To:To:Cc;
+	b=hFQWubHyG0kSWo53cQqAp3j8UF3NNzWq7DjonbJi9vN0LkTqCKAAYJ5JG6dekLxEW
+	 5GBND5ux/trHPDypMFhVA+OUfHfDEP/86w5A1xoEjDI3etkXgNvgI1780l3K53eQaH
+	 dksZZrdrOqec1verdz8RPZS6p6g+H1LNisctlX0tP64QVpfdu2e9bTdXrB2mIonz//
+	 Hh9YFFjC8D1obQucyngaszKA3RsNu2nG/j37zJJXxZZ9SBaAG4eYQQugUijig+MFxZ
+	 TTa6z28POU0EqGOs5TUIyB5Rsg7hbGpQpWdVbqGe17cANs+lnCxWgsa3rnJP+spp+G
+	 /DmQi+PsK8daQ==
+From: Kaustabh Chakraborty <kauschluss@disroot.org>
+Date: Fri, 31 Jul 2026 01:48:34 +0530
+Subject: [PATCH v3 1/5] Input: zinitix - check all available fingers for
+ every touch event
+Precedence: bulk
+X-Mailing-List: devicetree@vger.kernel.org
+List-Id: <devicetree.vger.kernel.org>
+List-Subscribe: <mailto:devicetree+subscribe@vger.kernel.org>
+List-Unsubscribe: <mailto:devicetree+unsubscribe@vger.kernel.org>
+MIME-Version: 1.0
+Content-Type: text/plain; charset="utf-8"
+Content-Transfer-Encoding: 7bit
+Message-Id: <20260731-zinitix-modes-v3-1-2c8de712997a@disroot.org>
+References: <20260731-zinitix-modes-v3-0-2c8de712997a@disroot.org>
+In-Reply-To: <20260731-zinitix-modes-v3-0-2c8de712997a@disroot.org>
+To: Dmitry Torokhov <dmitry.torokhov@gmail.com>, 
+ Rob Herring <robh@kernel.org>, Krzysztof Kozlowski <krzk+dt@kernel.org>, 
+ Conor Dooley <conor+dt@kernel.org>, Michael Srba <Michael.Srba@seznam.cz>, 
+ Linus Walleij <linusw@kernel.org>, Peter Griffin <peter.griffin@linaro.org>, 
+ Alim Akhtar <alim.akhtar@samsung.com>
+Cc: linux-input@vger.kernel.org, linux-kernel@vger.kernel.org, 
+ devicetree@vger.kernel.org, linux-arm-kernel@lists.infradead.org, 
+ linux-samsung-soc@vger.kernel.org, 
+ Kaustabh Chakraborty <kauschluss@disroot.org>
+
+When this initial driver was first added to tree, that is, in commit
+26822652c85e ("Input: add zinitix touchscreen driver"), the touch_event
+struct had a field called finger_cnt. It was supposed to report how many
+fingers are touching the screen.
+
+But then, in commit e941dc13fd37 ("Input: zinitix - do not report shadow
+fingers"), some touchscreens reportedly exposed a bit mask for the
+fingers, instead of the count. So the code was changed to bitwise
+iteration.
+
+With my testing on the ZT7548 touchscreen of the Galaxy J6, I find the
+former to be true. This shows that there's two valid methods depending
+on what hardware the driver is made to work on.
+
+One solution is to implement both methods, and use some flag to select
+between the two. However, this introduces more implementation overhead,
+and a possibility of regression on devices the driver is expected to work.
+
+Instead, unconditionally check all fingers. The finger_mask field is now
+left unused, thus serving as padding bytes in the struct. For each
+finger, zinitix_report_finger() is called if the status reports the
+SUB_BIT_EXIST bit, so phantom fingers are not going to be a thing.
+
+Moreover, the android driver [1] does exactly that, so it's a tried
+method of implementation.
+
+Link: https://android.googlesource.com/kernel/bcm/+/23d376ef33aa4c500a5ea24a290f029d5f8e2de3/drivers/input/touchscreen/zinitix_touch.c#1942 [1]
+Reviewed-by: Linus Walleij <linusw@kernel.org>
+Signed-off-by: Kaustabh Chakraborty <kauschluss@disroot.org>
+---
+ drivers/input/touchscreen/zinitix.c | 4 +---
+ 1 file changed, 1 insertion(+), 3 deletions(-)
+
+diff --git a/drivers/input/touchscreen/zinitix.c b/drivers/input/touchscreen/zinitix.c
+index 0c36765bd79f..3421b8ffb19b 100644
+--- a/drivers/input/touchscreen/zinitix.c
++++ b/drivers/input/touchscreen/zinitix.c
+@@ -445,7 +445,6 @@ static irqreturn_t zinitix_ts_irq_handler(int irq, void *bt541_handler)
+ 	struct bt541_ts_data *bt541 = bt541_handler;
+ 	struct i2c_client *client = bt541->client;
+ 	struct touch_event touch_event;
+-	unsigned long finger_mask;
+ 	__le16 icon_events;
+ 	int error;
+ 	int i;
+@@ -470,8 +469,7 @@ static irqreturn_t zinitix_ts_irq_handler(int irq, void *bt541_handler)
+ 		zinitix_report_keys(bt541, le16_to_cpu(icon_events));
+ 	}
+ 
+-	finger_mask = touch_event.finger_mask;
+-	for_each_set_bit(i, &finger_mask, MAX_SUPPORTED_FINGER_NUM) {
++	for (i = 0; i < MAX_SUPPORTED_FINGER_NUM; i++) {
+ 		const struct point_coord *p = &touch_event.point_coord[i];
+ 
+ 		/* Only process contacts that are actually reported */
+
+-- 
+2.54.0
+
+
+From mboxrd@z Thu Jan  1 00:00:00 1970
+Received: from layka.disroot.org (layka.disroot.org [178.21.23.139])
+	(using TLSv1.2 with cipher ECDHE-RSA-AES128-GCM-SHA256 (128/128 bits))
+	(No client certificate requested)
+	by smtp.subspace.kernel.org (Postfix) with ESMTPS id 9DCC2342509;
+	Thu, 30 Jul 2026 20:19:14 +0000 (UTC)
+Authentication-Results: smtp.subspace.kernel.org; arc=none smtp.client-ip=178.21.23.139
+ARC-Seal: i=1; a=rsa-sha256; d=subspace.kernel.org; s=arc-20240116;
+	t=1785442755; cv=none; b=QjAX/vPSQ2ORyTEadqb27dS/8tolp2GLfpFqbVU9WfG/Ih/hQsbWVErQsCYIIpIBtGAWkHkHV9R61/GmqtZLDRGSmvkbfkvSJTb9ixqCmRRr/mI8l6E/HZBo3njL9QRuMPI3lb0qEViFq3skeA0VeBbshruqOUlkT+cgrhBLuGc=
+ARC-Message-Signature: i=1; a=rsa-sha256; d=subspace.kernel.org;
+	s=arc-20240116; t=1785442755; c=relaxed/simple;
+	bh=5OosL7UAzAlw+AfOM4QcdD9qlKoevvkWJfZrS6zvBNQ=;
+	h=From:Date:Subject:MIME-Version:Content-Type:Message-Id:References:
+	 In-Reply-To:To:Cc; b=a5/HWJdIcNNapvoJsBrNx1/Y3MtJWfvU7lGiemTB9zcCOLT61r6FSm11cV4s41E+GmktotFNfvjtq1dB9SIZasHyl0gm3fVUBt7gpobMfEHqndMQcW5KciGdFb36stawcoLUHcVPXhqs5OtJblD0UPdLcPY6opKQb87v45fRo0o=
+ARC-Authentication-Results: i=1; smtp.subspace.kernel.org; dmarc=pass (p=reject dis=none) header.from=disroot.org; spf=pass smtp.mailfrom=disroot.org; dkim=pass (2048-bit key) header.d=disroot.org header.i=@disroot.org header.b=Ewe99sfk; arc=none smtp.client-ip=178.21.23.139
+Authentication-Results: smtp.subspace.kernel.org; dmarc=pass (p=reject dis=none) header.from=disroot.org
+Authentication-Results: smtp.subspace.kernel.org; spf=pass smtp.mailfrom=disroot.org
+Authentication-Results: smtp.subspace.kernel.org;
+	dkim=pass (2048-bit key) header.d=disroot.org header.i=@disroot.org header.b="Ewe99sfk"
+Received: from mail01.layka.lan (localhost [127.0.0.1])
+	by disroot.org (Postfix) with ESMTP id 2AB1C41B26;
+	Thu, 30 Jul 2026 22:19:13 +0200 (CEST)
+X-Virus-Scanned: SPAM Filter at disroot.org
+Received: from layka.disroot.org ([127.0.0.1])
+ by localhost (disroot.org [127.0.0.1]) (amavis, port 10024) with ESMTP
+ id Q4j9SEw-Bkvx; Thu, 30 Jul 2026 22:19:12 +0200 (CEST)
+DKIM-Signature: v=1; a=rsa-sha256; c=relaxed/simple; d=disroot.org; s=mail;
+	t=1785442752; bh=5OosL7UAzAlw+AfOM4QcdD9qlKoevvkWJfZrS6zvBNQ=;
+	h=From:Date:Subject:References:In-Reply-To:To:Cc;
+	b=Ewe99sfkvWSZXTNSu3ln2Uho22qPWxPzZK5pkAfcK4GjyMJm7ipEuSqnlTxwhnzTV
+	 EuWrjy1SVA8+z+sSyzlP4yDXvbphbPtU7T17aANDh6s0qHmx7ACGjQuQgQCdS/5cw2
+	 pqxwUDrptkzRJnbW4D5ZAQ8STWhRT2lNqL+p1Tv8Je+ZLn6eQ69YrGesksfw/93D06
+	 cnKC/0CO0SXqo101L1CY9b/YoL1xtQABdc0RHBwFBM8D0K+nABbiWSNGwpeFnElEpw
+	 fAH9nFvNLyzta2MwW97RlFPiV4GAkYL+920fXs189RJIM7xpODQJrQm9rUEoDH6dUV
+	 bxbtlQ5ZL5xog==
+From: Kaustabh Chakraborty <kauschluss@disroot.org>
+Date: Fri, 31 Jul 2026 01:48:35 +0530
+Subject: [PATCH v3 2/5] Input: zinitix - do not ignore non-moving fingers
+Precedence: bulk
+X-Mailing-List: devicetree@vger.kernel.org
+List-Id: <devicetree.vger.kernel.org>
+List-Subscribe: <mailto:devicetree+subscribe@vger.kernel.org>
+List-Unsubscribe: <mailto:devicetree+unsubscribe@vger.kernel.org>
+MIME-Version: 1.0
+Content-Type: text/plain; charset="utf-8"
+Content-Transfer-Encoding: 7bit
+Message-Id: <20260731-zinitix-modes-v3-2-2c8de712997a@disroot.org>
+References: <20260731-zinitix-modes-v3-0-2c8de712997a@disroot.org>
+In-Reply-To: <20260731-zinitix-modes-v3-0-2c8de712997a@disroot.org>
+To: Dmitry Torokhov <dmitry.torokhov@gmail.com>, 
+ Rob Herring <robh@kernel.org>, Krzysztof Kozlowski <krzk+dt@kernel.org>, 
+ Conor Dooley <conor+dt@kernel.org>, Michael Srba <Michael.Srba@seznam.cz>, 
+ Linus Walleij <linusw@kernel.org>, Peter Griffin <peter.griffin@linaro.org>, 
+ Alim Akhtar <alim.akhtar@samsung.com>
+Cc: linux-input@vger.kernel.org, linux-kernel@vger.kernel.org, 
+ devicetree@vger.kernel.org, linux-arm-kernel@lists.infradead.org, 
+ linux-samsung-soc@vger.kernel.org, 
+ Kaustabh Chakraborty <kauschluss@disroot.org>
+
+With the ZT7548 touchscreen present in the Galaxy J6, multitouch does not
+work reliably. This is due to the fact that the driver reports fingers
+only when their state is changed, so it's either placed against the
+screen, moved, or drawn away from the screen.
+
+The function which is responsible for this is zinitix_report_finger().
+This function is called from the IRQ handler, under the following
+condition:
+
+		if (p->sub_status & SUB_BIT_EXIST)
+			zinitix_report_finger(bt541, i, p);
+
+This implies and ensures that every valid finger must have the
+SUB_BIT_EXIST flag.
+
+However, at the beginning of the function, it refuses to recognize any
+finger if it has none of SUB_BIT_UP | SUB_BIT_DOWN | SUB_BIT_MOVE. This
+excludes fingers in reports which do not move from the position since
+the previous interrupt. Add SUB_BIT_EXIST to the list of valid bits.
+
+Signed-off-by: Kaustabh Chakraborty <kauschluss@disroot.org>
+---
+ drivers/input/touchscreen/zinitix.c | 4 ++--
+ 1 file changed, 2 insertions(+), 2 deletions(-)
+
+diff --git a/drivers/input/touchscreen/zinitix.c b/drivers/input/touchscreen/zinitix.c
+index 3421b8ffb19b..a0a89d25e25b 100644
+--- a/drivers/input/touchscreen/zinitix.c
++++ b/drivers/input/touchscreen/zinitix.c
+@@ -406,7 +406,7 @@ static void zinitix_report_finger(struct bt541_ts_data *bt541, int slot,
+ 	u16 x, y;
+ 
+ 	if (unlikely(!(p->sub_status &
+-		       (SUB_BIT_UP | SUB_BIT_DOWN | SUB_BIT_MOVE)))) {
++		       (SUB_BIT_EXIST | SUB_BIT_UP | SUB_BIT_DOWN | SUB_BIT_MOVE)))) {
+ 		dev_dbg(&bt541->client->dev, "unknown finger event %#02x\n",
+ 			p->sub_status);
+ 		return;
+@@ -473,7 +473,7 @@ static irqreturn_t zinitix_ts_irq_handler(int irq, void *bt541_handler)
+ 		const struct point_coord *p = &touch_event.point_coord[i];
+ 
+ 		/* Only process contacts that are actually reported */
+-		if (p->sub_status & SUB_BIT_EXIST)
++		if (p->sub_status)
+ 			zinitix_report_finger(bt541, i, p);
+ 	}
+ 
+
+-- 
+2.54.0
+
+
+From mboxrd@z Thu Jan  1 00:00:00 1970
+Received: from layka.disroot.org (layka.disroot.org [178.21.23.139])
+	(using TLSv1.2 with cipher ECDHE-RSA-AES128-GCM-SHA256 (128/128 bits))
+	(No client certificate requested)
+	by smtp.subspace.kernel.org (Postfix) with ESMTPS id CA9A13AEB32;
+	Thu, 30 Jul 2026 20:19:25 +0000 (UTC)
+Authentication-Results: smtp.subspace.kernel.org; arc=none smtp.client-ip=178.21.23.139
+ARC-Seal: i=1; a=rsa-sha256; d=subspace.kernel.org; s=arc-20240116;
+	t=1785442767; cv=none; b=LaahDb5CNFsLGytWaVpq1Q7z10uj6bv/PdaSrpo/CzGpYEdkZy4wDVJsWVlgbbqwBSUh0K6OnPQyGJ5xSfsXRX0pcYVlNfcX6p5p+U/Tk1GaYFCJ1iIPDu2n+pJMVlOD8McrdH65uV8WwYpCTQz7qGAIB2nGMQo8qrnDwoQI/HQ=
+ARC-Message-Signature: i=1; a=rsa-sha256; d=subspace.kernel.org;
+	s=arc-20240116; t=1785442767; c=relaxed/simple;
+	bh=aj8hhWibeTU8QIY9QYQlCqxjBoWJiWzaRKvTZMNVdc4=;
+	h=From:Date:Subject:MIME-Version:Content-Type:Message-Id:References:
+	 In-Reply-To:To:Cc; b=lklkkLoRPrA+OuF4eTXtKhpIIC40Qm4A0rTZMa8e3ePqQ0cN8qBpk//l1BoTOH5Jeei2+m/J8Tu6TUH5O56erSoIFtrlEpwdwgeWJyy5cyCPi2ggIwVhnWD50HusveMwHbzvrStfD22mzY0cXPGkTmkxTojUUy0vyX6OfqP4wnc=
+ARC-Authentication-Results: i=1; smtp.subspace.kernel.org; dmarc=pass (p=reject dis=none) header.from=disroot.org; spf=pass smtp.mailfrom=disroot.org; dkim=pass (2048-bit key) header.d=disroot.org header.i=@disroot.org header.b=kyXRmBNj; arc=none smtp.client-ip=178.21.23.139
+Authentication-Results: smtp.subspace.kernel.org; dmarc=pass (p=reject dis=none) header.from=disroot.org
+Authentication-Results: smtp.subspace.kernel.org; spf=pass smtp.mailfrom=disroot.org
+Authentication-Results: smtp.subspace.kernel.org;
+	dkim=pass (2048-bit key) header.d=disroot.org header.i=@disroot.org header.b="kyXRmBNj"
+Received: from mail01.layka.lan (localhost [127.0.0.1])
+	by disroot.org (Postfix) with ESMTP id 1400441C2B;
+	Thu, 30 Jul 2026 22:19:24 +0200 (CEST)
+X-Virus-Scanned: SPAM Filter at disroot.org
+Received: from layka.disroot.org ([127.0.0.1])
+ by localhost (disroot.org [127.0.0.1]) (amavis, port 10024) with ESMTP
+ id H8tAkVjAwJw0; Thu, 30 Jul 2026 22:19:23 +0200 (CEST)
+DKIM-Signature: v=1; a=rsa-sha256; c=relaxed/simple; d=disroot.org; s=mail;
+	t=1785442763; bh=aj8hhWibeTU8QIY9QYQlCqxjBoWJiWzaRKvTZMNVdc4=;
+	h=From:Date:Subject:References:In-Reply-To:To:Cc;
+	b=kyXRmBNjhlTWb3Efwi4gKUOx3YJ/qWt+BWHiIrxoYRU2Z8w1wIBXDoOzD8AnB1zi5
+	 pB0jA99yara5KPFe25ezpO1XMEo7UIZnlzjSKJ0EaKi7lHIl2WKfpEFEHxOUMEiSoj
+	 /tqHiEUz0gW7rmJ9ZRHXKr2HmD/sFX5Yj4HbQFht5M/JIngzF3z5YxKnWyOHGG7ifd
+	 cWn4GX1218BxYbFce8bbh3uATd40qVkgIECa94Gpgq2rIPy2fy7YXcDVxfaOIKbycs
+	 jk1FAYiEt7InWrA1YgBMEOkUelVZNTMmhSeCAKE1/wvDwA9c/8pT+vWIJFRN8XXr7+
+	 SiDVw+2ZLePLw==
+From: Kaustabh Chakraborty <kauschluss@disroot.org>
+Date: Fri, 31 Jul 2026 01:48:36 +0530
+Subject: [PATCH v3 3/5] Input: zinitix - add support for modes 0 and 1
+Precedence: bulk
+X-Mailing-List: devicetree@vger.kernel.org
+List-Id: <devicetree.vger.kernel.org>
+List-Subscribe: <mailto:devicetree+subscribe@vger.kernel.org>
+List-Unsubscribe: <mailto:devicetree+unsubscribe@vger.kernel.org>
+MIME-Version: 1.0
+Content-Type: text/plain; charset="utf-8"
+Content-Transfer-Encoding: 7bit
+Message-Id: <20260731-zinitix-modes-v3-3-2c8de712997a@disroot.org>
+References: <20260731-zinitix-modes-v3-0-2c8de712997a@disroot.org>
+In-Reply-To: <20260731-zinitix-modes-v3-0-2c8de712997a@disroot.org>
+To: Dmitry Torokhov <dmitry.torokhov@gmail.com>, 
+ Rob Herring <robh@kernel.org>, Krzysztof Kozlowski <krzk+dt@kernel.org>, 
+ Conor Dooley <conor+dt@kernel.org>, Michael Srba <Michael.Srba@seznam.cz>, 
+ Linus Walleij <linusw@kernel.org>, Peter Griffin <peter.griffin@linaro.org>, 
+ Alim Akhtar <alim.akhtar@samsung.com>
+Cc: linux-input@vger.kernel.org, linux-kernel@vger.kernel.org, 
+ devicetree@vger.kernel.org, linux-arm-kernel@lists.infradead.org, 
+ linux-samsung-soc@vger.kernel.org, 
+ Kaustabh Chakraborty <kauschluss@disroot.org>
+
+Zinitix touchscreens have three modes, numbered 0 to 2. The driver
+implements mode 2, and leaves out modes 0 and 1. The difference in the
+touchscreen modes is the schema of the event data.
+
+Implement modes 0 and 1 in the driver, along with their event structs.
+Maintain a common, canonical event struct which is to be the superset of
+the mode-specific structs. With that, introduce functions to convert the
+mode event info to the canonical format.
+
+Signed-off-by: Kaustabh Chakraborty <kauschluss@disroot.org>
+---
+ drivers/input/touchscreen/zinitix.c | 133 +++++++++++++++++++++++++++++++++---
+ 1 file changed, 125 insertions(+), 8 deletions(-)
+
+diff --git a/drivers/input/touchscreen/zinitix.c b/drivers/input/touchscreen/zinitix.c
+index a0a89d25e25b..aafd0b7d8edb 100644
+--- a/drivers/input/touchscreen/zinitix.c
++++ b/drivers/input/touchscreen/zinitix.c
+@@ -145,7 +145,37 @@ struct point_coord {
+ 	u8	angle;
+ };
+ 
++struct point_coord_mode0 {
++	__le16	x;
++	__le16	y;
++	u8	width;
++	u8	sub_status;
++};
++
+ struct touch_event {
++	__le16	status;
++	__le16	event_flag;
++	u8	finger_mask;
++	u8	time_stamp;
++	struct point_coord point_coord[MAX_SUPPORTED_FINGER_NUM];
++};
++
++struct touch_event_mode0 {
++	__le16	status;
++	u8	finger_mask;
++	u8	time_stamp;
++	struct point_coord_mode0 point_coord[MAX_SUPPORTED_FINGER_NUM];
++};
++
++struct touch_event_mode1 {
++	__le16	status;
++	__le16	event_flag;
++	u8	finger_mask;
++	u8	time_stamp;
++	struct point_coord_mode0 point_coord[MAX_SUPPORTED_FINGER_NUM];
++};
++
++struct touch_event_mode2 {
+ 	__le16	status;
+ 	u8	finger_mask;
+ 	u8	time_stamp;
+@@ -165,6 +195,7 @@ struct bt541_ts_data {
+ 	u16 firmware_version;
+ 	u16 regdata_version;
+ 	u16 icon_status_reg;
++	int (*read_point_status)(struct bt541_ts_data *bt541, struct touch_event *event);
+ };
+ 
+ static int zinitix_read_data(struct i2c_client *client,
+@@ -440,6 +471,87 @@ static void zinitix_report_keys(struct bt541_ts_data *bt541, u16 icon_events)
+ 				 bt541->keycodes[i], icon_events & BIT(i));
+ }
+ 
++static int zinitix_read_point_status_mode0(struct bt541_ts_data *bt541,
++					   struct touch_event *event)
++{
++	struct touch_event_mode0 event_mode0;
++	int ret;
++	int i;
++
++	ret = zinitix_read_data(bt541->client, ZINITIX_POINT_STATUS_REG,
++				&event_mode0, sizeof(struct touch_event_mode0));
++	if (ret)
++		return ret;
++
++	event->status = event_mode0.status;
++	event->finger_mask = event_mode0.finger_mask;
++	event->time_stamp = event_mode0.time_stamp;
++
++	for (i = 0; i < ARRAY_SIZE(event_mode0.point_coord); i++) {
++		event->point_coord[i].x = event_mode0.point_coord[i].x;
++		event->point_coord[i].y = event_mode0.point_coord[i].y;
++		event->point_coord[i].width = event_mode0.point_coord[i].width;
++		event->point_coord[i].sub_status = event_mode0.point_coord[i].sub_status;
++	}
++
++	return 0;
++}
++
++static int zinitix_read_point_status_mode1(struct bt541_ts_data *bt541,
++					   struct touch_event *event)
++{
++	struct touch_event_mode1 event_mode1;
++	int ret;
++	int i;
++
++	ret = zinitix_read_data(bt541->client, ZINITIX_POINT_STATUS_REG,
++				&event_mode1, sizeof(struct touch_event_mode1));
++	if (ret)
++		return ret;
++
++	event->status = event_mode1.status;
++	event->event_flag = event_mode1.event_flag;
++	event->finger_mask = event_mode1.finger_mask;
++	event->time_stamp = event_mode1.time_stamp;
++
++	for (i = 0; i < ARRAY_SIZE(event_mode1.point_coord); i++) {
++		event->point_coord[i].x = event_mode1.point_coord[i].x;
++		event->point_coord[i].y = event_mode1.point_coord[i].y;
++		event->point_coord[i].width = event_mode1.point_coord[i].width;
++		event->point_coord[i].sub_status = event_mode1.point_coord[i].sub_status;
++	}
++
++	return 0;
++}
++
++static int zinitix_read_point_status_mode2(struct bt541_ts_data *bt541,
++					   struct touch_event *event)
++{
++	struct touch_event_mode2 event_mode2;
++	int ret;
++	int i;
++
++	ret = zinitix_read_data(bt541->client, ZINITIX_POINT_STATUS_REG,
++				&event_mode2, sizeof(struct touch_event_mode2));
++	if (ret)
++		return ret;
++
++	event->status = event_mode2.status;
++	event->finger_mask = event_mode2.finger_mask;
++	event->time_stamp = event_mode2.time_stamp;
++
++	for (i = 0; i < ARRAY_SIZE(event_mode2.point_coord); i++) {
++		event->point_coord[i].x = event_mode2.point_coord[i].x;
++		event->point_coord[i].y = event_mode2.point_coord[i].y;
++		event->point_coord[i].width = event_mode2.point_coord[i].width;
++		event->point_coord[i].sub_status = event_mode2.point_coord[i].sub_status;
++		event->point_coord[i].minor_width = event_mode2.point_coord[i].minor_width;
++		event->point_coord[i].angle = event_mode2.point_coord[i].angle;
++	}
++
++	return 0;
++}
++
+ static irqreturn_t zinitix_ts_irq_handler(int irq, void *bt541_handler)
+ {
+ 	struct bt541_ts_data *bt541 = bt541_handler;
+@@ -451,8 +563,7 @@ static irqreturn_t zinitix_ts_irq_handler(int irq, void *bt541_handler)
+ 
+ 	memset(&touch_event, 0, sizeof(struct touch_event));
+ 
+-	error = zinitix_read_data(bt541->client, ZINITIX_POINT_STATUS_REG,
+-				  &touch_event, sizeof(struct touch_event));
++	error = bt541->read_point_status(bt541, &touch_event);
+ 	if (error) {
+ 		dev_err(&client->dev, "Failed to read in touchpoint struct\n");
+ 		goto out;
+@@ -682,13 +793,19 @@ static int zinitix_ts_probe(struct i2c_client *client)
+ 		bt541->zinitix_mode = DEFAULT_TOUCH_POINT_MODE;
+ 	}
+ 
+-	if (bt541->zinitix_mode != 2) {
+-		/*
+-		 * If there are devices that don't support mode 2, support
+-		 * for other modes (0, 1) will be needed.
+-		 */
++	switch (bt541->zinitix_mode) {
++	case 0:
++		bt541->read_point_status = zinitix_read_point_status_mode0;
++		break;
++	case 1:
++		bt541->read_point_status = zinitix_read_point_status_mode1;
++		break;
++	case 2:
++		bt541->read_point_status = zinitix_read_point_status_mode2;
++		break;
++	default:
+ 		dev_err(&client->dev,
+-			"Malformed zinitix,mode property, must be 2 (supplied: %d)\n",
++			"Malformed zinitix,mode property, must be 0, 1, or 2 (supplied: %d)\n",
+ 			bt541->zinitix_mode);
+ 		return -EINVAL;
+ 	}
+
+-- 
+2.54.0
+
+
+From mboxrd@z Thu Jan  1 00:00:00 1970
+Received: from layka.disroot.org (layka.disroot.org [178.21.23.139])
+	(using TLSv1.2 with cipher ECDHE-RSA-AES128-GCM-SHA256 (128/128 bits))
+	(No client certificate requested)
+	by smtp.subspace.kernel.org (Postfix) with ESMTPS id 25EDA3C9EEC;
+	Thu, 30 Jul 2026 20:19:35 +0000 (UTC)
+Authentication-Results: smtp.subspace.kernel.org; arc=none smtp.client-ip=178.21.23.139
+ARC-Seal: i=1; a=rsa-sha256; d=subspace.kernel.org; s=arc-20240116;
+	t=1785442779; cv=none; b=K6OHNhRtELNWarQylWQHNFnv4qg2lfJCUMJP0ajzPsHpoPCnempoDrTlHqliE0aUpQRat1hMt8X4COTZVjoE+S2zneLZEn/74euIwC4oHIB/hqCz1BGtMeIZhScUx1yuZEPw/ayjWaqrStmhO6anBnYJx7cCU/MZAk3SE9K6z3M=
+ARC-Message-Signature: i=1; a=rsa-sha256; d=subspace.kernel.org;
+	s=arc-20240116; t=1785442779; c=relaxed/simple;
+	bh=1pxtEPbbkPgv6h4h//+LaitoTkLz4GRWznHnxVBUQ8A=;
+	h=From:Date:Subject:MIME-Version:Content-Type:Message-Id:References:
+	 In-Reply-To:To:Cc; b=fej0OhPq+cPnUgfiJSTyjIS1p02fPJI5pvJUQqeU9mQ8Cg7mAV8B+kpeTOd1YFVkL5spSTcxlIS95xfcevjvHbjSvDrqOgW2H9iPyluoVVwxeVKEu7bu1sSQnTkMkTjWFFPI3vWvdVvwqpjUh3CtkxWSfqokjIK66JgF0Y1J1DM=
+ARC-Authentication-Results: i=1; smtp.subspace.kernel.org; dmarc=pass (p=reject dis=none) header.from=disroot.org; spf=pass smtp.mailfrom=disroot.org; dkim=pass (2048-bit key) header.d=disroot.org header.i=@disroot.org header.b=h4HISSZn; arc=none smtp.client-ip=178.21.23.139
+Authentication-Results: smtp.subspace.kernel.org; dmarc=pass (p=reject dis=none) header.from=disroot.org
+Authentication-Results: smtp.subspace.kernel.org; spf=pass smtp.mailfrom=disroot.org
+Authentication-Results: smtp.subspace.kernel.org;
+	dkim=pass (2048-bit key) header.d=disroot.org header.i=@disroot.org header.b="h4HISSZn"
+Received: from mail01.layka.lan (localhost [127.0.0.1])
+	by disroot.org (Postfix) with ESMTP id 39C3541C0E;
+	Thu, 30 Jul 2026 22:19:34 +0200 (CEST)
+X-Virus-Scanned: SPAM Filter at disroot.org
+Received: from layka.disroot.org ([127.0.0.1])
+ by localhost (disroot.org [127.0.0.1]) (amavis, port 10024) with ESMTP
+ id RlIxe6CB--oj; Thu, 30 Jul 2026 22:19:33 +0200 (CEST)
+DKIM-Signature: v=1; a=rsa-sha256; c=relaxed/simple; d=disroot.org; s=mail;
+	t=1785442773; bh=1pxtEPbbkPgv6h4h//+LaitoTkLz4GRWznHnxVBUQ8A=;
+	h=From:Date:Subject:References:In-Reply-To:To:Cc;
+	b=h4HISSZn92Pu1IM0AEE9L4uS4U971ZTHFwAE5YxJv2cDsThm4GvQ+zONhu6Ho337s
+	 HlkTEAzOKNL5bOhL1KYzSBLRFv0kicAzNiI78KJT2JuLX3IVGH1SW9YAZuwyiWrczx
+	 qY6NEXIbbe15Vz0I2GyBcc7qQg7cU9Tj3BuQLd4nrtOlWqAbgYn9VMj3y1UfoR7l2f
+	 JkM6TWWaQjUiWV12j9n/8HBkXMRnVnnLF4cmCpBgsXrQscvznnVZK4nrcjGAYZxzb7
+	 t+eaVxS+RNI6586zLBSUqtPsmZlhT1gSEIvA/0hZT6NlPDsYfHflfLsHGO4SC3VwGB
+	 G3rmxoe806OmA==
+From: Kaustabh Chakraborty <kauschluss@disroot.org>
+Date: Fri, 31 Jul 2026 01:48:37 +0530
+Subject: [PATCH v3 4/5] dt-bindings: input/ts/zinitix: document mode 0
+Precedence: bulk
+X-Mailing-List: devicetree@vger.kernel.org
+List-Id: <devicetree.vger.kernel.org>
+List-Subscribe: <mailto:devicetree+subscribe@vger.kernel.org>
+List-Unsubscribe: <mailto:devicetree+unsubscribe@vger.kernel.org>
+MIME-Version: 1.0
+Content-Type: text/plain; charset="utf-8"
+Content-Transfer-Encoding: 7bit
+Message-Id: <20260731-zinitix-modes-v3-4-2c8de712997a@disroot.org>
+References: <20260731-zinitix-modes-v3-0-2c8de712997a@disroot.org>
+In-Reply-To: <20260731-zinitix-modes-v3-0-2c8de712997a@disroot.org>
+To: Dmitry Torokhov <dmitry.torokhov@gmail.com>, 
+ Rob Herring <robh@kernel.org>, Krzysztof Kozlowski <krzk+dt@kernel.org>, 
+ Conor Dooley <conor+dt@kernel.org>, Michael Srba <Michael.Srba@seznam.cz>, 
+ Linus Walleij <linusw@kernel.org>, Peter Griffin <peter.griffin@linaro.org>, 
+ Alim Akhtar <alim.akhtar@samsung.com>
+Cc: linux-input@vger.kernel.org, linux-kernel@vger.kernel.org, 
+ devicetree@vger.kernel.org, linux-arm-kernel@lists.infradead.org, 
+ linux-samsung-soc@vger.kernel.org, 
+ Kaustabh Chakraborty <kauschluss@disroot.org>, 
+ Krzysztof Kozlowski <krzysztof.kozlowski@oss.qualcomm.com>
+
+Zinitix touchscreens support three modes, numbered 0 to 2. These modes
+differ based on their event report schema.
+
+The devicetree schema does not mention mode 0, thus does not consider it
+as a valid state. Add it.
+
+Reviewed-by: Linus Walleij <linusw@kernel.org>
+Acked-by: Krzysztof Kozlowski <krzysztof.kozlowski@oss.qualcomm.com>
+Signed-off-by: Kaustabh Chakraborty <kauschluss@disroot.org>
+---
+ .../devicetree/bindings/input/touchscreen/zinitix,bt400.yaml          | 4 ++--
+ 1 file changed, 2 insertions(+), 2 deletions(-)
+
+diff --git a/Documentation/devicetree/bindings/input/touchscreen/zinitix,bt400.yaml b/Documentation/devicetree/bindings/input/touchscreen/zinitix,bt400.yaml
+index f1ce837b16df..9b51212ea9b9 100644
+--- a/Documentation/devicetree/bindings/input/touchscreen/zinitix,bt400.yaml
++++ b/Documentation/devicetree/bindings/input/touchscreen/zinitix,bt400.yaml
+@@ -76,9 +76,9 @@ properties:
+   zinitix,mode:
+     description: Mode of reporting touch points. Some modes may not work
+       with a particular ts firmware for unknown reasons. Available modes are
+-      1 and 2. Mode 2 is the default and preferred.
++      0, 1, and 2. Mode 2 is the default and preferred.
+     $ref: /schemas/types.yaml#/definitions/uint32
+-    enum: [1, 2]
++    enum: [0, 1, 2]
+ 
+   linux,keycodes:
+     description:
+
+-- 
+2.54.0
+
+
+From mboxrd@z Thu Jan  1 00:00:00 1970
+Received: from layka.disroot.org (layka.disroot.org [178.21.23.139])
+	(using TLSv1.2 with cipher ECDHE-RSA-AES128-GCM-SHA256 (128/128 bits))
+	(No client certificate requested)
+	by smtp.subspace.kernel.org (Postfix) with ESMTPS id C36DB3BB127;
+	Thu, 30 Jul 2026 20:19:45 +0000 (UTC)
+Authentication-Results: smtp.subspace.kernel.org; arc=none smtp.client-ip=178.21.23.139
+ARC-Seal: i=1; a=rsa-sha256; d=subspace.kernel.org; s=arc-20240116;
+	t=1785442787; cv=none; b=tkMXIVc7PtLpp8PlCsJN53v9wQbtLB0nBoK+Lwza8jznm99lHUgVStFrmH3RFSi7MMknSyVSw4Sj9jPH80CaTsBJWsyMfdAVvuXp76OMbZ/xd2RMyf73/g4RP2FeFEKdYfEhJqm2yg3bnNStk0rzrqvk4yvckrOJgKdVEAQqqSU=
+ARC-Message-Signature: i=1; a=rsa-sha256; d=subspace.kernel.org;
+	s=arc-20240116; t=1785442787; c=relaxed/simple;
+	bh=PHhg4NASLAVp09IUcpWPeWdg4j/hYt2r4k+sJeoXjAc=;
+	h=From:Date:Subject:MIME-Version:Content-Type:Message-Id:References:
+	 In-Reply-To:To:Cc; b=sl2RwBFSdSCCVd6xnTLM7nScZM7DdD3SnLrCll4DNBQjerlb+IHesn0xLlSnjGnTQiAcgkdZqdsDINDspYGv+klZYsn4+nEZBKlqSrVa3udNee4QzNSUBlP1WxnnCODqkhGFpB/mrbwPwwGkhSyP7f5e2PHH0bAFVPY6Zznp7P0=
+ARC-Authentication-Results: i=1; smtp.subspace.kernel.org; dmarc=pass (p=reject dis=none) header.from=disroot.org; spf=pass smtp.mailfrom=disroot.org; dkim=pass (2048-bit key) header.d=disroot.org header.i=@disroot.org header.b=cItL7OfI; arc=none smtp.client-ip=178.21.23.139
+Authentication-Results: smtp.subspace.kernel.org; dmarc=pass (p=reject dis=none) header.from=disroot.org
+Authentication-Results: smtp.subspace.kernel.org; spf=pass smtp.mailfrom=disroot.org
+Authentication-Results: smtp.subspace.kernel.org;
+	dkim=pass (2048-bit key) header.d=disroot.org header.i=@disroot.org header.b="cItL7OfI"
+Received: from mail01.layka.lan (localhost [127.0.0.1])
+	by disroot.org (Postfix) with ESMTP id 40CC08468D;
+	Thu, 30 Jul 2026 22:19:43 +0200 (CEST)
+X-Virus-Scanned: SPAM Filter at disroot.org
+Received: from layka.disroot.org ([127.0.0.1])
+ by localhost (disroot.org [127.0.0.1]) (amavis, port 10024) with ESMTP
+ id 8RPTeP7d8JI8; Thu, 30 Jul 2026 22:19:42 +0200 (CEST)
+DKIM-Signature: v=1; a=rsa-sha256; c=relaxed/simple; d=disroot.org; s=mail;
+	t=1785442782; bh=PHhg4NASLAVp09IUcpWPeWdg4j/hYt2r4k+sJeoXjAc=;
+	h=From:Date:Subject:References:In-Reply-To:To:Cc;
+	b=cItL7OfI6aoZel27BS3cVDgQOPc9T3X0eCQnbv0q9fdYRp54bc0B+x4c4Zx3iQYvw
+	 JBV/4h2kzJNa4Vfaq0lavee50pn9kEOCWmNk82afEU5vNyKUFk+L7DexO5soT4AwlJ
+	 YYtoRgygx2rXuNAyf5liDbbV9wgzw5QYVRwnQnviYR72pNEanftpW/jQMZ4zdRnq61
+	 TXLfMIrDUJNFN1+h18bpHDVoT6LqN8ahpBEQzlm6rb68z5wKmz3Ce14+WF8n8o0pLY
+	 roZxoTBmndDTQBAXdryTV1lpu/F+Nyd0byTwsCVOUH7tCrWew4ktWO2fOf/8fCWCIs
+	 zyYUEgOOCFzEw==
+From: Kaustabh Chakraborty <kauschluss@disroot.org>
+Date: Fri, 31 Jul 2026 01:48:38 +0530
+Subject: [PATCH v3 5/5] arm64: dts: exynos7870-j6lte: set mode 0 as default
+ for zinitix touchscreen
+Precedence: bulk
+X-Mailing-List: devicetree@vger.kernel.org
+List-Id: <devicetree.vger.kernel.org>
+List-Subscribe: <mailto:devicetree+subscribe@vger.kernel.org>
+List-Unsubscribe: <mailto:devicetree+unsubscribe@vger.kernel.org>
+MIME-Version: 1.0
+Content-Type: text/plain; charset="utf-8"
+Content-Transfer-Encoding: 7bit
+Message-Id: <20260731-zinitix-modes-v3-5-2c8de712997a@disroot.org>
+References: <20260731-zinitix-modes-v3-0-2c8de712997a@disroot.org>
+In-Reply-To: <20260731-zinitix-modes-v3-0-2c8de712997a@disroot.org>
+To: Dmitry Torokhov <dmitry.torokhov@gmail.com>, 
+ Rob Herring <robh@kernel.org>, Krzysztof Kozlowski <krzk+dt@kernel.org>, 
+ Conor Dooley <conor+dt@kernel.org>, Michael Srba <Michael.Srba@seznam.cz>, 
+ Linus Walleij <linusw@kernel.org>, Peter Griffin <peter.griffin@linaro.org>, 
+ Alim Akhtar <alim.akhtar@samsung.com>
+Cc: linux-input@vger.kernel.org, linux-kernel@vger.kernel.org, 
+ devicetree@vger.kernel.org, linux-arm-kernel@lists.infradead.org, 
+ linux-samsung-soc@vger.kernel.org, 
+ Kaustabh Chakraborty <kauschluss@disroot.org>
+
+The ZT7548 chip in the Galaxy J6 is actually able to support mode 2 (the
+recommended mode) just fine.
+
+However, the downstream kernel driver utilizes mode 0. This creates a
+problem in the aftermarket world where fake touch digitizers only
+implement the bare minimum functionality, as used by the downstream
+driver, to compromise on cost, which leads to such chips implementing
+mode 0 only. To ensure touch works on those devices, set the default
+mode to 0.
+
+Reviewed-by: Linus Walleij <linusw@kernel.org>
+Signed-off-by: Kaustabh Chakraborty <kauschluss@disroot.org>
+---
+ arch/arm64/boot/dts/exynos/exynos7870-j6lte.dts | 2 ++
+ 1 file changed, 2 insertions(+)
+
+diff --git a/arch/arm64/boot/dts/exynos/exynos7870-j6lte.dts b/arch/arm64/boot/dts/exynos/exynos7870-j6lte.dts
+index de30d0970336..bd8f798c9810 100644
+--- a/arch/arm64/boot/dts/exynos/exynos7870-j6lte.dts
++++ b/arch/arm64/boot/dts/exynos/exynos7870-j6lte.dts
+@@ -424,6 +424,8 @@ touchscreen@20 {
+ 		touchscreen-size-y = <1480>;
+ 
+ 		vdd-supply = <&vdd_ldo34>;
++
++		zinitix,mode = <0>;
+ 	};
+ };
+ 
+
+-- 
+2.54.0
+
+
+From mboxrd@z Thu Jan  1 00:00:00 1970
+Received: from smtp.kernel.org (aws-us-west-2-korg-mail-alma10-1.taild15c8.ts.net [100.103.45.18])
+	(using TLSv1.2 with cipher ECDHE-RSA-AES256-GCM-SHA384 (256/256 bits))
+	(No client certificate requested)
+	by smtp.subspace.kernel.org (Postfix) with ESMTPS id 1D0614219E7;
+	Thu, 30 Jul 2026 20:29:50 +0000 (UTC)
+Authentication-Results: smtp.subspace.kernel.org; arc=none smtp.client-ip=100.103.45.18
+ARC-Seal: i=1; a=rsa-sha256; d=subspace.kernel.org; s=arc-20240116;
+	t=1785443396; cv=none; b=HBIq5OneN8f9RrvBl1AFEA9CYXAT655oAdf/oYz3txeaIOSWga3t0j9t/BO4+eGXHqoZ9xoWVNbNPKmZzMykIz7ArCsrfJ0LehBCwZoGCaIkISRkCBZ+VpPS6nP+nHxVMwzSUUnnX9K/YAeC0F7IhrdmgRkJMxRhcIZ9AR8qMr4=
+ARC-Message-Signature: i=1; a=rsa-sha256; d=subspace.kernel.org;
+	s=arc-20240116; t=1785443396; c=relaxed/simple;
+	bh=9s9qvb0Yqifrjl+UhwI8LkPNBSjOgXWIwfkJVTojDnM=;
+	h=From:Subject:To:Cc:In-Reply-To:References:Content-Type:Date:
+	 Message-Id; b=SX9+M9KDKI6rsKHz57d3d44lwPWwN768rBesUCtAohbC8/2UcgpLWz5iwA7opo/qeM2ogmr5qU0xXIefg5yqygb/EjiiMmisQ7mdrt9RVdFUuNsA1e24FL/0naLEyMDn6HzbGq0Ej2P5opNhMF+U/dNJ+M1jiMy7Z/M0jiBMUO0=
+ARC-Authentication-Results: i=1; smtp.subspace.kernel.org; dkim=pass (2048-bit key) header.d=kernel.org header.i=@kernel.org header.b=X7iCB2ST; arc=none smtp.client-ip=100.103.45.18
+Authentication-Results: smtp.subspace.kernel.org;
+	dkim=pass (2048-bit key) header.d=kernel.org header.i=@kernel.org header.b="X7iCB2ST"
+Received: by smtp.kernel.org (Postfix) with ESMTPSA id AA2351F000E9;
+	Thu, 30 Jul 2026 20:29:45 +0000 (UTC)
+DKIM-Signature: v=1; a=rsa-sha256; c=relaxed/relaxed; d=kernel.org;
+	s=k20260515; t=1785443386;
+	bh=baCxA6V7+2+SBHgHyrGiPxKPK/RmqEGOEVcXNdkcMA8=;
+	h=From:Subject:Reply-To:To:Cc:In-Reply-To:References:Date;
+	b=X7iCB2STCjM+o/fo/4FifbQuMyk5QvMEfyNS+AZhW938q3ox3CQ3we44fAyzSXqwi
+	 xOoeq+IC12ibkWkR0RVBYMPe3ErfdKNyQK8tqnAzoGNAQqt+BE72uTaLoAjPQdf2Tn
+	 c78utGEmmoe2W2sgVLL9qOc5K+/yNS+AppqFJFFm0zwPu9yontIEPz9q9D9xQNA4MT
+	 B5W9f5vhw20sTct22KiCOQSSOmzcIyou/+useK8eXYHTd4Hal+x8PzJVwqMTcJwlYs
+	 gn8iL/jNHgF+PhONv37Kzk3ijFH0/y1pMMSzgv4ntLe4wBbtaKWt2RZjGzZWVFvEws
+	 6oVIbk9rv6VlQ==
+From: sashiko-bot@kernel.org
+Subject: Re: [PATCH v3 3/5] Input: zinitix - add support for modes 0 and 1
+Reply-To: sashiko-reviews@lists.linux.dev
+To: "Kaustabh Chakraborty" <kauschluss@disroot.org>
+Cc: devicetree@vger.kernel.org, robh@kernel.org, linux-input@vger.kernel.org, conor+dt@kernel.org, dmitry.torokhov@gmail.com
+In-Reply-To: <20260731-zinitix-modes-v3-3-2c8de712997a@disroot.org>
+References: <20260731-zinitix-modes-v3-0-2c8de712997a@disroot.org>
+ <20260731-zinitix-modes-v3-3-2c8de712997a@disroot.org>
+Content-Type: text/plain; charset=utf-8
+Content-Transfer-Encoding: quoted-printable
+Date: Thu, 30 Jul 2026 20:29:45 +0000
+Message-Id: <20260730202945.AA2351F000E9@smtp.kernel.org>
+Precedence: bulk
+X-Mailing-List: devicetree@vger.kernel.org
+List-Id: <devicetree.vger.kernel.org>
+List-Subscribe: <mailto:devicetree+subscribe@vger.kernel.org>
+List-Unsubscribe: <mailto:devicetree+unsubscribe@vger.kernel.org>
+
+Thank you for your contribution! Sashiko AI review found 1 potential issue(=
+s) to consider:
+- [High] Race condition in probe leading to NULL pointer dereference in IRQ=
+ handler
+--
+
+--- Patch [3]: [PATCH v3 3/5] Input: zinitix - add support for modes 0 and =
+1 ---
+commit d8a438a256bc9e4876b89aa10b882e0dd303cf72
+Author: Kaustabh Chakraborty <kauschluss@disroot.org>
+
+Input: zinitix - add support for modes 0 and 1
+
+The commit adds support for touch coordinate modes 0 and 1 for zinitix
+touchscreens. It abstracts the reading function into a function pointer
+read_point_status inside the device's private struct, assigned based on
+the zinitix,mode property.
+
+> diff --git a/drivers/input/touchscreen/zinitix.c b/drivers/input/touchscr=
+een/zinitix.c
+> index a0a89d25e25bb..aafd0b7d8edbd 100644
+> --- a/drivers/input/touchscreen/zinitix.c
+> +++ b/drivers/input/touchscreen/zinitix.c
+> @@ -451,8 +563,7 @@ static irqreturn_t zinitix_ts_irq_handler(int irq, vo=
+id *bt541_handler)
+> =20
+>  	memset(&touch_event, 0, sizeof(struct touch_event));
+> =20
+> -	error =3D zinitix_read_data(bt541->client, ZINITIX_POINT_STATUS_REG,
+> -				  &touch_event, sizeof(struct touch_event));
+> +	error =3D bt541->read_point_status(bt541, &touch_event);
+
+[Severity: High]
+Is there a possibility of a NULL pointer dereference here?
+
+In zinitix_ts_probe(), zinitix_init_input_dev() is called before the
+read_point_status function pointer is assigned.
+
+zinitix_init_input_dev() registers the input device, making it visible to
+userspace. If a userspace process opens the device immediately and an inter=
+rupt
+fires, zinitix_ts_irq_handler() could run and dereference this function poi=
+nter
+while it is still NULL.
+
+>  	if (error) {
+>  		dev_err(&client->dev, "Failed to read in touchpoint struct\n");
+>  		goto out;
+
+[ ... ]
+
+> @@ -682,13 +793,19 @@ static int zinitix_ts_probe(struct i2c_client *clie=
+nt)
+>  		bt541->zinitix_mode =3D DEFAULT_TOUCH_POINT_MODE;
+>  	}
+> =20
+> -	if (bt541->zinitix_mode !=3D 2) {
+> -		/*
+> -		 * If there are devices that don't support mode 2, support
+> -		 * for other modes (0, 1) will be needed.
+> -		 */
+> +	switch (bt541->zinitix_mode) {
+> +	case 0:
+> +		bt541->read_point_status =3D zinitix_read_point_status_mode0;
+> +		break;
+> +	case 1:
+> +		bt541->read_point_status =3D zinitix_read_point_status_mode1;
+> +		break;
+> +	case 2:
+> +		bt541->read_point_status =3D zinitix_read_point_status_mode2;
+> +		break;
+> +	default:
+>  		dev_err(&client->dev,
+> -			"Malformed zinitix,mode property, must be 2 (supplied: %d)\n",
+> +			"Malformed zinitix,mode property, must be 0, 1, or 2 (supplied: %d)\n=
+",
+>  			bt541->zinitix_mode);
+>  		return -EINVAL;
+>  	}
+
+--=20
+Sashiko AI review =C2=B7 https://sashiko.dev/#/patchset/20260731-zinitix-mo=
+des-v3-0-2c8de712997a@disroot.org?part=3D3
+
+From mboxrd@z Thu Jan  1 00:00:00 1970
+Received: from smtp.kernel.org (aws-us-west-2-korg-mail-alma10-1.taild15c8.ts.net [100.103.45.18])
+	(using TLSv1.2 with cipher ECDHE-RSA-AES256-GCM-SHA384 (256/256 bits))
+	(No client certificate requested)
+	by smtp.subspace.kernel.org (Postfix) with ESMTPS id B726233AD9B;
+	Thu, 30 Jul 2026 20:31:40 +0000 (UTC)
+Authentication-Results: smtp.subspace.kernel.org; arc=none smtp.client-ip=100.103.45.18
+ARC-Seal: i=1; a=rsa-sha256; d=subspace.kernel.org; s=arc-20240116;
+	t=1785443506; cv=none; b=bi6fHozTCxLsIEbw/n880GoQ5rTJxgRd9Pg2IMAZsyx4GW/GmnLMVqWJqPuMpilXRfpNTcEpRL94z1I4NQumkmDYHJCu0qed85QcPcZ54e9Qk/7TJg1Gf8SEgpN3HhKFI4ENffesxgPdb/hDBhlDkcFjMjV1mo6YvaLpWm3NATw=
+ARC-Message-Signature: i=1; a=rsa-sha256; d=subspace.kernel.org;
+	s=arc-20240116; t=1785443506; c=relaxed/simple;
+	bh=X5gL6mZLCz1u8pW6KXrr4ZiC9yZj7JovVsLjdJxK2B4=;
+	h=From:Subject:To:Cc:In-Reply-To:References:Content-Type:Date:
+	 Message-Id; b=KlLk/Uyet24FD0WzuqikO4UDQUp1RxZJInhDVC2cy6Bzzt1u+0o+oIt6b5MbfPKB6uJxZPW+MaDzRdbpqZTrzai8FBRGj4ErVmhk2S/DnAyex5yw9AjPFcqPc5SvJbakVtR+XmiGsN146u/EbbMXoXai7hKv7c2AvzpmnQBAAEI=
+ARC-Authentication-Results: i=1; smtp.subspace.kernel.org; dkim=pass (2048-bit key) header.d=kernel.org header.i=@kernel.org header.b=HQeE29MJ; arc=none smtp.client-ip=100.103.45.18
+Authentication-Results: smtp.subspace.kernel.org;
+	dkim=pass (2048-bit key) header.d=kernel.org header.i=@kernel.org header.b="HQeE29MJ"
+Received: by smtp.kernel.org (Postfix) with ESMTPSA id 325AB1F000E9;
+	Thu, 30 Jul 2026 20:31:37 +0000 (UTC)
+DKIM-Signature: v=1; a=rsa-sha256; c=relaxed/relaxed; d=kernel.org;
+	s=k20260515; t=1785443497;
+	bh=jaTU6DziDqEW1aFy3fXYnhBdyoVw+cJHxc+Uf2Xlk6w=;
+	h=From:Subject:Reply-To:To:Cc:In-Reply-To:References:Date;
+	b=HQeE29MJN9cAEWq6hP1jxhxdLlSmNc3mI1NMHs3ADhCvQYf325ABEHYx6oRrEdqAW
+	 3p+t9k7lJl/qdMWLZWqKb5NJ6TL7ZXX9j4p84P9TcKce3b1bPJav4U0r8pag1h9yLp
+	 ixeZKRBV7tXj5jhOxunFmh3ANBfy3RXPcM7xiiPwJnl1vDWNgVLIYHbvsaDZgAQvZf
+	 5fBjjFXq4uZTDHnS04WGpwd06nZOf9X/7DY5gjpkC1rhrQBCk95Thcv73+vhGewlZF
+	 HkPXxNmmDsA96HVrzdpCTTQmqO0k/vjKYvbwePkLOQks1USFyqr4zSCCJP/0pkqEKu
+	 /oXy3n27LV4HA==
+From: sashiko-bot@kernel.org
+Subject: Re: [PATCH v3 2/5] Input: zinitix - do not ignore non-moving
+ fingers
+Reply-To: sashiko-reviews@lists.linux.dev
+To: "Kaustabh Chakraborty" <kauschluss@disroot.org>
+Cc: devicetree@vger.kernel.org, dmitry.torokhov@gmail.com, linux-input@vger.kernel.org, conor+dt@kernel.org, robh@kernel.org
+In-Reply-To: <20260731-zinitix-modes-v3-2-2c8de712997a@disroot.org>
+References: <20260731-zinitix-modes-v3-0-2c8de712997a@disroot.org>
+ <20260731-zinitix-modes-v3-2-2c8de712997a@disroot.org>
+Content-Type: text/plain; charset=utf-8
+Content-Transfer-Encoding: quoted-printable
+Date: Thu, 30 Jul 2026 20:31:36 +0000
+Message-Id: <20260730203137.325AB1F000E9@smtp.kernel.org>
+Precedence: bulk
+X-Mailing-List: devicetree@vger.kernel.org
+List-Id: <devicetree.vger.kernel.org>
+List-Subscribe: <mailto:devicetree+subscribe@vger.kernel.org>
+List-Unsubscribe: <mailto:devicetree+unsubscribe@vger.kernel.org>
+
+Thank you for your contribution! Sashiko AI review found 2 potential issue(=
+s) to consider:
+
+New issues:
+- [High] The patch incorrectly relaxes the validation of touch contacts, tu=
+rning an AND condition into an OR condition, which risks processing stale s=
+lots as ghost touches.
+
+Pre-existing issues:
+- [High] The input device is registered and exposed to the system before it=
+s private data is fully initialized, causing it to be opened with uninitial=
+ized hardware settings.
+--
+
+--- Patch [2]: [PATCH v3 2/5] Input: zinitix - do not ignore non-moving fin=
+gers ---
+commit 454d687d20badd95d32dd2be0a6d7cb81eb6b592
+Author: Kaustabh Chakraborty <kauschluss@disroot.org>
+
+Input: zinitix - do not ignore non-moving fingers
+
+This commit allows the ZT7548 touchscreen driver to report fingers even when
+they haven't moved since the last interrupt. It does this by adding
+SUB_BIT_EXIST to the valid status bits and relaxing the sub_status check in
+the interrupt handler to allow any non-zero sub_status.
+
+> diff --git a/drivers/input/touchscreen/zinitix.c b/drivers/input/touchscr=
+een/zinitix.c
+> index 3421b8ffb19b2..a0a89d25e25bb 100644
+> --- a/drivers/input/touchscreen/zinitix.c
+> +++ b/drivers/input/touchscreen/zinitix.c
+> @@ -406,7 +406,7 @@ static void zinitix_report_finger(struct bt541_ts_dat=
+a *bt541, int slot,
+>  	u16 x, y;
+> =20
+>  	if (unlikely(!(p->sub_status &
+> -		       (SUB_BIT_UP | SUB_BIT_DOWN | SUB_BIT_MOVE)))) {
+> +		       (SUB_BIT_EXIST | SUB_BIT_UP | SUB_BIT_DOWN | SUB_BIT_MOVE)))) {
+
+[Severity: High]
+Does this modification allow a contact with SUB_BIT_MOVE, SUB_BIT_UP, or
+SUB_BIT_DOWN to bypass validation and report coordinates even if the mandat=
+ory
+SUB_BIT_EXIST valid bit is missing?
+
+If the hardware clears the SUB_BIT_EXIST flag for a removed finger but leav=
+es
+stale status bits (like SUB_BIT_MOVE) in the I2C memory buffer, will this
+cause stale slots to be processed as ghost touches?
+
+>  		dev_dbg(&bt541->client->dev, "unknown finger event %#02x\n",
+>  			p->sub_status);
+>  		return;
+
+[ ... ]
+
+> @@ -473,7 +473,7 @@ static irqreturn_t zinitix_ts_irq_handler(int irq, vo=
+id *bt541_handler)
+>  		const struct point_coord *p =3D &touch_event.point_coord[i];
+> =20
+>  		/* Only process contacts that are actually reported */
+> -		if (p->sub_status & SUB_BIT_EXIST)
+> +		if (p->sub_status)
+
+[Severity: High]
+Will removing the strict SUB_BIT_EXIST check pass any slot with stale status
+bits to the processing logic?
+
+Since the driver now relies entirely on status bits to validate active slot=
+s,
+a stale slot without SUB_BIT_EXIST but with a non-zero sub_status (like
+SUB_BIT_MOVE) will now pass both checks.
+
+>  			zinitix_report_finger(bt541, i, p);
+>  	}
+
+[Severity: High]
+This is a pre-existing issue, but does the driver register the input device
+before fully initializing its private data?
+
+In drivers/input/touchscreen/zinitix.c:zinitix_ts_probe():
+
+	error =3D zinitix_init_input_dev(bt541);
+	if (error) {
+		...
+	}
+
+	error =3D device_property_read_u32(&client->dev, "zinitix,mode",
+					 &bt541->zinitix_mode);
+
+If the kernel's kbd_handler synchronously opens the device during registrat=
+ion
+(due to EV_KEY), zinitix_init_touch() will configure the hardware using the
+uninitialized zinitix_mode (0) instead of the parsed mode. Does this lead to
+malfunctioning touch reporting for devices declaring linux,keycodes in their
+device tree?
+
+--=20
+Sashiko AI review =C2=B7 https://sashiko.dev/#/patchset/20260731-zinitix-mo=
+des-v3-0-2c8de712997a@disroot.org?part=3D2
+
+From mboxrd@z Thu Jan  1 00:00:00 1970
+Received: from smtp.kernel.org (aws-us-west-2-korg-mail-alma10-1.taild15c8.ts.net [100.103.45.18])
+	(using TLSv1.2 with cipher ECDHE-RSA-AES256-GCM-SHA384 (256/256 bits))
+	(No client certificate requested)
+	by smtp.subspace.kernel.org (Postfix) with ESMTPS id 11392372ECA;
+	Thu, 30 Jul 2026 20:32:02 +0000 (UTC)
+Authentication-Results: smtp.subspace.kernel.org; arc=none smtp.client-ip=100.103.45.18
+ARC-Seal: i=1; a=rsa-sha256; d=subspace.kernel.org; s=arc-20240116;
+	t=1785443529; cv=none; b=nE5a2lMTh63OZcM6IrOf/Q/78Pgup2Q5Oq6VFaHaRlSV8NxMmZ8r3NCvtR0jqGglVLNbUiANDr1e1ukv9d+LyQuRyYE3rq/9ERPnYXlBnCvtbf/3zu3j8j/QyybrKmrGKXtc+rIVK6dpy58+dCgSQ9ePLBKZcAdlag2DihfP5kw=
+ARC-Message-Signature: i=1; a=rsa-sha256; d=subspace.kernel.org;
+	s=arc-20240116; t=1785443529; c=relaxed/simple;
+	bh=ltp9rpH75N4jzEu8KYmLVjYxA4yX/WK1khrIYuEAo0Q=;
+	h=From:Subject:To:Cc:In-Reply-To:References:Content-Type:Date:
+	 Message-Id; b=jDZ4a/oJ5q2G+C9UqwZ8r9aisMtalfseq1OyxgSzzu+pirt582KXAldt2DS2Xd6D1pJRINR0k6wzru4MKajIgdr2iRrwRjL4/p6cj81klAwQZs+nI7YqVeIp9zP6R+Nwo/lFdakTXrLbSiA/K28GWpOJFvO7iWxJGbL7/NL87co=
+ARC-Authentication-Results: i=1; smtp.subspace.kernel.org; dkim=pass (2048-bit key) header.d=kernel.org header.i=@kernel.org header.b=oXwHl/+4; arc=none smtp.client-ip=100.103.45.18
+Authentication-Results: smtp.subspace.kernel.org;
+	dkim=pass (2048-bit key) header.d=kernel.org header.i=@kernel.org header.b="oXwHl/+4"
+Received: by smtp.kernel.org (Postfix) with ESMTPSA id 399FD1F000E9;
+	Thu, 30 Jul 2026 20:31:58 +0000 (UTC)
+DKIM-Signature: v=1; a=rsa-sha256; c=relaxed/relaxed; d=kernel.org;
+	s=k20260515; t=1785443518;
+	bh=OqQrlLzevJfKesxlgN2vLjLIVLSv6VJzAb67OIIJts4=;
+	h=From:Subject:Reply-To:To:Cc:In-Reply-To:References:Date;
+	b=oXwHl/+4DzTDwW7DUDbB26UzLAyTPC6V9z0ujmbXa15FLrmxEv6zdqPgtnTV+DFU7
+	 zBbwjf9imexqru0saIrcf++vthzwka09083JNT+uDluOeJ4A+u4Krxz2a2LKJCEVtg
+	 RjsVok3Xco36s2JdaJvH7CKbw45dTQlS7jlKxnD+EspmH2kX7tz9a2KQOuNANg4nkc
+	 awMaKVc14Zg4LdsOqBHx9qQCraS6v22jRi3TLKEbVoQyZ59LzfNrRbkNKq56SZAdyA
+	 XkGiEDc0G0dhchE8Oo+/LrI9eoB+3I6wAxXF0QwX6z3wtqGE75O9xE85eNf9EvE+Ot
+	 xwmaT3ZAlw+kQ==
+From: sashiko-bot@kernel.org
+Subject: Re: [PATCH v3 1/5] Input: zinitix - check all available fingers for
+ every touch event
+Reply-To: sashiko-reviews@lists.linux.dev
+To: "Kaustabh Chakraborty" <kauschluss@disroot.org>
+Cc: dmitry.torokhov@gmail.com, linux-input@vger.kernel.org, robh@kernel.org, conor+dt@kernel.org, devicetree@vger.kernel.org
+In-Reply-To: <20260731-zinitix-modes-v3-1-2c8de712997a@disroot.org>
+References: <20260731-zinitix-modes-v3-0-2c8de712997a@disroot.org>
+ <20260731-zinitix-modes-v3-1-2c8de712997a@disroot.org>
+Content-Type: text/plain; charset=utf-8
+Content-Transfer-Encoding: quoted-printable
+Date: Thu, 30 Jul 2026 20:31:57 +0000
+Message-Id: <20260730203158.399FD1F000E9@smtp.kernel.org>
+Precedence: bulk
+X-Mailing-List: devicetree@vger.kernel.org
+List-Id: <devicetree.vger.kernel.org>
+List-Subscribe: <mailto:devicetree+subscribe@vger.kernel.org>
+List-Unsubscribe: <mailto:devicetree+unsubscribe@vger.kernel.org>
+
+Thank you for your contribution! Sashiko AI review found 4 potential issue(=
+s) to consider:
+
+New issues:
+- [High] Unconditionally iterating all slots without a mask reinstates a kn=
+own phantom fingers bug on certain devices.
+
+Pre-existing issues:
+- [High] The input device is registered and exposed to userspace before its=
+ operational properties are fully parsed and initialized.
+- [High] Failing to read icon events discards already successfully read tou=
+ch events, bypassing synchronization.
+- [High] Stack-allocated variables are used directly as data buffers for I2=
+C transfers, violating DMA safety requirements.
+--
+
+--- Patch [1]: [PATCH v3 1/5] Input: zinitix - check all available fingers =
+for every touch event ---
+commit 324dca54b2be4e95e88ba6bec7c1bec867e0e687
+Author: Kaustabh Chakraborty <kauschluss@disroot.org>
+Input: zinitix - check all available fingers for every touch event
+
+This patch changes the touch reporting to iterate unconditionally over all
+slots rather than relying on the finger_mask field. It relies on the
+SUB_BIT_EXIST bit in the finger status to filter valid touches.
+
+Link: https://android.googlesource.com/kernel/bcm/+/23d376ef33aa4c500a5ea24=
+a290f029d5f8e2de3/drivers/input/touchscreen/zinitix_touch.c#1942 [1]
+
+> diff --git a/drivers/input/touchscreen/zinitix.c b/drivers/input/touchscr=
+een/zinitix.c
+> index 0c36765bd79f8..3421b8ffb19b2 100644
+> --- a/drivers/input/touchscreen/zinitix.c
+> +++ b/drivers/input/touchscreen/zinitix.c
+> @@ -445,7 +445,6 @@ static irqreturn_t zinitix_ts_irq_handler(int irq, vo=
+id *bt541_handler)
+>  	struct bt541_ts_data *bt541 =3D bt541_handler;
+>  	struct i2c_client *client =3D bt541->client;
+>  	struct touch_event touch_event;
+
+[Severity: High]
+This isn't a bug introduced by this patch, but touch_event is allocated on
+the stack and then passed to zinitix_read_data(), which feeds it directly
+to the I2C subsystem. Since this buffer might be used for DMA transfers on
+certain I2C host controllers, can this cause memory corruption or a kernel
+panic when CONFIG_VMAP_STACK is enabled?
+
+Similarly, in zinitix_read_data():
+
+zinitix_read_data() {
+    __le16 reg_le =3D cpu_to_le16(reg);
+    ...
+    ret =3D i2c_master_send(client, (u8 *)&reg_le, sizeof(reg_le));
+    ...
+}
+
+Are there similar DMA safety concerns when using the stack-allocated reg_le
+buffer for I2C sending?
+
+> -	unsigned long finger_mask;
+>  	__le16 icon_events;
+>  	int error;
+>  	int i;
+> @@ -470,8 +469,7 @@ static irqreturn_t zinitix_ts_irq_handler(int irq, vo=
+id *bt541_handler)
+>  		zinitix_report_keys(bt541, le16_to_cpu(icon_events));
+>  	}
+
+[Severity: High]
+This is a pre-existing issue, but I noticed something about the error handl=
+ing
+just above this block:
+
+zinitix_ts_irq_handler() {
+    ...
+    if (le16_to_cpu(touch_event.status) & BIT_ICON_EVENT) {
+        error =3D zinitix_read_data(bt541->client, bt541->icon_status_reg,
+                                  &icon_events, sizeof(icon_events));
+        if (error) {
+            dev_err(&client->dev, "Failed to read icon events\n");
+            goto out;
+        }
+        ...
+    }
+    ...
+out:
+    zinitix_write_cmd(bt541->client, ZINITIX_CLEAR_INT_STATUS_CMD);
+    return IRQ_HANDLED;
+}
+
+If zinitix_read_data() for the icon events fails, the code jumps directly to
+out. Will this discard the successfully read touch_event data and skip the
+input_mt_sync_frame() and input_sync() calls, potentially leaving stuck tou=
+ches
+in the input core?
+
+> =20
+> -	finger_mask =3D touch_event.finger_mask;
+> -	for_each_set_bit(i, &finger_mask, MAX_SUPPORTED_FINGER_NUM) {
+> +	for (i =3D 0; i < MAX_SUPPORTED_FINGER_NUM; i++) {
+>  		const struct point_coord *p =3D &touch_event.point_coord[i];
+> =20
+>  		/* Only process contacts that are actually reported */
+
+[Severity: High]
+The commit message mentions that phantom fingers will be ignored because
+zinitix_report_finger() checks the SUB_BIT_EXIST bit. However, the
+finger_mask check was originally introduced (in commit e941dc13fd37) because
+some hardware erroneously sets SUB_BIT_EXIST for phantom fingers.=20
+
+By removing the finger_mask iteration, is it possible this reinstates the
+known phantom touches bug on affected hardware (like the BT404) where a
+single physical touch causes multiple active slots?
+
+[Severity: High]
+This isn't a bug introduced by this patch, but looking at the device
+initialization in zinitix_ts_probe():
+
+zinitix_ts_probe() {
+    ...
+    error =3D zinitix_init_input_dev(bt541);
+    if (error) {
+        ...
+    }
+
+    error =3D device_property_read_u32(&client->dev, "zinitix,mode",
+                                     &bt541->zinitix_mode);
+    ...
+}
+
+Since zinitix_init_input_dev() calls input_register_device(), the input
+device becomes immediately visible to userspace. If userspace opens the dev=
+ice
+instantly, zinitix_input_open() -> zinitix_start() will run before the
+zinitix,mode property is read.
+
+Could this cause the hardware to be configured with an incorrect mode
+(0 instead of the requested or default 2)?
+
+--=20
+Sashiko AI review =C2=B7 https://sashiko.dev/#/patchset/20260731-zinitix-mo=
+des-v3-0-2c8de712997a@disroot.org?part=3D1
+
+

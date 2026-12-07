@@ -1,0 +1,957 @@
+From mboxrd@z Thu Jan  1 00:00:00 1970
+Received: from mail-wm1-f49.google.com (mail-wm1-f49.google.com [209.85.128.49])
+	(using TLSv1.2 with cipher ECDHE-RSA-AES128-GCM-SHA256 (128/128 bits))
+	(No client certificate requested)
+	by smtp.subspace.kernel.org (Postfix) with ESMTPS id 6887341D65C
+	for <linux-clk@vger.kernel.org>; Mon, 14 Sep 2026 23:05:54 +0000 (UTC)
+Authentication-Results: smtp.subspace.kernel.org; arc=none smtp.client-ip=209.85.128.49
+ARC-Seal: i=1; a=rsa-sha256; d=subspace.kernel.org; s=arc-20240116;
+	t=1789427156; cv=none; b=LO31ot5kQhp7k5mtXwZDR/NcLIRNp/BMtMuhhmKb1Ah1MvmCU92V+EllvtB8JlyKSYqpTfPJs6ZQ+kSviEYvugrrZ2YhHzlbiuio+58ermfQ7AwqEsxTYHWI40UJ8wCJDHnl/BeykU7biP+YOAgUUJpEjLA9wiF/pdBwcAm+Q7Y=
+ARC-Message-Signature: i=1; a=rsa-sha256; d=subspace.kernel.org;
+	s=arc-20240116; t=1789427156; c=relaxed/simple;
+	bh=uRkKK/nT+aV2RrivtfepLK8t9jM7+66Vx+qv84P/4mU=;
+	h=From:Subject:Date:Message-Id:MIME-Version:Content-Type:To:Cc; b=XU8G3Ev9tOlBk2k78jibaIAkKd2vP0bOX7ow/gdbXdPXIp2I2PHsWAXO/ZUAzZXITychLe+Nl4/OhrfcMEi69VEq39OzdvZwZXaGIQDLInbhaWmfLXtD50T/1pmECG6mJOrPp7PITgB8IjLcJ5XGq+h7mfYHR957KeqJf8HSpKQ=
+ARC-Authentication-Results: i=1; smtp.subspace.kernel.org; dmarc=pass (p=none dis=none) header.from=linaro.org; spf=pass smtp.mailfrom=linaro.org; dkim=pass (2048-bit key) header.d=linaro.org header.i=@linaro.org header.b=xryHobFw; arc=none smtp.client-ip=209.85.128.49
+Authentication-Results: smtp.subspace.kernel.org; dmarc=pass (p=none dis=none) header.from=linaro.org
+Authentication-Results: smtp.subspace.kernel.org; spf=pass smtp.mailfrom=linaro.org
+Authentication-Results: smtp.subspace.kernel.org;
+	dkim=pass (2048-bit key) header.d=linaro.org header.i=@linaro.org header.b="xryHobFw"
+Received: by mail-wm1-f49.google.com with SMTP id 5b1f17b1804b1-49cd77e0f95so28851305e9.3
+        for <linux-clk@vger.kernel.org>; Mon, 14 Sep 2026 16:05:54 -0700 (PDT)
+DKIM-Signature: v=1; a=rsa-sha256; c=relaxed/relaxed;
+        d=linaro.org; s=google; t=1789427153; x=1790031953; darn=vger.kernel.org;
+        h=cc:to:content-transfer-encoding:content-type:mime-version
+         :message-id:date:subject:from:from:to:cc:subject:date:message-id
+         :reply-to:content-type;
+        bh=P4bUmIM/8MrhNWBsCgZzU2roeZ3zMpS7wHfUs2pan0o=;
+        b=xryHobFw0ijtMYXto5WQqWs2WXYc5Br7gMQ72qTZPdUCGm2RSm3CCAus/YPShmmGsl
+         zhkdAE1ECCC5x9vYRnE3bKDrOnKZjjk3ZjRNmxIbbrxpgtNPiVWGUoa/7UqLLahmFLXu
+         U9v/f9LCvDSBY/0M5doHULq6OaIl1hwqVVxX65OJIxRtV7qiMUBsNgkxV4pnXqrDkxT1
+         FSeiP3cBRkG5wC6twvrRjgOtLeHbaANaTaIeusFGkbwXFVuvjtWM5pESbNVzem23NVWk
+         Dm1I+sH7uqj61l/LUZBKv3VV3nL7enXzNYPRbSM46MbJvmauXEygSWiAOx/i5/noAsJ5
+         LMug==
+X-Google-DKIM-Signature: v=1; a=rsa-sha256; c=relaxed/relaxed;
+        d=1e100.net; s=20260707; t=1789427153; x=1790031953;
+        h=cc:to:content-transfer-encoding:content-type:mime-version
+         :message-id:date:subject:from:x-gm-gg:x-gm-message-state:from:to:cc
+         :subject:date:message-id:reply-to:content-type;
+        bh=P4bUmIM/8MrhNWBsCgZzU2roeZ3zMpS7wHfUs2pan0o=;
+        b=qWsh/5tEmPzqWblcPd6j0pb52A9dT4TgBwtH0mgh8uldwOhlZe0fK/oUozRnD/3Dvv
+         2x9D1Xvp+8YMHuLgNWQr1TbgfZ3/ZSZuhXCJ1ixuaMvWcen8ty9MFzzZBP3LQYbzmTQv
+         kFxpPvhp9jSXsInqmUPJchsMqSwDP7eFJRimu2rqk0yD0DF4DOMq4yn8b2qb9Jgm6TnM
+         MqI69/0ezElDO9wURKAWdTcjPI7kvGaH73jVE0SH0c/QuLNvkWk79vnFlMxNFMlRxB5s
+         76HOXnnUluTd2Zu0P8L8C/WoXahGR47sG7HTkD6E9kICMJuuD7KOQq1PJgX+n2qctjm4
+         RyTw==
+X-Forwarded-Encrypted: i=1; AKwUvBxCreYtO0bpIiwx9hk9zo7xfYgEI/IEer38hubqXcnyhGGlJ6ZpWAXiGZH4YK/A3RBUFdW8q1gtmCw=@vger.kernel.org
+X-Gm-Message-State: AFuF++kRYJvJ2XFwXedxg5jbwv2PVPvZYDP/GbtyN00tzEU2tnLCBEVH
+	E8d411+sU7zdR5bBu1gAYxN1ClNOOGOsViwrDFn+3Y4W5oXv7iYgep14Bme/9f2rBPI=
+X-Gm-Gg: AYBFou11LMgQVMRBIdpwAEkUmq2VdYQTJzOQt+c5iihUpkYkgTZJE2n/Btx7BfV9tK9
+	qX7f76H4Ve4/6ftvNV659hNX4XSH3noLYwBEI8DjfEH1e96gixM12xyPjVzFvtEOha0woR9SCxR
+	XGlVkJQvrI1uDsdwe5CCyKhmdXzp2mFJn9jVE0xXb8AqRUWySC8C1S+/miEPn6wdmB/2likdnII
+	PHulBPfx1J4CM8y0trXX0TIM1N90uD+EFfK5PPuAGfGSvlYLtUOAJxTNDTybBBgP6CCuQvWdlEM
+	bGIvJL9t6YQXnKzTG0os6YFTnpsNnD7/k9tRdUC27Wvnw+zkUBFWNTOsB/wwcTUDR9LdcJZ66Pj
+	H1pzOCEiXZwWGfsiTizRNHyLQk+gQWcoVuM5psJXY81pm5jsh/gVRuEAlU/Nmg26D+ZBaj2alkB
+	itReB6kCAXbSm+WiEAUnNfww1mpn20T32/oLVQAkIUg1dbdwRtq9Zm0gjLrVFtqNknVtnSR5pWx
+	jNeBZY9YsgpWuT4Lu8fGsti01s16Qiwyw4ORTjjuYeXrMtk0HWZI1gooeXz+pA=
+X-Received: by 2002:a05:600c:37c3:b0:49c:fc6e:a3d9 with SMTP id 5b1f17b1804b1-49e7a678879mr66917465e9.24.1789427152608;
+        Mon, 14 Sep 2026 16:05:52 -0700 (PDT)
+Received: from [127.0.1.1] ([94.4.85.166])
+        by smtp.gmail.com with ESMTPSA id ffacd0b85a97d-486eb32d5f1sm32098817f8f.12.2026.09.14.16.05.50
+        (version=TLS1_3 cipher=TLS_AES_256_GCM_SHA384 bits=256/256);
+        Mon, 14 Sep 2026 16:05:51 -0700 (PDT)
+From: Alexey Klimov <alexey.klimov@linaro.org>
+Subject: [PATCH v2 0/2] Initial support for Exynos850 SoC in ACPM clk
+ driver
+Date: Tue, 15 Sep 2026 00:05:42 +0100
+Message-Id: <20260915-exynos850-acpm-clk-v2-0-ffad4a6b3fb1@linaro.org>
+Precedence: bulk
+X-Mailing-List: linux-clk@vger.kernel.org
+List-Id: <linux-clk.vger.kernel.org>
+List-Subscribe: <mailto:linux-clk+subscribe@vger.kernel.org>
+List-Unsubscribe: <mailto:linux-clk+unsubscribe@vger.kernel.org>
+MIME-Version: 1.0
+Content-Type: text/plain; charset="utf-8"
+Content-Transfer-Encoding: 7bit
+X-B4-Tracking: v=1; b=H4sIAMZ9qGoC/32NTQqDMBBGryKz7pT8oJWueo/iwiSjDrWJJCUo4
+ t2beoAu34PvfTskikwJ7tUOkTInDr6AulRgp96PhOwKgxKqEbVUSOvmQ2prgb1d3mjnFxpy0ip
+ tmoYMlOESaeD1jD67whOnT4jb+ZHlz/7NZYkCW32rtXLODLp9zOz7GK4hjtAdx/EFK1baprUAA
+ AA=
+X-Change-ID: 20260512-exynos850-acpm-clk-bed1c23b66eb
+To: Sam Protsenko <semen.protsenko@linaro.org>, 
+ Tudor Ambarus <tudor.ambarus@linaro.org>, 
+ Krzysztof Kozlowski <krzk@kernel.org>, 
+ Sylwester Nawrocki <s.nawrocki@samsung.com>, 
+ Chanwoo Choi <cw00.choi@samsung.com>, Alim Akhtar <alim.akhtar@samsung.com>, 
+ Michael Turquette <mturquette@baylibre.com>, 
+ Stephen Boyd <sboyd@kernel.org>, Brian Masney <bmasney@redhat.com>, 
+ Peter Griffin <peter.griffin@linaro.org>, 
+ Brian Masney <bmasney+clk@redhat.com>, 
+ Jerome Brunet <jbrunet+clk@baylibre.com>
+Cc: linux-samsung-soc@vger.kernel.org, linux-clk@vger.kernel.org, 
+ linux-kernel@vger.kernel.org
+X-Mailer: b4 0.14.3
+
+This series adds support for the Exynos850 SoC to the Samsung ACPM clock
+driver. 
+
+Currently, the driver hardcodes the GS101 clock variants directly within
+its probe() routine. To cleanly support Exynos850 (and potentially other
+SoCs that utilize the ACPM protocol in future), this series first
+refactors the driver a little bit to be SoC-agnostic, and then wires up
+the new Exynos850 data.
+
+First patch introduces `driver_data` to dynamically extract clock lists,
+number of clocks, names of clocks, and mailbox channel id, removing the
+GS101 hardcoding.
+
+Second patch introduces the `exynos850_acpm_clks` array and
+"exynos850-acpm-clk" device ID.
+
+This version also tries to handle missing ->recaclk_rate() implementation
+in ACPM firmware. Because the Exynos850 ACPM firmware does not support
+dynamic rate reads over ACPM IPC, the second patch introduces
+a ->get_rate() callback mechanism. For Exynos850, this falls back to
+parent CMU clock topology, registering parent data via pdata.fw_name.
+
+Tested with cpufreq for E850, with OPPs and cpufreq_dt on Winlink E850-96
+board.
+
+I decided not to add Tudor's trailer for the second patch because it seems
+that rework is quite important.
+The dt-bindings for clocks will be added as a separate commit in another
+series.
+
+Signed-off-by: Alexey Klimov <alexey.klimov@linaro.org>
+---
+Changes in v2:
+- changed commit message of second patch that adds support for Exynos850;
+- introduced ->get_rate() callback for Exynos850;
+  Rework of second patch and implementation of get_rate from parent clock;
+  ACPM clocks for Exynos850 now rely on clock topology and need parent
+  clocks to be provided;
+- reworked acpm_clk_recalc_rate() to use driver data calback if it is
+  available;
+- struct acpm_clk now has pointer to drv_data;
+- rebased and added changes associated with rebase;
+- added mod_devicetable.h as Tudor suggested, added trailer in the first
+  commit;
+- Link to v1: https://lore.kernel.org/r/20260512-exynos850-acpm-clk-v1-0-837532ddbf38@linaro.org
+
+---
+Alexey Klimov (2):
+      clk: samsung: acpm: introduce driver data for SoC-specific clocks
+      clk: samsung: acpm: add Exynos850 support
+
+ drivers/clk/samsung/clk-acpm.c | 62 ++++++++++++++++++++++++++++++++++++++----
+ 1 file changed, 56 insertions(+), 6 deletions(-)
+---
+base-commit: 1a1de54f7369cd2b5bac0f265910e60ad3a6b4c3
+change-id: 20260512-exynos850-acpm-clk-bed1c23b66eb
+
+Best regards,
+-- 
+Alexey Klimov <alexey.klimov@linaro.org>
+
+
+From mboxrd@z Thu Jan  1 00:00:00 1970
+Received: from mail-wr2-f12.google.com (mail-wr2-f12.google.com [74.125.225.76])
+	(using TLSv1.2 with cipher ECDHE-RSA-AES128-GCM-SHA256 (128/128 bits))
+	(No client certificate requested)
+	by smtp.subspace.kernel.org (Postfix) with ESMTPS id F0C5E3AE712
+	for <linux-clk@vger.kernel.org>; Mon, 14 Sep 2026 23:05:55 +0000 (UTC)
+Authentication-Results: smtp.subspace.kernel.org; arc=none smtp.client-ip=74.125.225.76
+ARC-Seal: i=1; a=rsa-sha256; d=subspace.kernel.org; s=arc-20240116;
+	t=1789427158; cv=none; b=RdmBDShbeZJBsFdX6d0dqOEuxJv9rQNgckgLKS4FmCz2zkgLhsRYHuh+q9L1nt6u7YAz3veuJw00kAZp9TdxL7jtLqnyzIBm3gP6pDsfnsAP787oIEVx7EqzTe7pMR0kvjW0A3hN2o4LfDQ2uYqLZzl4TMpKYeOA2+AZqfiXojU=
+ARC-Message-Signature: i=1; a=rsa-sha256; d=subspace.kernel.org;
+	s=arc-20240116; t=1789427158; c=relaxed/simple;
+	bh=DvM2FkkMtgzT44eWEOzcORIQVcJFd8w3S1+EpLGxZqE=;
+	h=From:Date:Subject:MIME-Version:Content-Type:Message-Id:References:
+	 In-Reply-To:To:Cc; b=BffJ7oB1uecOyRoua3j0dhCmA0PxfjoPBA7lnVpOge2necWodwtxzbc4lphOXeaC2c6rfU5kGNFcWyndg+lYIkwGiyJPGJOXymC/M8OIWNvcCHdwx+PzuVnh+UbU6z49a4PkjJBLNEX3xwRAvK1qWunczhHGhXE59jYeUpvitF0=
+ARC-Authentication-Results: i=1; smtp.subspace.kernel.org; dmarc=pass (p=none dis=none) header.from=linaro.org; spf=pass smtp.mailfrom=linaro.org; dkim=pass (2048-bit key) header.d=linaro.org header.i=@linaro.org header.b=SemjL3oW; arc=none smtp.client-ip=74.125.225.76
+Authentication-Results: smtp.subspace.kernel.org; dmarc=pass (p=none dis=none) header.from=linaro.org
+Authentication-Results: smtp.subspace.kernel.org; spf=pass smtp.mailfrom=linaro.org
+Authentication-Results: smtp.subspace.kernel.org;
+	dkim=pass (2048-bit key) header.d=linaro.org header.i=@linaro.org header.b="SemjL3oW"
+Received: by mail-wr2-f12.google.com with SMTP id ffacd0b85a97d-4843378fb37so1218732f8f.3
+        for <linux-clk@vger.kernel.org>; Mon, 14 Sep 2026 16:05:55 -0700 (PDT)
+DKIM-Signature: v=1; a=rsa-sha256; c=relaxed/relaxed;
+        d=linaro.org; s=google; t=1789427154; x=1790031954; darn=vger.kernel.org;
+        h=cc:to:in-reply-to:references:message-id:content-transfer-encoding
+         :content-type:mime-version:subject:date:from:from:to:cc:subject:date
+         :message-id:reply-to:content-type;
+        bh=Qr3IeifLYnQtsZlKRfNbzaoLm9KRiE+SR2X6IM4IlYo=;
+        b=SemjL3oWdqs3K+qZsBPg+sql2eii3WJ933j8Dqnc+BM8NecVd7WsAsJmZ1lWrJfR7a
+         CoD2lmFJdAK9nbhJs5DMtOpFXLlKTebAle6yKyuc49DoVtl/6PzAE/cu36Jw7NyGDp3t
+         tIi4MlF7yb6rYEApsQArPW/zkRW1E+j9DnGU2ZeulvRA7Ifp7j2jcj4/KkQa/ZG/VhqU
+         aNMIeYsUSmEJq/9/GlFmvuttCtlklgnFKDI9ZfT9hVy6+maeofq5w06UsFFsxnh2BV6/
+         vnLJGteiupQOaUkiE0LBXD2sKXXXYGz18/pN1zYaZtQNCt7r1ihJhxrXFNvMXN5M4t5t
+         45fg==
+X-Google-DKIM-Signature: v=1; a=rsa-sha256; c=relaxed/relaxed;
+        d=1e100.net; s=20260707; t=1789427154; x=1790031954;
+        h=cc:to:in-reply-to:references:message-id:content-transfer-encoding
+         :content-type:mime-version:subject:date:from:x-gm-gg
+         :x-gm-message-state:from:to:cc:subject:date:message-id:reply-to
+         :content-type;
+        bh=Qr3IeifLYnQtsZlKRfNbzaoLm9KRiE+SR2X6IM4IlYo=;
+        b=KOkUoqU3LvnXCKUThYCDR9ZTglDNKFb+Ei7qCN2xoV9eHkYZjnSjWQLqTV9eHSqQxA
+         Ly+Qg2m5rKP7UKFBkGrOX59qBsdNjcmZC6ZcrzNtZG33g4qnO1kohGMK8f+vbtcGXVp0
+         viGKdiI6HUB85fhMqEH64SqbeCXWxsxmYpT21e/eK4dxDIHLj2bZsBQY5fforEAKHK2w
+         3akNAIUaDqYk0QZr3YFEEPvN/kcP3KdpDZpjrVT24dqKS3fBwEmiGWmuwTtKzRA2YQtA
+         dDVKeUca1RDPBWeF8ZeClffRnUMDGvkLwH6Ne7828OrYG0e8E+A9uFB6fnqDmZDfl0t2
+         sFFA==
+X-Forwarded-Encrypted: i=1; AKwUvBySw9IPdwnUC0N3axweg+zeHmIG059q29se1YsbVFkEoQf2BPeqebbAXgDoSnDcFUUornPhIpf5aUI=@vger.kernel.org
+X-Gm-Message-State: AFuF++nff8HBZyxiBD5z4yvNtZledzeyd5wRhTo7KZdV00qi9ufix/t8
+	Moh/9dp9pqPwa18PN1BoqOINlfBvDZcKqp/XophIsYxiy5S1kMwuo3RrrNXN+5QUEmY=
+X-Gm-Gg: AYBFou3wqiCBsMmZEb6kdPJSb6i7vSKG2qR2OgcQZNNSJZDZoUepnPksoqDP4wOEBOo
+	V+MsjrcpS6Vq5RPZWh/jul7BGhw1k8QfAa7YF0yKlMGapQJrnKeedqra0TpzBBQuTrEFkXa9FSz
+	mPT7g0AR5lnlesKjo6jqiSdwBBdzoTLawHnXxWDX12A0zvc0rHqqXj1k6kDjdA7O/trFDAYwg2C
+	LItbSWHxBblFFwwYd3TsKqKSuqYjgpi0DR5KT9BZiQLpMZu7addn4juLQ7omn7gweSDFCY0bs/W
+	Kume+9RxiH+excvB3hYcN+k43Med9bUzonbGnTTuyxZAo64h++aSbvTG78klkh6loAxr7jnM6bV
+	9PAYR09tVw2uC0r7qnZwxqxG3RzCLQM1a05lWNGgT/7fXcHT54rjNJRWwA4eksWFCJXca2VAYXm
+	T9BZfeXoKDtOlVltdRBoBbPSeueZk2FSgLXEVPdqLPXxk9ONCch1EKuRxla89jcEdUSGXWTthXK
+	UUxcbZGlUGhF/LqdXYLFUJbAo6GcdV7+VS84r+k4raPrNgrHBynl6kNlcBAv9KWhu9wPBk6xw==
+X-Received: by 2002:a05:6000:46c6:b0:487:342:d141 with SMTP id ffacd0b85a97d-4870342d1a0mr3551783f8f.23.1789427153803;
+        Mon, 14 Sep 2026 16:05:53 -0700 (PDT)
+Received: from [127.0.1.1] ([94.4.85.166])
+        by smtp.gmail.com with ESMTPSA id ffacd0b85a97d-486eb32d5f1sm32098817f8f.12.2026.09.14.16.05.52
+        (version=TLS1_3 cipher=TLS_AES_256_GCM_SHA384 bits=256/256);
+        Mon, 14 Sep 2026 16:05:53 -0700 (PDT)
+From: Alexey Klimov <alexey.klimov@linaro.org>
+Date: Tue, 15 Sep 2026 00:05:43 +0100
+Subject: [PATCH v2 1/2] clk: samsung: acpm: introduce driver data for
+ SoC-specific clocks
+Precedence: bulk
+X-Mailing-List: linux-clk@vger.kernel.org
+List-Id: <linux-clk.vger.kernel.org>
+List-Subscribe: <mailto:linux-clk+subscribe@vger.kernel.org>
+List-Unsubscribe: <mailto:linux-clk+unsubscribe@vger.kernel.org>
+MIME-Version: 1.0
+Content-Type: text/plain; charset="utf-8"
+Content-Transfer-Encoding: 7bit
+Message-Id: <20260915-exynos850-acpm-clk-v2-1-ffad4a6b3fb1@linaro.org>
+References: <20260915-exynos850-acpm-clk-v2-0-ffad4a6b3fb1@linaro.org>
+In-Reply-To: <20260915-exynos850-acpm-clk-v2-0-ffad4a6b3fb1@linaro.org>
+To: Sam Protsenko <semen.protsenko@linaro.org>, 
+ Tudor Ambarus <tudor.ambarus@linaro.org>, 
+ Krzysztof Kozlowski <krzk@kernel.org>, 
+ Sylwester Nawrocki <s.nawrocki@samsung.com>, 
+ Chanwoo Choi <cw00.choi@samsung.com>, Alim Akhtar <alim.akhtar@samsung.com>, 
+ Michael Turquette <mturquette@baylibre.com>, 
+ Stephen Boyd <sboyd@kernel.org>, Brian Masney <bmasney@redhat.com>, 
+ Peter Griffin <peter.griffin@linaro.org>, 
+ Brian Masney <bmasney+clk@redhat.com>, 
+ Jerome Brunet <jbrunet+clk@baylibre.com>
+Cc: linux-samsung-soc@vger.kernel.org, linux-clk@vger.kernel.org, 
+ linux-kernel@vger.kernel.org
+X-Mailer: b4 0.14.3
+
+Currently, the ACPM clock driver hardcodes the GS101 clock variant
+arrays and counts directly in probe() routine. To support additional
+other SoCs (for instance Exynos850 SoC) that use the same ACPM protocol
+but have different clock trees, the driver needs to be more flexible.
+
+Introduce driver data attached to the platform_device_id table.
+Update the probe function to dynamically extract the clock lists,
+number of clocks, its names and mailbox channel id based on the matching
+device ID.
+
+Reviewed-by: Tudor Ambarus <tudor.ambarus@linaro.org>
+Signed-off-by: Alexey Klimov <alexey.klimov@linaro.org>
+---
+ drivers/clk/samsung/clk-acpm.c | 18 +++++++++++++-----
+ 1 file changed, 13 insertions(+), 5 deletions(-)
+
+diff --git a/drivers/clk/samsung/clk-acpm.c b/drivers/clk/samsung/clk-acpm.c
+index 7680bc8c5275..4b68b44fe615 100644
+--- a/drivers/clk/samsung/clk-acpm.c
++++ b/drivers/clk/samsung/clk-acpm.c
+@@ -12,6 +12,7 @@
+ #include <linux/device.h>
+ #include <linux/err.h>
+ #include <linux/firmware/samsung/exynos-acpm-protocol.h>
++#include <linux/mod_devicetable.h>
+ #include <linux/module.h>
+ #include <linux/platform_device.h>
+ #include <linux/types.h>
+@@ -101,6 +102,8 @@ static int acpm_clk_register(struct device *dev, struct acpm_clk *aclk,
+ 
+ static int acpm_clk_probe(struct platform_device *pdev)
+ {
++	const struct acpm_clk_driver_data *drv_data;
++	const struct platform_device_id *id;
+ 	struct acpm_handle *acpm_handle;
+ 	struct clk_hw_onecell_data *clk_data;
+ 	struct clk_hw **hws;
+@@ -114,8 +117,14 @@ static int acpm_clk_probe(struct platform_device *pdev)
+ 		return dev_err_probe(dev, PTR_ERR(acpm_handle),
+ 				     "Failed to get acpm handle\n");
+ 
+-	count = acpm_clk_gs101.nr_clks;
+-	mbox_chan_id = acpm_clk_gs101.mbox_chan_id;
++	id = platform_get_device_id(pdev);
++	if (!id || !id->driver_data)
++		return -ENODEV;
++
++	drv_data  = (const struct acpm_clk_driver_data *)id->driver_data;
++
++	count = drv_data->nr_clks;
++	mbox_chan_id = drv_data->mbox_chan_id;
+ 
+ 	clk_data = devm_kzalloc(dev, struct_size(clk_data, hws, count),
+ 				GFP_KERNEL);
+@@ -142,8 +151,7 @@ static int acpm_clk_probe(struct platform_device *pdev)
+ 
+ 		hws[i] = &aclk->hw;
+ 
+-		err = acpm_clk_register(dev, aclk,
+-					acpm_clk_gs101.clks[i].name);
++		err = acpm_clk_register(dev, aclk, drv_data->clks[i].name);
+ 		if (err)
+ 			return dev_err_probe(dev, err,
+ 					     "Failed to register clock\n");
+@@ -154,7 +162,7 @@ static int acpm_clk_probe(struct platform_device *pdev)
+ }
+ 
+ static const struct platform_device_id acpm_clk_id[] = {
+-	{ .name = "gs101-acpm-clk" },
++	{ .name = "gs101-acpm-clk", (kernel_ulong_t)&acpm_clk_gs101 },
+ 	{ }
+ };
+ MODULE_DEVICE_TABLE(platform, acpm_clk_id);
+
+-- 
+2.51.0
+
+
+From mboxrd@z Thu Jan  1 00:00:00 1970
+Received: from mail-wr2-f12.google.com (mail-wr2-f12.google.com [74.125.225.76])
+	(using TLSv1.2 with cipher ECDHE-RSA-AES128-GCM-SHA256 (128/128 bits))
+	(No client certificate requested)
+	by smtp.subspace.kernel.org (Postfix) with ESMTPS id DD7A041D65C
+	for <linux-clk@vger.kernel.org>; Mon, 14 Sep 2026 23:05:56 +0000 (UTC)
+Authentication-Results: smtp.subspace.kernel.org; arc=none smtp.client-ip=74.125.225.76
+ARC-Seal: i=1; a=rsa-sha256; d=subspace.kernel.org; s=arc-20240116;
+	t=1789427159; cv=none; b=IdeEqh/ufHcFzI0rwaKQPoZ/w3YpKtJwKGjs0YppGGTVBx65DesD9bcfewvuox6GyQA8vvM2I2r34i+f/Ftf+xXbed2xCqS8zP5y2nmDmpPmDvl1i5ixZfAZUn8anovdOjPbjy5zeFszzlHWL+O9AEBT9so2pnnEQcxcGhONM54=
+ARC-Message-Signature: i=1; a=rsa-sha256; d=subspace.kernel.org;
+	s=arc-20240116; t=1789427159; c=relaxed/simple;
+	bh=LL9/CFfn7brpN4GoNpkA5AZ4Gnfvk9onVtuLOpwNb0c=;
+	h=From:Date:Subject:MIME-Version:Content-Type:Message-Id:References:
+	 In-Reply-To:To:Cc; b=LLda13yT2euIlKXYAZbwC1UHidAyQUKykpkm05ZAmNZTjHBQHbOuhNUJKIz5TtjZd/9a3B9HDJN4rZ//SiCIUhYUyM70xub2Gih25jvw/yJ1EApzefcFlu+S9Cq3rlELjq+XzaNnCIwD+EzANYVaiBVyiVQOonS7gNthJPMTL04=
+ARC-Authentication-Results: i=1; smtp.subspace.kernel.org; dmarc=pass (p=none dis=none) header.from=linaro.org; spf=pass smtp.mailfrom=linaro.org; dkim=pass (2048-bit key) header.d=linaro.org header.i=@linaro.org header.b=pdFvL0qE; arc=none smtp.client-ip=74.125.225.76
+Authentication-Results: smtp.subspace.kernel.org; dmarc=pass (p=none dis=none) header.from=linaro.org
+Authentication-Results: smtp.subspace.kernel.org; spf=pass smtp.mailfrom=linaro.org
+Authentication-Results: smtp.subspace.kernel.org;
+	dkim=pass (2048-bit key) header.d=linaro.org header.i=@linaro.org header.b="pdFvL0qE"
+Received: by mail-wr2-f12.google.com with SMTP id ffacd0b85a97d-482f6351831so1366388f8f.1
+        for <linux-clk@vger.kernel.org>; Mon, 14 Sep 2026 16:05:56 -0700 (PDT)
+DKIM-Signature: v=1; a=rsa-sha256; c=relaxed/relaxed;
+        d=linaro.org; s=google; t=1789427155; x=1790031955; darn=vger.kernel.org;
+        h=cc:to:in-reply-to:references:message-id:content-transfer-encoding
+         :content-type:mime-version:subject:date:from:from:to:cc:subject:date
+         :message-id:reply-to:content-type;
+        bh=CzV23OsQcR796zildVLZdcKUHcQM8u6Rrj7Y41au9L0=;
+        b=pdFvL0qEKuFqOG1EQ6XsIo1HIO1tTf4PvjyRqpEcAgzDTPmDnzwUxSGccnQ0rb10ZJ
+         qaKfRd00uMJG6hioUkde2OAm3xKUCZ9LLMLpQXbI+8Kw064OHi5wf2Ey/PQBLtjURLfc
+         RUrRpvOkdgZO3J6bgWMrWYPkt21RSdgAElcXTydpFfglf7lR1nVhfJF9WW663PwXHBIj
+         8qG3qjs5S936lghS6uCF+It6hR7VsMKa+TAUEoL4uvCODNvkwLSmVIXJXTs/aUfTb8fu
+         eZLQo9gVMoYNjLlROanHpIHyFbi6O+YdvVgyW4ec9nRRqu3T3YmYkBO6omhTk6FM0/s0
+         fMAw==
+X-Google-DKIM-Signature: v=1; a=rsa-sha256; c=relaxed/relaxed;
+        d=1e100.net; s=20260707; t=1789427155; x=1790031955;
+        h=cc:to:in-reply-to:references:message-id:content-transfer-encoding
+         :content-type:mime-version:subject:date:from:x-gm-gg
+         :x-gm-message-state:from:to:cc:subject:date:message-id:reply-to
+         :content-type;
+        bh=CzV23OsQcR796zildVLZdcKUHcQM8u6Rrj7Y41au9L0=;
+        b=lrIOQ850xM50SzZz/215H6SMvMquCCd3mZBI8n4dqQrjG9xAKDEgqaVp+Qtu957pPK
+         B3pFpxZBvxRits2RQ1rCTLj+OE0gwvLYC/DN4KRrhh55JdSBIMRrk4PSyGC0pT23W0rj
+         BSRkXZ2QD8+G/6HW6xzf1XnMTGUYdKMP4blzhVJ/SceFBPiemIpFShRSxCLBxUxL9AIz
+         r5hJ5ZwZXDMTmARBc1op+/94CyDUsPML4369Hb7FFtu+WtR2cvFaQMSoWcPZocGD91f7
+         7Cx9OgTvZjfLlsYZR9YjAokI6S+zfqeIaYKLM5Y1nsROIFjqnbAkr/026k/g9IToUBb8
+         T4oA==
+X-Forwarded-Encrypted: i=1; AKwUvBw7ApfEX/FnB5vW4TGAlyvXWuDIzbU+a3g+SzwXhMhWFjRfmOAFGo7bb+OZ1M4ir7b8BJ0LCRMh8vg=@vger.kernel.org
+X-Gm-Message-State: AFuF++l57Tz68ZA6Yp+kl2I4l7JtVQ4AATECzfvMbC3CoBL+DtKZ5xlc
+	BJEuagXuGfuJC6wIyAzylyC5CiEOGwkFO6juNuPWR6lydtX9WU9/aK/gNItAecq9ZYk=
+X-Gm-Gg: AYBFou1c3C+XdPGl5vTzOvbYEMKrz0M1v7s/si4EA0OF4sYodtBC5ZJC7Kfb4xRWFs5
+	O9TPBfX0LjXbR3F2layUsi7CMqqlhik0F7fd0ejEAm7qCmL9rNQmBLpbIB/LQxC0mgIAMk7LBql
+	lb9wjhzvZttiTvmGsdEejAcDJ+3dssvbZA7IiPrKr4Tv/vEdVOj/XF5OwQZbExP4Z7X6+M3hSwR
+	K0qQSgaHO7uZdFpsYG5AhlpjSqULcL15Stl5kCwMJY1UbqSYO4Zf/0gmy0e42PDx96BNF0+mi3l
+	WmoLg67qwT/KcspjkOeiM2CzOY1WeIW9Gj/rPFxt/qa2NjazSN+7ZHbp5kJakTzpnhj/NfF0s9e
+	lT6thUJvCa+Gi+1kS8anvpbaQtNp8iV9yKkE42odyNbEy1RCyxCiOUNngKFz0FxdvGRQGFnTBhn
+	a/niPjBA1qx5vVDZ7FIDne48bSmiZyXUxxb+OQwn67qIUD6sN7YNNNdkRd1jNLQCbmjo+X1N3ug
+	DXxmp7CBgNTKFE4RutcYFmDjPiQBzAHefLcqLfh4v/5+ZygUI0dGBQGakCLlf4=
+X-Received: by 2002:a05:6000:5ca:b0:487:24e:27fb with SMTP id ffacd0b85a97d-48702b139dcmr5406922f8f.38.1789427155095;
+        Mon, 14 Sep 2026 16:05:55 -0700 (PDT)
+Received: from [127.0.1.1] ([94.4.85.166])
+        by smtp.gmail.com with ESMTPSA id ffacd0b85a97d-486eb32d5f1sm32098817f8f.12.2026.09.14.16.05.54
+        (version=TLS1_3 cipher=TLS_AES_256_GCM_SHA384 bits=256/256);
+        Mon, 14 Sep 2026 16:05:54 -0700 (PDT)
+From: Alexey Klimov <alexey.klimov@linaro.org>
+Date: Tue, 15 Sep 2026 00:05:44 +0100
+Subject: [PATCH v2 2/2] clk: samsung: acpm: add Exynos850 support
+Precedence: bulk
+X-Mailing-List: linux-clk@vger.kernel.org
+List-Id: <linux-clk.vger.kernel.org>
+List-Subscribe: <mailto:linux-clk+subscribe@vger.kernel.org>
+List-Unsubscribe: <mailto:linux-clk+unsubscribe@vger.kernel.org>
+MIME-Version: 1.0
+Content-Type: text/plain; charset="utf-8"
+Content-Transfer-Encoding: 7bit
+Message-Id: <20260915-exynos850-acpm-clk-v2-2-ffad4a6b3fb1@linaro.org>
+References: <20260915-exynos850-acpm-clk-v2-0-ffad4a6b3fb1@linaro.org>
+In-Reply-To: <20260915-exynos850-acpm-clk-v2-0-ffad4a6b3fb1@linaro.org>
+To: Sam Protsenko <semen.protsenko@linaro.org>, 
+ Tudor Ambarus <tudor.ambarus@linaro.org>, 
+ Krzysztof Kozlowski <krzk@kernel.org>, 
+ Sylwester Nawrocki <s.nawrocki@samsung.com>, 
+ Chanwoo Choi <cw00.choi@samsung.com>, Alim Akhtar <alim.akhtar@samsung.com>, 
+ Michael Turquette <mturquette@baylibre.com>, 
+ Stephen Boyd <sboyd@kernel.org>, Brian Masney <bmasney@redhat.com>, 
+ Peter Griffin <peter.griffin@linaro.org>, 
+ Brian Masney <bmasney+clk@redhat.com>, 
+ Jerome Brunet <jbrunet+clk@baylibre.com>
+Cc: linux-samsung-soc@vger.kernel.org, linux-clk@vger.kernel.org, 
+ linux-kernel@vger.kernel.org
+X-Mailer: b4 0.14.3
+
+The Exynos850 SoC utilizes the APM co-processor for clock management
+via ACPM, similar to the GS101 SoC.
+
+Add the Exynos850-specific clock variant array (including mif, int,
+cpucl0, cpucl1, g3d, aud, cam, disp, and cp) and wire it up to the
+driver data infrastructure. Add the "exynos850-acpm-clk" device ID
+to enable dynamic instantiation of these clocks during probe().
+
+Unlike GS101, the ACPM firmware on Exynos850 does not implement a
+dynamic rate read call over ACPM IPC. To return sane clock rate in
+->recalc_rate introduce a SoC-specific ->get_rate() driver data
+callback. For Exynos850, this falls back to reading the upstream parent
+CMU clock rate.
+When ->get_rate() is set, populate pdata.fw_name during clock registration
+to let clock framework to link the parent clock.
+
+Signed-off-by: Alexey Klimov <alexey.klimov@linaro.org>
+---
+ drivers/clk/samsung/clk-acpm.c | 46 ++++++++++++++++++++++++++++++++++++++++--
+ 1 file changed, 44 insertions(+), 2 deletions(-)
+
+diff --git a/drivers/clk/samsung/clk-acpm.c b/drivers/clk/samsung/clk-acpm.c
+index 4b68b44fe615..9f46fbdd999d 100644
+--- a/drivers/clk/samsung/clk-acpm.c
++++ b/drivers/clk/samsung/clk-acpm.c
+@@ -22,6 +22,7 @@ struct acpm_clk {
+ 	struct clk_hw hw;
+ 	unsigned int mbox_chan_id;
+ 	struct acpm_handle *handle;
++	const struct acpm_clk_driver_data *drv_data;
+ };
+ 
+ struct acpm_clk_variant {
+@@ -32,6 +33,8 @@ struct acpm_clk_driver_data {
+ 	const struct acpm_clk_variant *clks;
+ 	unsigned int nr_clks;
+ 	unsigned int mbox_chan_id;
++	/* For SoCs where ACPM firmware doesn't implement get_rate call */
++	unsigned long (*get_rate)(struct clk_hw *clk, unsigned long parent_rate);
+ };
+ 
+ #define to_acpm_clk(clk) container_of(clk, struct acpm_clk, hw)
+@@ -41,6 +44,18 @@ struct acpm_clk_driver_data {
+ 		.name		= cname,		\
+ 	}
+ 
++static const struct acpm_clk_variant exynos850_acpm_clks[] = {
++	ACPM_CLK("mif"),
++	ACPM_CLK("int"),
++	ACPM_CLK("cpucl0"),
++	ACPM_CLK("cpucl1"),
++	ACPM_CLK("g3d"),
++	ACPM_CLK("aud"),
++	ACPM_CLK("cam"),
++	ACPM_CLK("disp"),
++	ACPM_CLK("cp"),
++};
++
+ static const struct acpm_clk_variant gs101_acpm_clks[] = {
+ 	ACPM_CLK("mif"),
+ 	ACPM_CLK("int"),
+@@ -58,6 +73,19 @@ static const struct acpm_clk_variant gs101_acpm_clks[] = {
+ 	ACPM_CLK("bo"),
+ };
+ 
++static unsigned long bypass_acpm_exynos850_get_rate(struct clk_hw *hw,
++						    unsigned long parent_rate)
++{
++	return parent_rate;
++}
++
++static const struct acpm_clk_driver_data acpm_clk_exynos850 = {
++	.clks = exynos850_acpm_clks,
++	.nr_clks = ARRAY_SIZE(exynos850_acpm_clks),
++	.mbox_chan_id = 0,
++	.get_rate = bypass_acpm_exynos850_get_rate,
++};
++
+ static const struct acpm_clk_driver_data acpm_clk_gs101 = {
+ 	.clks = gs101_acpm_clks,
+ 	.nr_clks = ARRAY_SIZE(gs101_acpm_clks),
+@@ -69,6 +97,9 @@ static unsigned long acpm_clk_recalc_rate(struct clk_hw *hw,
+ {
+ 	struct acpm_clk *clk = to_acpm_clk(hw);
+ 
++	if (clk->drv_data->get_rate)
++		return clk->drv_data->get_rate(hw, parent_rate);
++
+ 	return clk->handle->ops->dvfs.get_rate(clk->handle, clk->mbox_chan_id,
+ 					       clk->id);
+ }
+@@ -89,14 +120,23 @@ static const struct clk_ops acpm_clk_ops = {
+ };
+ 
+ static int acpm_clk_register(struct device *dev, struct acpm_clk *aclk,
+-			     const char *name)
++			     const char *name, const struct acpm_clk_driver_data *drv_data)
+ {
+ 	struct clk_init_data init = {};
++	struct clk_parent_data pdata = {};
+ 
+ 	init.name = name;
+ 	init.ops = &acpm_clk_ops;
+ 	aclk->hw.init = &init;
+ 
++	/* If get_rate is set, the SoC relies on parent topology */
++	if (drv_data->get_rate) {
++		pdata.fw_name = name;
++		init.parent_data = &pdata;
++		init.num_parents = 1;
++		init.flags = CLK_GET_RATE_NOCACHE;
++	}
++
+ 	return devm_clk_hw_register(dev, &aclk->hw);
+ }
+ 
+@@ -145,13 +185,14 @@ static int acpm_clk_probe(struct platform_device *pdev)
+ 		 * The code assumes the clock IDs start from zero,
+ 		 * are sequential and do not have gaps.
+ 		 */
++		aclk->drv_data = drv_data;
+ 		aclk->id = i;
+ 		aclk->handle = acpm_handle;
+ 		aclk->mbox_chan_id = mbox_chan_id;
+ 
+ 		hws[i] = &aclk->hw;
+ 
+-		err = acpm_clk_register(dev, aclk, drv_data->clks[i].name);
++		err = acpm_clk_register(dev, aclk, drv_data->clks[i].name, drv_data);
+ 		if (err)
+ 			return dev_err_probe(dev, err,
+ 					     "Failed to register clock\n");
+@@ -162,6 +203,7 @@ static int acpm_clk_probe(struct platform_device *pdev)
+ }
+ 
+ static const struct platform_device_id acpm_clk_id[] = {
++	{ .name = "exynos850-acpm-clk", (kernel_ulong_t)&acpm_clk_exynos850 },
+ 	{ .name = "gs101-acpm-clk", (kernel_ulong_t)&acpm_clk_gs101 },
+ 	{ }
+ };
+
+-- 
+2.51.0
+
+
+From mboxrd@z Thu Jan  1 00:00:00 1970
+Received: from smtp.kernel.org (aws-us-west-2-korg-mail-alma10-1.taild15c8.ts.net [100.103.45.18])
+	(using TLSv1.2 with cipher ECDHE-RSA-AES256-GCM-SHA384 (256/256 bits))
+	(No client certificate requested)
+	by smtp.subspace.kernel.org (Postfix) with ESMTPS id BEADC382F03
+	for <linux-clk@vger.kernel.org>; Mon, 14 Sep 2026 23:31:32 +0000 (UTC)
+Authentication-Results: smtp.subspace.kernel.org; arc=none smtp.client-ip=100.103.45.18
+ARC-Seal: i=1; a=rsa-sha256; d=subspace.kernel.org; s=arc-20240116;
+	t=1789428694; cv=none; b=BF9OwQ2wG7A8+/TmCpRl0JVwlelx88m6N5SUnKLpbavWBnsCHQEpFOPpAqcG7UpGDDLr4WlBVa8uPwBKDwBUvnhbcM6VkqPhucIH3/h4dh98xGXb+hrvnEQx15MpHZDCyO00Nkr1zuD9D0u1FaJcvjqtL95SaELJN/z4crps/zA=
+ARC-Message-Signature: i=1; a=rsa-sha256; d=subspace.kernel.org;
+	s=arc-20240116; t=1789428694; c=relaxed/simple;
+	bh=tvyhpZ9PMeEWnxpKh46p4PWv6FWx++TuQkNuO/lnShM=;
+	h=From:Subject:To:Cc:In-Reply-To:References:Content-Type:Date:
+	 Message-Id; b=kG7zbLXbSumKQYV2vKhN3jo5QY7YpRBMYM5Yjde5JhUhHesyKq3VqEtz5QwcaM2/QtLr7tXGUicipdcg8bmRyvDCsXKL9A8wzK5f6KldRq1dEJqY//6mAPeBiIsdSIxAnRdr9K6APLJ7PoArBNfRQ30KsDjxg051BSW0ZJDVqC0=
+ARC-Authentication-Results: i=1; smtp.subspace.kernel.org; dkim=pass (2048-bit key) header.d=kernel.org header.i=@kernel.org header.b=DARKpz73; arc=none smtp.client-ip=100.103.45.18
+Authentication-Results: smtp.subspace.kernel.org;
+	dkim=pass (2048-bit key) header.d=kernel.org header.i=@kernel.org header.b="DARKpz73"
+Received: by smtp.kernel.org (Postfix) with ESMTPSA id 738E91F000FF;
+	Mon, 14 Sep 2026 23:31:31 +0000 (UTC)
+DKIM-Signature: v=1; a=rsa-sha256; c=relaxed/relaxed; d=kernel.org;
+	s=k20260515; t=1789428691;
+	bh=5VDu1NYe7KR26E7ySw3awqbUMNWPKVsi5eyw/TAN3M0=;
+	h=From:Subject:Reply-To:To:Cc:In-Reply-To:References:Date;
+	b=DARKpz73L6+gQTA5dxS5bREZlWtOsni1ezqhHUE1h3dskA3guTlXhazrBJkRamUjo
+	 twzNsZIG3H6jUUa9na5bbvgvicbonL88bTJuR2Wz/WAQOXjnCQ9SB65mx96ksBYuyN
+	 dopME1kINcEFQvHKrYC9/0LmNgULDPEhVfaL5hfASli5Fs2ZWMpMAdekPCawk9d68O
+	 +W1W2q5UWP+9yn7y9vDHti4F+zX676nQsSTym70fVSiOOLuFKAOl8SQM2G05W5Px/P
+	 V5Vw7Ffad04chcIMgXbRTjNPD0hWZlB7qHTLsfrcf3ng8xMa+ReXLfhbuTnPQOm0sg
+	 N8Snhtw4/iLAA==
+From: sashiko-bot@kernel.org
+Subject: Re: [PATCH v2 2/2] clk: samsung: acpm: add Exynos850 support
+Reply-To: sashiko-reviews@lists.linux.dev
+To: "Alexey Klimov" <alexey.klimov@linaro.org>
+Cc: linux-clk@vger.kernel.org
+In-Reply-To: <20260915-exynos850-acpm-clk-v2-2-ffad4a6b3fb1@linaro.org>
+References: <20260915-exynos850-acpm-clk-v2-0-ffad4a6b3fb1@linaro.org>
+ <20260915-exynos850-acpm-clk-v2-2-ffad4a6b3fb1@linaro.org>
+Content-Type: text/plain; charset=utf-8
+Content-Transfer-Encoding: quoted-printable
+Date: Mon, 14 Sep 2026 23:31:30 +0000
+Message-Id: <20260914233131.738E91F000FF@smtp.kernel.org>
+Precedence: bulk
+X-Mailing-List: linux-clk@vger.kernel.org
+List-Id: <linux-clk.vger.kernel.org>
+List-Subscribe: <mailto:linux-clk+subscribe@vger.kernel.org>
+List-Unsubscribe: <mailto:linux-clk+unsubscribe@vger.kernel.org>
+
+Thank you for your contribution! Sashiko AI review found 2 potential issue(=
+s) to consider:
+- [High] clk: samsung: acpm: broken rate tracking and missing CLK_SET_RATE_=
+PARENT
+- [High] clk: samsung: acpm: missing of_node causes orphaned clocks and mis=
+sing DT provider
+--
+
+commit c667cadd8b070f358391c7469c777edfe81f6617
+Author: Alexey Klimov <alexey.klimov@linaro.org>
+
+clk: samsung: acpm: add Exynos850 support
+
+This commit adds Exynos850 support to the Samsung ACPM clock driver. It
+introduces a SoC-specific get_rate() callback because the Exynos850 ACPM
+firmware doesn't implement a dynamic rate read call. When get_rate() is
+set, it populates pdata.fw_name to link the parent clock.
+
+> diff --git a/drivers/clk/samsung/clk-acpm.c b/drivers/clk/samsung/clk-acp=
+m.c
+> index 4b68b44fe6158..9f46fbdd999d4 100644
+> --- a/drivers/clk/samsung/clk-acpm.c
+> +++ b/drivers/clk/samsung/clk-acpm.c
+[ ... ]
+> @@ -58,6 +73,19 @@ static const struct acpm_clk_variant gs101_acpm_clks[]=
+ =3D {
+>  	ACPM_CLK("bo"),
+>  };
+> =20
+> +static unsigned long bypass_acpm_exynos850_get_rate(struct clk_hw *hw,
+> +						    unsigned long parent_rate)
+> +{
+> +	return parent_rate;
+> +}
+
+[Severity: High]
+If acpm_clk_set_rate() alters the hardware frequency via IPC, doesn't blind=
+ly
+returning the parent rate here break the clock framework's rate tracking?
+
+Since the clock lacks the CLK_SET_RATE_PARENT flag, the parent's cached rate
+isn't updated when the rate is set. It seems clk_get_rate() will return the
+stale parent rate even after a successful clk_set_rate().
+
+> +
+> +static const struct acpm_clk_driver_data acpm_clk_exynos850 =3D {
+[ ... ]
+> @@ -89,14 +120,23 @@ static const struct clk_ops acpm_clk_ops =3D {
+>  };
+> =20
+>  static int acpm_clk_register(struct device *dev, struct acpm_clk *aclk,
+> -			     const char *name)
+> +			     const char *name, const struct acpm_clk_driver_data *drv_data)
+>  {
+>  	struct clk_init_data init =3D {};
+> +	struct clk_parent_data pdata =3D {};
+> =20
+>  	init.name =3D name;
+>  	init.ops =3D &acpm_clk_ops;
+>  	aclk->hw.init =3D &init;
+> =20
+> +	/* If get_rate is set, the SoC relies on parent topology */
+> +	if (drv_data->get_rate) {
+> +		pdata.fw_name =3D name;
+> +		init.parent_data =3D &pdata;
+> +		init.num_parents =3D 1;
+> +		init.flags =3D CLK_GET_RATE_NOCACHE;
+> +	}
+
+[Severity: High]
+Since the acpm-clocks platform device is manually created by the parent dri=
+ver
+and lacks an of_node, will setting pdata.fw_name fail to resolve the parent?
+
+When core->of_node inherits NULL from dev->of_node, it appears clk_core_get=
+()
+skips the of_parse_clkspec() lookup and falls back to legacy clkdev, which
+fails. Could this result in permanently orphaned clocks where the parent ra=
+te
+evaluates to 0?
+
+Also, is CLK_SET_RATE_PARENT needed here to propagate rate changes upstream?
+
+> +
+>  	return devm_clk_hw_register(dev, &aclk->hw);
+>  }
+[ ... ]
+> @@ -145,13 +185,14 @@ static int acpm_clk_probe(struct platform_device *p=
+dev)
+[ ... ]
+> -		err =3D acpm_clk_register(dev, aclk, drv_data->clks[i].name);
+> +		err =3D acpm_clk_register(dev, aclk, drv_data->clks[i].name, drv_data);
+>  		if (err)
+>  			return dev_err_probe(dev, err,
+>  					     "Failed to register clock\n");
+>  	}
+> =20
+>  	return devm_of_clk_add_hw_provider(dev, of_clk_hw_onecell_get,
+>  					   clk_data);
+>  }
+
+[Severity: High]
+Does this fail to expose the clock provider to Device Tree consumers?
+
+If dev->of_node is NULL, devm_of_clk_add_hw_provider() will silently return=
+ 0
+without actually registering the hardware provider.
+
+--=20
+Sashiko AI review =C2=B7 https://sashiko.dev/#/patchset/20260915-exynos850-=
+acpm-clk-v2-0-ffad4a6b3fb1@linaro.org?part=3D2
+
+From mboxrd@z Thu Jan  1 00:00:00 1970
+Received: from mail-wr2-f12.google.com (mail-wr2-f12.google.com [74.125.225.76])
+	(using TLSv1.2 with cipher ECDHE-RSA-AES128-GCM-SHA256 (128/128 bits))
+	(No client certificate requested)
+	by smtp.subspace.kernel.org (Postfix) with ESMTPS id 12B3E343D8F
+	for <linux-clk@vger.kernel.org>; Tue, 15 Sep 2026 13:21:57 +0000 (UTC)
+Authentication-Results: smtp.subspace.kernel.org; arc=none smtp.client-ip=74.125.225.76
+ARC-Seal: i=1; a=rsa-sha256; d=subspace.kernel.org; s=arc-20240116;
+	t=1789478520; cv=none; b=rkydKAAXP+e/w+RbBeQLKwjmlu1tqwHV6FL2zGls7ZGPDnL/tR9TZdkc35hvfZYXeQzeczT+W+JLVMhDam8KTHtnprypiK6uakIFdum9gOi5IO2LHjKVh9A4AzRXDCr89EkSfseJVkJn1D3vmoyVJrR7XHac1TBC4AKy4ffkuMw=
+ARC-Message-Signature: i=1; a=rsa-sha256; d=subspace.kernel.org;
+	s=arc-20240116; t=1789478520; c=relaxed/simple;
+	bh=OvdX+GCwle6mk1tHG5XlLthd2sXZff6UiFjpvXObaoQ=;
+	h=Date:From:To:Cc:Subject:Message-ID:References:MIME-Version:
+	 Content-Type:Content-Disposition:In-Reply-To; b=r85oK4UWudy8KeQB/6O/ZQGe05Tp+Jbrz4sylxQYh4kaqmQ1o3ZqkQ0Kuys2firhpcchCTr7ovARcE5kJvLvKl805+MBdPJnW5axgrkQVWSZ4rMjoTgphTy/rVUyZsCU6rE1wvE65qiLLBtutL8HnqVHHf0cz4q8aBovC7j6AQc=
+ARC-Authentication-Results: i=1; smtp.subspace.kernel.org; dmarc=none (p=none dis=none) header.from=baylibre.com; spf=pass smtp.mailfrom=baylibre.com; dkim=pass (2048-bit key) header.d=baylibre.com header.i=@baylibre.com header.b=gWm0vXF0; arc=none smtp.client-ip=74.125.225.76
+Authentication-Results: smtp.subspace.kernel.org; dmarc=none (p=none dis=none) header.from=baylibre.com
+Authentication-Results: smtp.subspace.kernel.org; spf=pass smtp.mailfrom=baylibre.com
+Authentication-Results: smtp.subspace.kernel.org;
+	dkim=pass (2048-bit key) header.d=baylibre.com header.i=@baylibre.com header.b="gWm0vXF0"
+Received: by mail-wr2-f12.google.com with SMTP id ffacd0b85a97d-486e1a044c5so211254f8f.3
+        for <linux-clk@vger.kernel.org>; Tue, 15 Sep 2026 06:21:57 -0700 (PDT)
+DKIM-Signature: v=1; a=rsa-sha256; c=relaxed/relaxed;
+        d=baylibre.com; s=google; t=1789478516; x=1790083316; darn=vger.kernel.org;
+        h=in-reply-to:content-disposition:content-type:mime-version
+         :references:message-id:subject:cc:to:from:date:from:to:cc:subject
+         :date:message-id:reply-to:content-type;
+        bh=BrHXsKtDyeL0xXLxdl4DlLJ2gOTBaJOBavzYzacJmVE=;
+        b=gWm0vXF0WCiP4f/tVreLocIw8fwNa3XCyNIPXc6PiMETjolz69LN1avVnJij4jcwLO
+         fBczVMzyuGS1qnupNpP+JIeHheBA0DOMHQkC0LV3k9r9jODs7Y1024DzZRCFs3ZXWAqn
+         J3hBV9ikJsOuImIUWo90CCc5znsonANiNbzsSEjwUuuvrT+NfjOieyCpyfiYj3DFsLaH
+         fFaiy15Mg5Nn2ERH3nxFX2KniRlO1LVOZ9a5tqLR/tqK9/LAgXUb7vSnh+jOgjfjKvZs
+         rGczk/MXrkoVDmu1d0b4YvCyqUXL5mpeMnuXkrCkIhMxhA3nxu++jrhIKvQzG/K0JLZE
+         KhGg==
+X-Google-DKIM-Signature: v=1; a=rsa-sha256; c=relaxed/relaxed;
+        d=1e100.net; s=20260707; t=1789478516; x=1790083316;
+        h=in-reply-to:content-disposition:content-type:mime-version
+         :references:message-id:subject:cc:to:from:date:x-gm-gg
+         :x-gm-message-state:from:to:cc:subject:date:message-id:reply-to
+         :content-type;
+        bh=BrHXsKtDyeL0xXLxdl4DlLJ2gOTBaJOBavzYzacJmVE=;
+        b=Bhr/9rScKeugpwToEYRDJmxNKXzcR7Yu7duYUiTolSlUniF7JgjtY7gz2xWJKr4kWX
+         EJ6EnaUbSIOviQBjQlS5SkNltDcZNzTzZW0fF2+GXh63tQ1lW+susXZQbqydN9vK9AOI
+         DFSuKjelTPHldDIDmM7RdwBt6XZyNYMmxrmBN7X6v/3+7S1UOES43Q8eHE/JAkPxqgBi
+         u7s6gsQtP/UT3lm0qQE+TLozLERrqz9rx14CbtEwEdGLjjIX8MJiF24VLdBY1yiAqYcV
+         hyrZgwNPuqz7+weeuaAzdbzimEm8+Jo7bUevuT8PMdo/cZKoTuYJcvHC0gAhtd5AW7cI
+         WOXg==
+X-Forwarded-Encrypted: i=1; AKwUvBy3swcEg2UTQMiEClugJAQSbLyZF8pmu1fKsBDbcgtvylyId181g/MdBOXzUXVY/p4t7baG5AltzZU=@vger.kernel.org
+X-Gm-Message-State: AFuF++mofaIHArouL9ph3ACjIlpEzlI5xjgDFF2XmK9mD6tTDY6knLZ8
+	oF3qE6PjDsILu2sMuDPthC9ppdG66nOWTklOB6v2VXldvcPaL+MKepNy4LbHiijmwO23M9RKlqW
+	iYRxq
+X-Gm-Gg: AYBFou32P84AX6S3SSf7em6SdyukUinMLijpwvjzmXxGWZfU+dU6ScWzK2QGMgYZ04f
+	YbqVl1tg307vUp+HVuAZSkFvvdkJEQmVs+F//pe6cByCTGt/XVO+NEnQz2ZhkA4Ao3DuLIhgd3b
+	WZXGhjYUJtxW2PfKdIHjE1L2g7vr3teAPGbHQoqrUVKeDjPDQkn0Czhuu5sXUi7Df8W+uQ8XPVy
+	yUK9RszBJkX31BpP352WFw6i9shJE2N7U4mkn2FnbRvRBE4ZB9KLhkoE0qqTyA/kG/zufDUvGch
+	PpA1ucX2QMGvJfLUlaxGL3kpuc4Qj0ghd+IeSGpxFt8BFa4xPfggluV8FCANYl/F5N067D7DGBa
+	Dn9gnRBg4wHEJJDvfNioMZiKdB/NkwU4LvdLQYAxUahAb1zhd9lZM9iKyyrnOeIs2qhlNVoUScc
+	pGtQPMmgXT+sbmB/G1zujvp/+jrjhCIunEYkacdcRtUsPcZMlyBijmSQ5xqaZha8iijKWpoMPKd
+	hfWfWAA85uk1WqFC8FPZJbCZRjqWqsug0cp0WfuEtZ4qLXZXo99vzLG4YECSQ==
+X-Received: by 2002:a05:600c:6215:b0:49e:663c:c67e with SMTP id 5b1f17b1804b1-49e8228e0cemr16074715e9.25.1789478516214;
+        Tue, 15 Sep 2026 06:21:56 -0700 (PDT)
+Received: from localhost (p200300f65f19a904c2a77868dcbef2f0.dip0.t-ipconnect.de. [2003:f6:5f19:a904:c2a7:7868:dcbe:f2f0])
+        by smtp.gmail.com with UTF8SMTPSA id 5b1f17b1804b1-49e7d28c734sm59282205e9.1.2026.09.15.06.21.54
+        (version=TLS1_3 cipher=TLS_AES_256_GCM_SHA384 bits=256/256);
+        Tue, 15 Sep 2026 06:21:55 -0700 (PDT)
+Date: Tue, 15 Sep 2026 15:21:53 +0200
+From: Uwe =?utf-8?Q?Kleine-K=C3=B6nig?= <u.kleine-koenig@baylibre.com>
+To: Alexey Klimov <alexey.klimov@linaro.org>
+Cc: Sam Protsenko <semen.protsenko@linaro.org>, 
+	Tudor Ambarus <tudor.ambarus@linaro.org>, Krzysztof Kozlowski <krzk@kernel.org>, 
+	Sylwester Nawrocki <s.nawrocki@samsung.com>, Chanwoo Choi <cw00.choi@samsung.com>, 
+	Alim Akhtar <alim.akhtar@samsung.com>, Michael Turquette <mturquette@baylibre.com>, 
+	Stephen Boyd <sboyd@kernel.org>, Brian Masney <bmasney@redhat.com>, 
+	Peter Griffin <peter.griffin@linaro.org>, Brian Masney <bmasney+clk@redhat.com>, 
+	Jerome Brunet <jbrunet+clk@baylibre.com>, linux-samsung-soc@vger.kernel.org, linux-clk@vger.kernel.org, 
+	linux-kernel@vger.kernel.org
+Subject: Re: [PATCH v2 0/2] Initial support for Exynos850 SoC in ACPM clk
+ driver
+Message-ID: <aqlElGh5b1vUlMLT@monoceros>
+References: <20260915-exynos850-acpm-clk-v2-0-ffad4a6b3fb1@linaro.org>
+Precedence: bulk
+X-Mailing-List: linux-clk@vger.kernel.org
+List-Id: <linux-clk.vger.kernel.org>
+List-Subscribe: <mailto:linux-clk+subscribe@vger.kernel.org>
+List-Unsubscribe: <mailto:linux-clk+unsubscribe@vger.kernel.org>
+MIME-Version: 1.0
+Content-Type: multipart/signed; micalg=pgp-sha512;
+	protocol="application/pgp-signature"; boundary="eegyr2w6pguhtfb2"
+Content-Disposition: inline
+In-Reply-To: <20260915-exynos850-acpm-clk-v2-0-ffad4a6b3fb1@linaro.org>
+
+
+--eegyr2w6pguhtfb2
+Content-Type: text/plain; protected-headers=v1; charset=us-ascii
+Content-Disposition: inline
+Subject: Re: [PATCH v2 0/2] Initial support for Exynos850 SoC in ACPM clk
+ driver
+MIME-Version: 1.0
+
+Hello,
+
+On Tue, Sep 15, 2026 at 12:05:42AM +0100, Alexey Klimov wrote:
+> - added mod_devicetable.h as Tudor suggested, added trailer in the first
+>   commit;
+
+Argh, the reasoning in that suggestion was:
+
+	you need to include linux/mod_devicetable.h for kernel_ulong_t.
+
+(https://lore.kernel.org/all/1c41ecc9-d951-45df-b933-1934e1381663@linaro.org/).
+
+This is wrong:
+
+	$ git grep kernel_ulong_t v7.3-rc1:include/linux/mod_devicetable.h || echo void
+	void
+
+Please drop the inclusion of <linux/mod_devicetable.h> again, the only
+effect of including is that you introduce a bunch of unneeded build
+dependencies and I'm fighting to get rid of that file.
+
+Also note that the driver is already using struct platform_device_id
+which obviously has a member with type kernel_ulong_t. If you'd need an
+additional header for kernel_ulong_t, the driver wouldn't have compiled
+already before.
+
+<linux/platform_device.h> already pulls in the definition of struct
+platform_device_id and thus also kernel_ulong_t. Please rely on that or
+if you want to go full iwyu include <linux/device-id/platformh.>
+
+Best regards
+Uwe
+
+--eegyr2w6pguhtfb2
+Content-Type: application/pgp-signature; name="signature.asc"
+
+-----BEGIN PGP SIGNATURE-----
+
+iQEzBAABCgAdFiEEP4GsaTp6HlmJrf7Tj4D7WH0S/k4FAmqpRmcACgkQj4D7WH0S
+/k4B7gf+OiEBmAT05HCEpzRR8SWLVbA+lNTuaWLCcpKXZWy8w38d0PCCcnuNRleA
+PmV5TMEdio5KPpkThdIat31BuCsUtl2oOer+QqD72//eU8lnvyZjeiZu16nPI8VO
+NCOMp9JBn2Zcoa7Sujo4pWCocVvizZi7YLq4LX9hA/O/rLkTWGo2yIYRhg2fpL7q
+sNyofNlh4ius6v59bvJzcH94Am5afth7CMTWkmJhDDmc4lNUYBXC7JmGaShSYdRW
+0zX/ZSCCLKFvcA+vR65WASE5v8nVyyk2Wwtz/kMlQpDWek55RV/VaRa6EE9oKjby
+KT/gXesPxJjn53yJfdllia/wQNjg3Q==
+=i6dZ
+-----END PGP SIGNATURE-----
+
+--eegyr2w6pguhtfb2--
+
+From mboxrd@z Thu Jan  1 00:00:00 1970
+Received: from smtp.kernel.org (aws-us-west-2-korg-mail-alma10-1.taild15c8.ts.net [100.103.45.18])
+	(using TLSv1.2 with cipher ECDHE-RSA-AES256-GCM-SHA384 (256/256 bits))
+	(No client certificate requested)
+	by smtp.subspace.kernel.org (Postfix) with ESMTPS id 4CCDA46EF9E;
+	Sun, 20 Sep 2026 17:09:01 +0000 (UTC)
+Authentication-Results: smtp.subspace.kernel.org; arc=none smtp.client-ip=100.103.45.18
+ARC-Seal: i=1; a=rsa-sha256; d=subspace.kernel.org; s=arc-20240116;
+	t=1789924142; cv=none; b=PzJc+5j8fVBVxV0x5hEc6oaWCLNzyeo2FcWgivCYY60uhCRCbvWFeeuc4qcSOqYk5CrleMi9hni0UeKsthep6HJq/yVxVf0ExcJyOaeVdpBjSQJI857ywQ4e0C1FO49PsRE6QLwgd0P5R7g4Pl449uVDDtHx52SudBi92WHbNRA=
+ARC-Message-Signature: i=1; a=rsa-sha256; d=subspace.kernel.org;
+	s=arc-20240116; t=1789924142; c=relaxed/simple;
+	bh=Cz8aAEHCET7PDGGZmUWTpZ615Ysgq5x24VBlftyT804=;
+	h=From:To:Cc:Subject:Date:Message-ID:In-Reply-To:References:
+	 MIME-Version:Content-Type; b=Yj9ikXysrAV2dRh16uMZSV6wGPSBM6KeyvTIWUdlw8KyAaY/PdKDSmfBcD5gY+S0F5dy2d64pm/Y+jqdZeID4NGWYaOcdWK8baboYXly3HY2kikYQYBrHpuPMktG8E3ou0139dC0ZHmtgeLnWBTrxcFLfPmcn5fzvlLbIISUPco=
+ARC-Authentication-Results: i=1; smtp.subspace.kernel.org; dkim=pass (2048-bit key) header.d=kernel.org header.i=@kernel.org header.b=Fn6OROla; arc=none smtp.client-ip=100.103.45.18
+Authentication-Results: smtp.subspace.kernel.org;
+	dkim=pass (2048-bit key) header.d=kernel.org header.i=@kernel.org header.b="Fn6OROla"
+Received: by smtp.kernel.org (Postfix) with ESMTPSA id C9D291F000FF;
+	Sun, 20 Sep 2026 17:08:57 +0000 (UTC)
+DKIM-Signature: v=1; a=rsa-sha256; c=relaxed/relaxed; d=kernel.org;
+	s=k20260515; t=1789924140;
+	bh=G0AIexTylDQKGyj0LYzgTbOpm1KgvzAAkXzvOx31f2g=;
+	h=From:To:Cc:Subject:Date:In-Reply-To:References;
+	b=Fn6OROla21N5vjU8yxB0ipK+L2QWLIs+pLIPLYjCgzSWZcnru7Ced/fczNV7D/yfM
+	 ntMcDxlhN23If1SiIAUFvoUa6H2YCoK33Q8VXDpUgFZwD7CaBtv+gJVGePod51Tu5O
+	 g1xboPxdzICBnC3n7AjHu5pBqOprJtyT6vxmMY71Z8j/IxRIQXB84t7M9t2S/1Z+pa
+	 DkC8LMDCoFVrie9BJA86PWHj6Msnyx2OBohJ4CffuiyOmEJ2sc1n/vMY7c+NJQ62G9
+	 /0xWHvbmM+CyrOvBOLA5R0PBqU7EZlI38sv0OKNVr4fdiYXoL5cXEpZw4MjAs2vcL4
+	 8ypTpYg2EwvNg==
+From: Krzysztof Kozlowski <krzk@kernel.org>
+To: Sam Protsenko <semen.protsenko@linaro.org>,
+	Tudor Ambarus <tudor.ambarus@linaro.org>,
+	Sylwester Nawrocki <s.nawrocki@samsung.com>,
+	Chanwoo Choi <cw00.choi@samsung.com>,
+	Alim Akhtar <alim.akhtar@samsung.com>,
+	Michael Turquette <mturquette@baylibre.com>,
+	Stephen Boyd <sboyd@kernel.org>,
+	Brian Masney <bmasney@redhat.com>,
+	Peter Griffin <peter.griffin@linaro.org>,
+	Brian Masney <bmasney+clk@redhat.com>,
+	Jerome Brunet <jbrunet+clk@baylibre.com>,
+	Alexey Klimov <alexey.klimov@linaro.org>
+Cc: Krzysztof Kozlowski <krzk@kernel.org>,
+	linux-samsung-soc@vger.kernel.org,
+	linux-clk@vger.kernel.org,
+	linux-kernel@vger.kernel.org
+Subject: Re: [PATCH v2 0/2] Initial support for Exynos850 SoC in ACPM clk driver
+Date: Sun, 20 Sep 2026 19:08:51 +0200
+Message-ID: <178992412361.36366.5238549762792308688.b4-ty@b4>
+X-Mailer: git-send-email 2.53.0
+In-Reply-To: <20260915-exynos850-acpm-clk-v2-0-ffad4a6b3fb1@linaro.org>
+References: <20260915-exynos850-acpm-clk-v2-0-ffad4a6b3fb1@linaro.org>
+Precedence: bulk
+X-Mailing-List: linux-clk@vger.kernel.org
+List-Id: <linux-clk.vger.kernel.org>
+List-Subscribe: <mailto:linux-clk+subscribe@vger.kernel.org>
+List-Unsubscribe: <mailto:linux-clk+unsubscribe@vger.kernel.org>
+MIME-Version: 1.0
+Content-Type: text/plain; charset="utf-8"
+X-Developer-Signature: v=1; a=openpgp-sha256; l=858; i=krzk@kernel.org; h=from:subject:message-id; bh=7wplxD/oR2Nq2GI6TJ66Ky2oI7HWOdnf/PCgl2pYFVU=; b=owEBbQKS/ZANAwAKAcE3ZuaGi4PXAcsmYgBqsBMkGN/1aHzqtAW7baGS4zy9XIqjJ5RNw4WEP hLIY3IhFoOJAjMEAAEKAB0WIQTd0mIoPREbIztuuKjBN2bmhouD1wUCarATJAAKCRDBN2bmhouD 18RTEACCH5yxwdL9EGbg/5CYuO1NCNu4dDHyK42Gz0UpK2qh/KOiwbgMm3u0rj60fAvFizsDMga ntr0bAtKphpEG6Yjue2+5Zga+eq8aqAEVEr1u6RxwRA6YsG7b9PJz5fuCWNeiSaMdxR6lCf0g2C NkrOOpgrVnrx7cG6NuzuJuKIGXRw4UkvbQeWfJ3/1HAx/8M39a+7r1Po0xAqM24Y8UApbCcq0Kt B/Sh8Nt/Ph9RWlpGS2JnfilHfrx1q49ybout397QMeyRQiqrXw4Tvk392L4ShhT6FjuWJYWG2uz VUWrL7SneWNrvzAZQI60T7CNFdMUezGlfpML7K+EmPgQsJITMZxAx3U8AacCOtj0AXbMiya4UKO uVuhRaPp6go2LRiJy+mbwEUxTrPWHE22XwNMQvMxWyuMXJgMMfXrrcmcKconZKS2pqMpZtwrEYK a9Do2lfb3/+9ZWuZwuLQJKfAGkhiwAUXse8uY8uNVupqTvWWn6O638cw8IgruW1TVzAfbKPivub ynKk5G1cuMLjiqllOc7AtKAyJHTnNdl2IjRACBxSa4gLzKNiEXVdCZCmOfzaSeqLLDkRRomgh7f Qzi3HTb/cqEnRB/bV71QkVkpWYwkHfqvRpjr0v+BbSm/yYxujN4GZChVsAkcBR3//5SaKxlxpM3 Gwv9GEzqSopgwL
+ w==
+X-Developer-Key: i=krzk@kernel.org; a=openpgp; fpr=9BD07E0E0C51F8D59677B7541B93437D3B41629B
+Content-Transfer-Encoding: 8bit
+
+
+On Tue, 15 Sep 2026 00:05:42 +0100, Alexey Klimov wrote:
+> This series adds support for the Exynos850 SoC to the Samsung ACPM clock
+> driver.
+> 
+> Currently, the driver hardcodes the GS101 clock variants directly within
+> its probe() routine. To cleanly support Exynos850 (and potentially other
+> SoCs that utilize the ACPM protocol in future), this series first
+> refactors the driver a little bit to be SoC-agnostic, and then wires up
+> the new Exynos850 data.
+> 
+> [...]
+
+Applied, thanks!
+
+[1/2] clk: samsung: acpm: introduce driver data for SoC-specific clocks
+      https://git.kernel.org/krzk/linux/c/802a1a97c41dff82a557223f7a43655fc02920bd
+[2/2] clk: samsung: acpm: add Exynos850 support
+      https://git.kernel.org/krzk/linux/c/13634cde9771811488847ef76cd64a785599fdb5
+
+Best regards,
+-- 
+Krzysztof Kozlowski <krzk@kernel.org>
+
+
