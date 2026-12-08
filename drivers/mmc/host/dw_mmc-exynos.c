@@ -8,15 +8,25 @@
 #include <linux/module.h>
 #include <linux/platform_device.h>
 #include <linux/clk.h>
+#include <linux/mfd/syscon.h>
 #include <linux/mmc/host.h>
 #include <linux/mmc/mmc.h>
 #include <linux/of.h>
+#include <linux/of_address.h>
 #include <linux/pm_runtime.h>
+#include <linux/regmap.h>
 #include <linux/slab.h>
 
 #include "dw_mmc.h"
 #include "dw_mmc-pltfm.h"
 #include "dw_mmc-exynos.h"
+
+/* Dw-mshc Shareability */
+#define DW_MCI_EXYNOS990_WR_SHARABLE		BIT(16)
+#define DW_MCI_EXYNOS990_RD_SHARABLE		BIT(17)
+#define DW_MCI_EXYNOS990_SHARABLE		(DW_MCI_EXYNOS990_WR_SHARABLE | \
+						 DW_MCI_EXYNOS990_RD_SHARABLE)
+#define DW_MCI_SHAREABILITY_OFFSET		0x700
 
 /* Variations in Exynos specific dw-mshc controller */
 enum dw_mci_exynos_type {
@@ -29,12 +39,14 @@ enum dw_mci_exynos_type {
 	DW_MCI_TYPE_EXYNOS7_SMU,
 	DW_MCI_TYPE_EXYNOS7870,
 	DW_MCI_TYPE_EXYNOS7870_SMU,
+	DW_MCI_TYPE_EXYNOS990,
 	DW_MCI_TYPE_ARTPEC8,
 };
 
 /* Exynos implementation specific driver private data */
 struct dw_mci_exynos_priv_data {
 	enum dw_mci_exynos_type		ctrl_type;
+	u8				clksel64;
 	u8				ciu_div;
 	u32				sdr_timing;
 	u32				ddr_timing;
@@ -44,11 +56,16 @@ struct dw_mci_exynos_priv_data {
 	u32				dqs_delay;
 	u32				saved_dqs_en;
 	u32				saved_strobe_ctrl;
+	struct regmap			*sysreg;
+	u32				iocc_mask;
+	u32				iocc_val;
 };
 
 static struct dw_mci_exynos_compatible {
 	char				*compatible;
 	enum dw_mci_exynos_type		ctrl_type;
+	u8				clksel64;
+	u32				iocc_mask;
 } exynos_compat[] = {
 	{
 		.compatible	= "samsung,exynos4210-dw-mshc",
@@ -68,20 +85,50 @@ static struct dw_mci_exynos_compatible {
 	}, {
 		.compatible	= "samsung,exynos7-dw-mshc",
 		.ctrl_type	= DW_MCI_TYPE_EXYNOS7,
+		.clksel64	= 1,
 	}, {
 		.compatible	= "samsung,exynos7-dw-mshc-smu",
 		.ctrl_type	= DW_MCI_TYPE_EXYNOS7_SMU,
+		.clksel64	= 1,
 	}, {
 		.compatible	= "samsung,exynos7870-dw-mshc",
 		.ctrl_type	= DW_MCI_TYPE_EXYNOS7870,
+		.clksel64	= 1,
 	}, {
 		.compatible	= "samsung,exynos7870-dw-mshc-smu",
 		.ctrl_type	= DW_MCI_TYPE_EXYNOS7870_SMU,
+		.clksel64	= 1,
+	}, {
+		.compatible	= "samsung,exynos990-dw-mshc",
+		.ctrl_type	= DW_MCI_TYPE_EXYNOS990,
+		.clksel64	= 1,
+		.iocc_mask	= DW_MCI_EXYNOS990_SHARABLE,
 	}, {
 		.compatible	= "axis,artpec8-dw-mshc",
 		.ctrl_type	= DW_MCI_TYPE_ARTPEC8,
+		.clksel64	= 1,
 	},
 };
+
+static inline u32 dw_mci_exynos_read_clksel(struct dw_mci *host)
+{
+	struct dw_mci_exynos_priv_data *priv = host->priv;
+
+	if (priv->clksel64)
+		return mci_readl(host, CLKSEL64);
+
+	return mci_readl(host, CLKSEL);
+}
+
+static inline void dw_mci_exynos_write_clksel(struct dw_mci *host, u32 clksel)
+{
+	struct dw_mci_exynos_priv_data *priv = host->priv;
+
+	if (priv->clksel64)
+		mci_writel(host, CLKSEL64, clksel);
+	else
+		mci_writel(host, CLKSEL, clksel);
+}
 
 static inline u8 dw_mci_exynos_get_ciu_div(struct dw_mci *host)
 {
@@ -91,11 +138,7 @@ static inline u8 dw_mci_exynos_get_ciu_div(struct dw_mci *host)
 		return EXYNOS4412_FIXED_CIU_CLK_DIV;
 	else if (priv->ctrl_type == DW_MCI_TYPE_EXYNOS4210)
 		return EXYNOS4210_FIXED_CIU_CLK_DIV;
-	else if (priv->ctrl_type == DW_MCI_TYPE_EXYNOS7 ||
-			priv->ctrl_type == DW_MCI_TYPE_EXYNOS7_SMU ||
-			priv->ctrl_type == DW_MCI_TYPE_EXYNOS7870 ||
-			priv->ctrl_type == DW_MCI_TYPE_EXYNOS7870_SMU ||
-			priv->ctrl_type == DW_MCI_TYPE_ARTPEC8)
+	else if (priv->clksel64)
 		return SDMMC_CLKSEL_GET_DIV(mci_readl(host, CLKSEL64)) + 1;
 	else
 		return SDMMC_CLKSEL_GET_DIV(mci_readl(host, CLKSEL)) + 1;
@@ -121,9 +164,21 @@ static void dw_mci_exynos_config_smu(struct dw_mci *host)
 	}
 }
 
+static int dw_mci_exynos_set_iocc(struct dw_mci *host)
+{
+	struct dw_mci_exynos_priv_data *priv = host->priv;
+
+	if (!priv->sysreg)
+		return 0;
+
+	return regmap_update_bits(priv->sysreg, DW_MCI_SHAREABILITY_OFFSET,
+				  priv->iocc_mask, priv->iocc_val);
+}
+
 static int dw_mci_exynos_priv_init(struct dw_mci *host)
 {
 	struct dw_mci_exynos_priv_data *priv = host->priv;
+	int ret;
 
 	dw_mci_exynos_config_smu(host);
 
@@ -151,33 +206,23 @@ static int dw_mci_exynos_priv_init(struct dw_mci *host)
 
 	host->bus_hz /= (priv->ciu_div + 1);
 
+	ret = dw_mci_exynos_set_iocc(host);
+	if (ret) {
+		dev_err(host->dev, "failed to configure IO coherency: %d\n",
+			ret);
+		return ret;
+	}
+
 	return 0;
 }
 
 static void dw_mci_exynos_set_clksel_timing(struct dw_mci *host, u32 timing)
 {
-	struct dw_mci_exynos_priv_data *priv = host->priv;
 	u32 clksel;
 
-	if (priv->ctrl_type == DW_MCI_TYPE_EXYNOS7 ||
-		priv->ctrl_type == DW_MCI_TYPE_EXYNOS7_SMU ||
-		priv->ctrl_type == DW_MCI_TYPE_EXYNOS7870 ||
-		priv->ctrl_type == DW_MCI_TYPE_EXYNOS7870_SMU ||
-		priv->ctrl_type == DW_MCI_TYPE_ARTPEC8)
-		clksel = mci_readl(host, CLKSEL64);
-	else
-		clksel = mci_readl(host, CLKSEL);
-
+	clksel = dw_mci_exynos_read_clksel(host);
 	clksel = (clksel & ~SDMMC_CLKSEL_TIMING_MASK) | timing;
-
-	if (priv->ctrl_type == DW_MCI_TYPE_EXYNOS7 ||
-		priv->ctrl_type == DW_MCI_TYPE_EXYNOS7_SMU ||
-		priv->ctrl_type == DW_MCI_TYPE_EXYNOS7870 ||
-		priv->ctrl_type == DW_MCI_TYPE_EXYNOS7870_SMU ||
-		priv->ctrl_type == DW_MCI_TYPE_ARTPEC8)
-		mci_writel(host, CLKSEL64, clksel);
-	else
-		mci_writel(host, CLKSEL, clksel);
+	dw_mci_exynos_write_clksel(host, clksel);
 
 	/*
 	 * Exynos4412 and Exynos5250 extends the use of CMD register with the
@@ -201,7 +246,12 @@ static int dw_mci_exynos_runtime_resume(struct device *dev)
 
 	dw_mci_exynos_config_smu(host);
 
-	return ret;
+	ret = dw_mci_exynos_set_iocc(host);
+	if (ret)
+		dev_warn(host->dev, "failed to restore IO coherency: %d\n",
+			 ret);
+
+	return 0;
 }
 
 /**
@@ -231,7 +281,6 @@ static int dw_mci_exynos_suspend_noirq(struct device *dev)
 static int dw_mci_exynos_resume_noirq(struct device *dev)
 {
 	struct dw_mci *host = dev_get_drvdata(dev);
-	struct dw_mci_exynos_priv_data *priv = host->priv;
 	u32 clksel;
 	int ret;
 
@@ -239,25 +288,10 @@ static int dw_mci_exynos_resume_noirq(struct device *dev)
 	if (ret)
 		return ret;
 
-	if (priv->ctrl_type == DW_MCI_TYPE_EXYNOS7 ||
-		priv->ctrl_type == DW_MCI_TYPE_EXYNOS7_SMU ||
-		priv->ctrl_type == DW_MCI_TYPE_EXYNOS7870 ||
-		priv->ctrl_type == DW_MCI_TYPE_EXYNOS7870_SMU ||
-		priv->ctrl_type == DW_MCI_TYPE_ARTPEC8)
-		clksel = mci_readl(host, CLKSEL64);
-	else
-		clksel = mci_readl(host, CLKSEL);
+	clksel = dw_mci_exynos_read_clksel(host);
 
-	if (clksel & SDMMC_CLKSEL_WAKEUP_INT) {
-		if (priv->ctrl_type == DW_MCI_TYPE_EXYNOS7 ||
-			priv->ctrl_type == DW_MCI_TYPE_EXYNOS7_SMU ||
-			priv->ctrl_type == DW_MCI_TYPE_EXYNOS7870 ||
-			priv->ctrl_type == DW_MCI_TYPE_EXYNOS7870_SMU ||
-			priv->ctrl_type == DW_MCI_TYPE_ARTPEC8)
-			mci_writel(host, CLKSEL64, clksel);
-		else
-			mci_writel(host, CLKSEL, clksel);
-	}
+	if (clksel & SDMMC_CLKSEL_WAKEUP_INT)
+		dw_mci_exynos_write_clksel(host, clksel);
 
 	pm_runtime_put(dev);
 
@@ -375,6 +409,7 @@ static int dw_mci_exynos_parse_dt(struct dw_mci *host)
 {
 	struct dw_mci_exynos_priv_data *priv;
 	struct device_node *np = host->dev->of_node;
+	struct regmap *sysreg;
 	u32 timing[2];
 	u32 div = 0;
 	int idx;
@@ -385,8 +420,12 @@ static int dw_mci_exynos_parse_dt(struct dw_mci *host)
 		return -ENOMEM;
 
 	for (idx = 0; idx < ARRAY_SIZE(exynos_compat); idx++) {
-		if (of_device_is_compatible(np, exynos_compat[idx].compatible))
-			priv->ctrl_type = exynos_compat[idx].ctrl_type;
+		if (!of_device_is_compatible(np, exynos_compat[idx].compatible))
+			continue;
+
+		priv->ctrl_type = exynos_compat[idx].ctrl_type;
+		priv->clksel64 = exynos_compat[idx].clksel64;
+		priv->iocc_mask = exynos_compat[idx].iocc_mask;
 	}
 
 	if (priv->ctrl_type == DW_MCI_TYPE_EXYNOS4412)
@@ -414,81 +453,56 @@ static int dw_mci_exynos_parse_dt(struct dw_mci *host)
 
 	ret = of_property_read_u32_array(np,
 			"samsung,dw-mshc-hs400-timing", timing, 2);
-	if (!ret && of_property_read_u32(np,
-				"samsung,read-strobe-delay", &priv->dqs_delay))
-		dev_dbg(host->dev,
-			"read-strobe-delay is not found, assuming usage of default value\n");
+	if (!ret) {
+		priv->hs400_timing =
+			SDMMC_CLKSEL_TIMING(timing[0], timing[1],
+					    HS400_FIXED_CIU_CLK_DIV);
+		if (of_property_read_u32(np, "samsung,read-strobe-delay",
+					 &priv->dqs_delay))
+			dev_dbg(host->dev,
+				"read-strobe-delay is not found, assuming usage of default value\n");
+	}
 
-	priv->hs400_timing = SDMMC_CLKSEL_TIMING(timing[0], timing[1],
-						HS400_FIXED_CIU_CLK_DIV);
+	if (priv->iocc_mask) {
+		sysreg = syscon_regmap_lookup_by_phandle(np, "samsung,sysreg");
+		if (IS_ERR(sysreg))
+			dev_warn(host->dev, "IO coherency not configured: %ld\n",
+				 PTR_ERR(sysreg));
+		else
+			priv->sysreg = sysreg;
+
+		if (of_dma_is_coherent(np))
+			priv->iocc_val = priv->iocc_mask;
+	}
+
 	host->priv = priv;
 	return 0;
 }
 
 static inline u8 dw_mci_exynos_get_clksmpl(struct dw_mci *host)
 {
-	struct dw_mci_exynos_priv_data *priv = host->priv;
-
-	if (priv->ctrl_type == DW_MCI_TYPE_EXYNOS7 ||
-		priv->ctrl_type == DW_MCI_TYPE_EXYNOS7_SMU ||
-		priv->ctrl_type == DW_MCI_TYPE_EXYNOS7870 ||
-		priv->ctrl_type == DW_MCI_TYPE_EXYNOS7870_SMU ||
-		priv->ctrl_type == DW_MCI_TYPE_ARTPEC8)
-		return SDMMC_CLKSEL_CCLK_SAMPLE(mci_readl(host, CLKSEL64));
-	else
-		return SDMMC_CLKSEL_CCLK_SAMPLE(mci_readl(host, CLKSEL));
+	return SDMMC_CLKSEL_CCLK_SAMPLE(dw_mci_exynos_read_clksel(host));
 }
 
 static inline void dw_mci_exynos_set_clksmpl(struct dw_mci *host, u8 sample)
 {
 	u32 clksel;
-	struct dw_mci_exynos_priv_data *priv = host->priv;
 
-	if (priv->ctrl_type == DW_MCI_TYPE_EXYNOS7 ||
-		priv->ctrl_type == DW_MCI_TYPE_EXYNOS7_SMU ||
-		priv->ctrl_type == DW_MCI_TYPE_EXYNOS7870 ||
-		priv->ctrl_type == DW_MCI_TYPE_EXYNOS7870_SMU ||
-		priv->ctrl_type == DW_MCI_TYPE_ARTPEC8)
-		clksel = mci_readl(host, CLKSEL64);
-	else
-		clksel = mci_readl(host, CLKSEL);
+	clksel = dw_mci_exynos_read_clksel(host);
 	clksel = SDMMC_CLKSEL_UP_SAMPLE(clksel, sample);
-	if (priv->ctrl_type == DW_MCI_TYPE_EXYNOS7 ||
-		priv->ctrl_type == DW_MCI_TYPE_EXYNOS7_SMU ||
-		priv->ctrl_type == DW_MCI_TYPE_EXYNOS7870 ||
-		priv->ctrl_type == DW_MCI_TYPE_EXYNOS7870_SMU ||
-		priv->ctrl_type == DW_MCI_TYPE_ARTPEC8)
-		mci_writel(host, CLKSEL64, clksel);
-	else
-		mci_writel(host, CLKSEL, clksel);
+	dw_mci_exynos_write_clksel(host, clksel);
 }
 
 static inline u8 dw_mci_exynos_move_next_clksmpl(struct dw_mci *host)
 {
-	struct dw_mci_exynos_priv_data *priv = host->priv;
 	u32 clksel;
 	u8 sample;
 
-	if (priv->ctrl_type == DW_MCI_TYPE_EXYNOS7 ||
-		priv->ctrl_type == DW_MCI_TYPE_EXYNOS7_SMU ||
-		priv->ctrl_type == DW_MCI_TYPE_EXYNOS7870 ||
-		priv->ctrl_type == DW_MCI_TYPE_EXYNOS7870_SMU ||
-		priv->ctrl_type == DW_MCI_TYPE_ARTPEC8)
-		clksel = mci_readl(host, CLKSEL64);
-	else
-		clksel = mci_readl(host, CLKSEL);
+	clksel = dw_mci_exynos_read_clksel(host);
 
 	sample = (clksel + 1) & 0x7;
 	clksel = SDMMC_CLKSEL_UP_SAMPLE(clksel, sample);
-
-	if (priv->ctrl_type == DW_MCI_TYPE_EXYNOS7 ||
-		priv->ctrl_type == DW_MCI_TYPE_EXYNOS7_SMU ||
-		priv->ctrl_type == DW_MCI_TYPE_EXYNOS7870 ||
-		priv->ctrl_type == DW_MCI_TYPE_EXYNOS7870_SMU ||
-		priv->ctrl_type == DW_MCI_TYPE_ARTPEC8)
-		mci_writel(host, CLKSEL64, clksel);
-	else
-		mci_writel(host, CLKSEL, clksel);
+	dw_mci_exynos_write_clksel(host, clksel);
 
 	return sample;
 }
@@ -666,6 +680,8 @@ static const struct of_device_id dw_mci_exynos_match[] = {
 	{ .compatible = "samsung,exynos7870-dw-mshc",
 			.data = &exynos_drv_data, },
 	{ .compatible = "samsung,exynos7870-dw-mshc-smu",
+			.data = &exynos_drv_data, },
+	{ .compatible = "samsung,exynos990-dw-mshc",
 			.data = &exynos_drv_data, },
 	{ .compatible = "axis,artpec8-dw-mshc",
 			.data = &artpec_drv_data, },
