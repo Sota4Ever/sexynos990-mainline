@@ -22,6 +22,7 @@ struct acpm_clk {
 	unsigned int mbox_chan_id;
 	struct acpm_handle *handle;
 	const struct acpm_clk_driver_data *drv_data;
+	unsigned long rate;
 };
 
 struct acpm_clk_variant {
@@ -55,6 +56,25 @@ static const struct acpm_clk_variant exynos850_acpm_clks[] = {
 	ACPM_CLK("cp"),
 };
 
+static const struct acpm_clk_variant exynos990_acpm_clks[] = {
+	ACPM_CLK("mif"),
+	ACPM_CLK("int"),
+	ACPM_CLK("cpucl0"),
+	ACPM_CLK("cpucl1"),
+	ACPM_CLK("cpucl2"),
+	ACPM_CLK("npu"),
+	ACPM_CLK("disp"),
+	ACPM_CLK("dsp"),
+	ACPM_CLK("aud"),
+	ACPM_CLK("cp"),
+	ACPM_CLK("g3d"),
+	ACPM_CLK("intcam"),
+	ACPM_CLK("cam"),
+	ACPM_CLK("tnr"),
+	ACPM_CLK("dnc"),
+	ACPM_CLK("mfc"),
+};
+
 static const struct acpm_clk_variant gs101_acpm_clks[] = {
 	ACPM_CLK("mif"),
 	ACPM_CLK("int"),
@@ -85,6 +105,21 @@ static const struct acpm_clk_driver_data acpm_clk_exynos850 = {
 	.get_rate = bypass_acpm_exynos850_get_rate,
 };
 
+static unsigned long acpm_clk_exynos990_get_rate(struct clk_hw *hw,
+						 unsigned long parent_rate)
+{
+	struct acpm_clk *clk = to_acpm_clk(hw);
+
+	return parent_rate ? parent_rate : clk->rate;
+}
+
+static const struct acpm_clk_driver_data acpm_clk_exynos990 = {
+	.clks = exynos990_acpm_clks,
+	.nr_clks = ARRAY_SIZE(exynos990_acpm_clks),
+	.mbox_chan_id = 0,
+	.get_rate = acpm_clk_exynos990_get_rate,
+};
+
 static const struct acpm_clk_driver_data acpm_clk_gs101 = {
 	.clks = gs101_acpm_clks,
 	.nr_clks = ARRAY_SIZE(gs101_acpm_clks),
@@ -107,9 +142,15 @@ static int acpm_clk_set_rate(struct clk_hw *hw, unsigned long rate,
 			     unsigned long parent_rate)
 {
 	struct acpm_clk *clk = to_acpm_clk(hw);
+	int ret;
 
-	return clk->handle->ops->dvfs.set_rate(clk->handle, clk->mbox_chan_id,
-					       clk->id, rate);
+	ret = clk->handle->ops->dvfs.set_rate(clk->handle, clk->mbox_chan_id,
+					      clk->id, rate);
+	/* Cache the rate for SoCs whose firmware cannot read it back. */
+	if (!ret)
+		clk->rate = rate;
+
+	return ret;
 }
 
 static const struct clk_ops acpm_clk_ops = {
@@ -119,7 +160,8 @@ static const struct clk_ops acpm_clk_ops = {
 };
 
 static int acpm_clk_register(struct device *dev, struct acpm_clk *aclk,
-			     const char *name, const struct acpm_clk_driver_data *drv_data)
+			     const char *name,
+			     const struct acpm_clk_driver_data *drv_data)
 {
 	struct clk_init_data init = {};
 	struct clk_parent_data pdata = {};
@@ -195,7 +237,8 @@ static int acpm_clk_probe(struct platform_device *pdev)
 
 		hws[i] = &aclk->hw;
 
-		err = acpm_clk_register(dev, aclk, drv_data->clks[i].name, drv_data);
+		err = acpm_clk_register(dev, aclk, drv_data->clks[i].name,
+					drv_data);
 		if (err)
 			return dev_err_probe(dev, err,
 					     "Failed to register clock\n");
@@ -206,8 +249,16 @@ static int acpm_clk_probe(struct platform_device *pdev)
 }
 
 static const struct platform_device_id acpm_clk_id[] = {
-	{ .name = "exynos850-acpm-clk", (kernel_ulong_t)&acpm_clk_exynos850 },
-	{ .name = "gs101-acpm-clk", (kernel_ulong_t)&acpm_clk_gs101 },
+	{
+		.name = "exynos850-acpm-clk",
+		.driver_data = (kernel_ulong_t)&acpm_clk_exynos850,
+	}, {
+		.name = "exynos990-acpm-clk",
+		.driver_data = (kernel_ulong_t)&acpm_clk_exynos990,
+	}, {
+		.name = "gs101-acpm-clk",
+		.driver_data = (kernel_ulong_t)&acpm_clk_gs101,
+	},
 	{ }
 };
 MODULE_DEVICE_TABLE(platform, acpm_clk_id);
