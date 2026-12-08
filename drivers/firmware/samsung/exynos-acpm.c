@@ -60,7 +60,9 @@ struct acpm_shmem {
  * struct acpm_chan_shmem - descriptor of a shared memory channel.
  *
  * @id:			channel ID.
- * @reserved:		unused fields.
+ * @field:		firmware-private field.
+ * @owner:		firmware-private owner.
+ * @type:		channel type: queue or buffer.
  * @rx_rear:		rear pointer of APM RX queue (TX for AP).
  * @rx_front:		front pointer of APM RX queue (TX for AP).
  * @rx_base:		base address of APM RX queue (TX for AP).
@@ -75,7 +77,9 @@ struct acpm_shmem {
  */
 struct acpm_chan_shmem {
 	u32 id;
-	u32 reserved[3];
+	u32 field;
+	s32 owner;
+	u32 type;
 	u32 rx_rear;
 	u32 rx_front;
 	u32 rx_base;
@@ -88,6 +92,9 @@ struct acpm_chan_shmem {
 	u32 reserved2[2];
 	u32 poll_completion;
 };
+
+#define ACPM_CHAN_TYPE_QUEUE		1
+#define ACPM_CHAN_TYPE_BUFFER		2
 
 /**
  * struct acpm_queue - exynos acpm queue.
@@ -110,9 +117,8 @@ struct acpm_queue {
  * @rxcnt:	expected length of the response in 32-bit words.
  * @completed:	flag indicating if the firmware response has been fully
  *		processed.
- * @is_async:	For fire-and-forget xfer. Set to true to just ack
- *		responses without processing.
- *		By default, set to false for regular senders.
+ * @is_async:	flag indicating that this fire-and-forget request is only
+ *		acknowledged, the response is never copied to a waiter.
  */
 struct acpm_rx_data {
 	u32 *cmd __counted_by_ptr(cmdcnt);
@@ -142,6 +148,7 @@ struct acpm_rx_data {
  * @mlen:	message length. Applies to both TX/RX queues.
  * @seqnum:	sequence number of the last message enqueued on TX queue.
  * @id:		channel ID.
+ * @type:	channel type, only queue channels are supported.
  * @poll_completion:	indicates if the transfer needs to be polled for
  *			completion or interrupt mode is used.
  * @bitmap_seqnum: bitmap that tracks the messages on the TX/RX queues.
@@ -153,13 +160,18 @@ struct acpm_chan {
 	struct acpm_info *acpm;
 	struct acpm_queue tx;
 	struct acpm_queue rx;
-	spinlock_t tx_lock;
-	spinlock_t rx_lock;
+	/*
+	 * The locks are raw because they may be taken from the cpufreq
+	 * fast-switch context, which cannot sleep on PREEMPT_RT.
+	 */
+	raw_spinlock_t tx_lock;	/* protects TX queue */
+	raw_spinlock_t rx_lock;	/* protects RX queue */
 
 	unsigned int qlen;
 	unsigned int mlen;
 	u8 seqnum;
 	u8 id;
+	u32 type;
 	bool poll_completion;
 
 	DECLARE_BITMAP(bitmap_seqnum, ACPM_SEQNUM_MAX - 1);
@@ -237,7 +249,7 @@ static int acpm_get_rx(struct acpm_chan *achan, const struct acpm_xfer *xfer,
 
 	*native_match = false;
 
-	guard(spinlock)(&achan->rx_lock);
+	guard(raw_spinlock)(&achan->rx_lock);
 
 	rx_front = readl(achan->rx.front);
 	i = readl(achan->rx.rear);
@@ -302,6 +314,10 @@ static int acpm_get_rx(struct acpm_chan *achan, const struct acpm_xfer *xfer,
 				*native_match = true;
 		}
 
+		/*
+		 * Fire-and-forget requests have no waiter that releases
+		 * their sequence number, acknowledge them while draining.
+		 */
 		if (rx_data->is_async)
 			clear_bit_unlock(seqnum, achan->bitmap_seqnum);
 
@@ -314,22 +330,31 @@ static int acpm_get_rx(struct acpm_chan *achan, const struct acpm_xfer *xfer,
 	return 0;
 }
 
+/**
+ * acpm_drain_stale_rx() - drain and acknowledge stale RX responses.
+ * @achan:	ACPM channel info.
+ *
+ * Drain the RX queue without waiting: the payloads are saved for the
+ * waiters of synchronous transfers, while the sequence numbers of the
+ * responses to previous fire-and-forget requests are released. The
+ * caller must hold the TX queue lock.
+ */
 static void acpm_drain_stale_rx(struct acpm_chan *achan)
 {
-	u32 rx_front, seqnum, rx_seqnum;
 	const void __iomem *base = achan->rx.base;
 	struct acpm_rx_data *rx_data;
+	u32 rx_front, seqnum, rx_seqnum;
 	u32 i, val, mlen = achan->mlen;
 
-	if (!spin_trylock(&achan->rx_lock))
+	if (!raw_spin_trylock(&achan->rx_lock))
 		return;
 
 	rx_front = readl(achan->rx.front);
 	i = readl(achan->rx.rear);
 
-	/* Get out quick if we nothing to process */
+	/* Bail out if there is nothing to process. */
 	if (i == rx_front) {
-		spin_unlock(&achan->rx_lock);
+		raw_spin_unlock(&achan->rx_lock);
 		return;
 	}
 
@@ -342,27 +367,32 @@ static void acpm_drain_stale_rx(struct acpm_chan *achan)
 			rx_data = &achan->rx_data[seqnum];
 
 			if (rx_data->rxcnt)
-				__ioread32_copy(rx_data->cmd, base + mlen * i, rx_data->rxcnt);
+				__ioread32_copy(rx_data->cmd, base + mlen * i,
+						rx_data->rxcnt);
 
-			/* Signal the waiting thread (if any). If it hasn't started
-			 * spinning yet, it will see this instantly when it does. */
+			/*
+			 * Signal the waiting thread (if any). If it hasn't
+			 * started spinning yet, it will see this instantly
+			 * when it does.
+			 */
 			smp_store_release(&rx_data->completed, true);
 
-			/* Only free the sequence number if it belongs to an
-			 * async request. Senders who use regular acpm_do_xfer()
-			 * will free their own sequence numbers in
-			 * acpm_dequeue_by_polling().
+			/*
+			 * Fire-and-forget requests have no waiter that
+			 * releases their sequence number.
 			 */
 			if (rx_data->is_async)
-				clear_bit_unlock(seqnum, achan->bitmap_seqnum);
+				clear_bit_unlock(seqnum,
+						 achan->bitmap_seqnum);
 		}
 
 		i = (i + 1) % achan->qlen;
 	} while (i != rx_front);
 
+	/* We saved all responses, mark RX empty. */
 	writel(rx_front, achan->rx.rear);
 
-	spin_unlock(&achan->rx_lock);
+	raw_spin_unlock(&achan->rx_lock);
 }
 
 /**
@@ -431,15 +461,15 @@ static int acpm_wait_for_queue_slots(struct acpm_chan *achan, u32 next_tx_front)
 	 * Wait for RX front to keep up with TX front. Make sure there's at
 	 * least one element between them.
 	 */
-	ret = readl_poll_timeout(achan->rx.front, val, next_tx_front != val, 0,
-				 ACPM_TX_TIMEOUT_US);
+	ret = readl_poll_timeout(achan->rx.front, val, next_tx_front != val,
+				 USEC_PER_MSEC, ACPM_TX_TIMEOUT_US);
 	if (ret) {
 		dev_err(achan->acpm->dev, "RX front can not keep up with TX front.\n");
 		return ret;
 	}
 
-	ret = readl_poll_timeout(achan->tx.rear, val, next_tx_front != val, 0,
-				 ACPM_TX_TIMEOUT_US);
+	ret = readl_poll_timeout(achan->tx.rear, val, next_tx_front != val,
+				 USEC_PER_MSEC, ACPM_TX_TIMEOUT_US);
 	if (ret)
 		dev_err(achan->acpm->dev, "TX queue is full.\n");
 
@@ -447,10 +477,11 @@ static int acpm_wait_for_queue_slots(struct acpm_chan *achan, u32 next_tx_front)
 }
 
 /**
- * __acpm_prepare_xfer() - prepare a transfer before writing the message to the
- * TX queue.
+ * __acpm_prepare_xfer() - prepare a transfer before writing the message to
+ * the TX queue.
  * @achan:	ACPM channel info.
  * @xfer:	reference to the transfer being prepared.
+ * @is_async:	whether the response is only acknowledged, not awaited.
  *
  * Return: 0 on success, -errno otherwise.
  */
@@ -518,6 +549,19 @@ static int acpm_wait_for_message_response(struct acpm_chan *achan,
 	return acpm_dequeue_by_polling(achan, xfer);
 }
 
+/**
+ * acpm_do_xfer_fast() - send one transfer without waiting for the reply.
+ * @handle:	pointer to the acpm handle.
+ * @xfer:	transfer to initiate.
+ *
+ * Enqueue the message and ring the mailbox doorbell without waiting for
+ * the firmware acknowledgment, so it can be called from atomic context,
+ * like the cpufreq fast-switch path. Pending responses of previous
+ * fire-and-forget requests are drained and acknowledged first.
+ *
+ * Return: 0 on success, -EBUSY if the channel is busy or its queue is
+ * full, -errno otherwise.
+ */
 int acpm_do_xfer_fast(struct acpm_handle *handle, const struct acpm_xfer *xfer)
 {
 	struct acpm_info *acpm = handle_to_acpm_info(handle);
@@ -531,45 +575,56 @@ int acpm_do_xfer_fast(struct acpm_handle *handle, const struct acpm_xfer *xfer)
 
 	achan = &acpm->chans[xfer->acpm_chan_id];
 
+	if (achan->type != ACPM_CHAN_TYPE_QUEUE)
+		return -EOPNOTSUPP;
+
+	if (!xfer->txd ||
+	    (xfer->txcnt * sizeof(*xfer->txd) > achan->mlen) ||
+	    (xfer->rxcnt * sizeof(*xfer->rxd) > achan->mlen))
+		return -EINVAL;
+
 	msg.chan_id = xfer->acpm_chan_id;
 	msg.chan_type = EXYNOS_MBOX_CHAN_TYPE_DOORBELL;
 
-	/* Ideally should be a raw_spin_trylock.
-	 * If we can't get it immediately, then give up.
-	 */
-	if (!spin_trylock(&achan->tx_lock))
+	/* If the channel is busy, give up without sleeping. */
+	if (!raw_spin_trylock(&achan->tx_lock))
 		return -EBUSY;
 
-	/* clean up/ack previous responses */
+	/* Acknowledge the stale responses of the previous transfers. */
 	acpm_drain_stale_rx(achan);
 
 	tx_front = readl(achan->tx.front);
 	idx = (tx_front + 1) % achan->qlen;
 
-	if (idx == readl(achan->tx.rear)) {
-		/* stalled; queue is full? */
-		spin_unlock(&achan->tx_lock);
+	/*
+	 * Keep one free slot between the command and the response rings,
+	 * as the synchronous path does: the firmware advances its response
+	 * front in the same index space.
+	 */
+	if (idx == readl(achan->rx.front) || idx == readl(achan->tx.rear)) {
+		/* Stalled: the queue is full. */
+		raw_spin_unlock(&achan->tx_lock);
 		return -EBUSY;
 	}
 
 	ret = __acpm_prepare_xfer(achan, xfer, true);
 	if (ret) {
-		spin_unlock(&achan->tx_lock);
+		raw_spin_unlock(&achan->tx_lock);
 		return ret;
 	}
 
+	/* Write TX command. */
 	__iowrite32_copy(achan->tx.base + achan->mlen * tx_front,
 			 xfer->txd, xfer->txcnt);
 
-	/* advance TX front */
+	/* Advance TX front. */
 	writel(idx, achan->tx.front);
 
-	/* ring the doorbell */
 	ret = mbox_send_message(achan->chan, (void *)&msg);
 	if (ret >= 0)
 		mbox_client_txdone(achan->chan, 0);
 
-	spin_unlock(&achan->tx_lock);
+	raw_spin_unlock(&achan->tx_lock);
 
 	return ret < 0 ? ret : 0;
 }
@@ -594,6 +649,9 @@ int acpm_do_xfer(struct acpm_handle *handle, const struct acpm_xfer *xfer)
 
 	achan = &acpm->chans[xfer->acpm_chan_id];
 
+	if (achan->type != ACPM_CHAN_TYPE_QUEUE)
+		return -EOPNOTSUPP;
+
 	if (!xfer->txd ||
 	    (xfer->txcnt * sizeof(*xfer->txd) > achan->mlen) ||
 	    (xfer->rxcnt * sizeof(*xfer->rxd) > achan->mlen))
@@ -607,30 +665,45 @@ int acpm_do_xfer(struct acpm_handle *handle, const struct acpm_xfer *xfer)
 	msg.chan_id = xfer->acpm_chan_id;
 	msg.chan_type = EXYNOS_MBOX_CHAN_TYPE_DOORBELL;
 
-	scoped_guard(spinlock, &achan->tx_lock) {
-		tx_front = readl(achan->tx.front);
-		idx = (tx_front + 1) % achan->qlen;
+	for (;;) {
+		bool queued = false;
 
+		scoped_guard(raw_spinlock, &achan->tx_lock) {
+			tx_front = readl(achan->tx.front);
+			idx = (tx_front + 1) % achan->qlen;
+
+			if (idx != readl(achan->rx.front) &&
+			    idx != readl(achan->tx.rear)) {
+				ret = acpm_prepare_xfer(achan, xfer);
+				if (ret)
+					return ret;
+
+				/* Write TX command. */
+				__iowrite32_copy(achan->tx.base + achan->mlen * tx_front,
+						 xfer->txd, xfer->txcnt);
+
+				/* Advance TX front. */
+				writel(idx, achan->tx.front);
+
+				ret = mbox_send_message(achan->chan, (void *)&msg);
+				if (ret < 0)
+					return ret;
+
+				mbox_client_txdone(achan->chan, 0);
+				queued = true;
+			}
+		}
+
+		if (queued)
+			break;
+
+		/*
+		 * The queues are full, wait for free queue space without
+		 * holding the lock, so the wait can sleep.
+		 */
 		ret = acpm_wait_for_queue_slots(achan, idx);
 		if (ret)
 			return ret;
-
-		ret = acpm_prepare_xfer(achan, xfer);
-		if (ret)
-			return ret;
-
-		/* Write TX command. */
-		__iowrite32_copy(achan->tx.base + achan->mlen * tx_front,
-				 xfer->txd, xfer->txcnt);
-
-		/* Advance TX front. */
-		writel(idx, achan->tx.front);
-
-		ret = mbox_send_message(achan->chan, (void *)&msg);
-		if (ret < 0)
-			return ret;
-
-		mbox_client_txdone(achan->chan, 0);
 	}
 
 	return acpm_wait_for_message_response(achan, xfer);
@@ -678,7 +751,16 @@ static void acpm_chan_shmem_get_params(struct acpm_chan *achan,
 	achan->mlen = readl(&chan_shmem->mlen);
 	achan->poll_completion = readl(&chan_shmem->poll_completion);
 	achan->id = readl(&chan_shmem->id);
+	achan->type = readl(&chan_shmem->type);
 	achan->qlen = readl(&chan_shmem->qlen);
+
+	/*
+	 * Buffer channels do not describe TX/RX rings: their base fields point
+	 * at a shared buffer and their qlen is not a ring length. Leave the
+	 * queue pointers unset; they are rejected before any transfer.
+	 */
+	if (achan->type != ACPM_CHAN_TYPE_QUEUE)
+		return;
 
 	tx->base = base + readl(&chan_shmem->rx_base);
 	tx->rear = base + readl(&chan_shmem->rx_rear);
@@ -772,12 +854,30 @@ static int acpm_channels_init(struct acpm_info *acpm)
 
 		acpm_chan_shmem_get_params(achan, chan_shmem);
 
+		if (achan->type == ACPM_CHAN_TYPE_BUFFER) {
+			dev_dbg(dev, "Channel %d: buffer channel, not supported\n",
+				i);
+			continue;
+		}
+
+		if (achan->type != ACPM_CHAN_TYPE_QUEUE) {
+			dev_warn(dev,
+				 "Channel %d: unknown channel type %u, skipping\n",
+				 i, achan->type);
+			continue;
+		}
+
+		if (!achan->qlen) {
+			dev_err(dev, "Invalid queue length for channel %d\n", i);
+			return -EINVAL;
+		}
+
 		ret = acpm_achan_alloc_cmds(achan);
 		if (ret)
 			return ret;
 
-		spin_lock_init(&achan->rx_lock);
-		spin_lock_init(&achan->tx_lock);
+		raw_spin_lock_init(&achan->rx_lock);
+		raw_spin_lock_init(&achan->tx_lock);
 
 		cl->dev = dev;
 
@@ -1005,6 +1105,11 @@ static const struct acpm_match_data acpm_exynos850 = {
 	.acpm_clk_dev_name = "exynos850-acpm-clk",
 };
 
+static const struct acpm_match_data acpm_exynos990 = {
+	.initdata_base = ACPM_EXYNOS850_INITDATA_BASE,
+	.acpm_clk_dev_name = "exynos990-acpm-clk",
+};
+
 static const struct acpm_match_data acpm_gs101 = {
 	.initdata_base = ACPM_GS101_INITDATA_BASE,
 	.acpm_clk_dev_name = "gs101-acpm-clk",
@@ -1018,6 +1123,10 @@ static const struct of_device_id acpm_match[] = {
 	{
 		.compatible = "samsung,exynos850-acpm-ipc",
 		.data = &acpm_exynos850,
+	},
+	{
+		.compatible = "samsung,exynos990-acpm-ipc",
+		.data = &acpm_exynos990,
 	},
 	{},
 };

@@ -145,16 +145,16 @@ int acpm_tmu_set_threshold(struct acpm_handle *handle,
 			   unsigned int acpm_chan_id, u8 tz,
 			   const u8 temperature[8], size_t tlen)
 {
-	return acpm_tmu_set_data(handle, acpm_chan_id, ACPM_TMU_THRESHOLD,
-				 tz, temperature, tlen);
+	return acpm_tmu_set_data(handle, acpm_chan_id, ACPM_TMU_THRESHOLD, tz,
+				 temperature, tlen);
 }
 
 int acpm_tmu_set_hysteresis(struct acpm_handle *handle,
 			    unsigned int acpm_chan_id, u8 tz,
 			    const u8 hysteresis[8], size_t hlen)
 {
-	return acpm_tmu_set_data(handle, acpm_chan_id, ACPM_TMU_HYSTERESIS,
-				 tz, hysteresis, hlen);
+	return acpm_tmu_set_data(handle, acpm_chan_id, ACPM_TMU_HYSTERESIS, tz,
+				 hysteresis, hlen);
 }
 
 int acpm_tmu_set_interrupt_enable(struct acpm_handle *handle,
