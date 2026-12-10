@@ -23,6 +23,8 @@
 #include <linux/mfd/samsung/s2mps13.h>
 #include <linux/mfd/samsung/s2mps14.h>
 #include <linux/mfd/samsung/s2mps15.h>
+#include <linux/mfd/samsung/s2mps19.h>
+#include <linux/mfd/samsung/s2mps22.h>
 #include <linux/mfd/samsung/s2mpu02.h>
 #include <linux/mfd/samsung/s2mpu05.h>
 
@@ -252,6 +254,8 @@ static int s2mps11_regulator_enable(struct regulator_dev *rdev)
 
 	switch (s2mps11->dev_type) {
 	case S2MPS11X:
+	case S2MPS19X:
+	case S2MPS22X:
 		if (test_bit(rdev_id, s2mps11->suspend_state))
 			val = S2MPS14_ENABLE_SUSPEND;
 		else
@@ -313,6 +317,11 @@ static int s2mps11_regulator_set_suspend_disable(struct regulator_dev *rdev)
 			state = S2MPS14_ENABLE_SUSPEND;
 			break;
 		}
+		break;
+	case S2MPS19X:
+	case S2MPS22X:
+		/* All rails support suspend mode. */
+		state = S2MPS14_ENABLE_SUSPEND;
 		break;
 	case S2MPU02:
 		switch (rdev_id) {
@@ -1779,6 +1788,311 @@ static const struct regulator_desc s2mps15_regulators[] = {
 	regulator_desc_s2mps15_buck(10, s2mps15_buck_voltage_ranges2),
 };
 
+static int s2mps19_set_ramp_delay(struct regulator_dev *rdev, int ramp_delay)
+{
+	unsigned int ramp_reg;
+	int ramp_shift, rdev_id = rdev_get_id(rdev);
+	unsigned int ramp_val;
+
+	switch (rdev_id) {
+	case S2MPS19_BUCK1:
+	case S2MPS19_BUCK4:
+	case S2MPS19_BUCK8:
+		ramp_shift = 6;
+		break;
+	case S2MPS19_BUCK2:
+	case S2MPS19_BUCK6:
+	case S2MPS19_BUCK9:
+	case S2MPS19_BUCK10:
+		ramp_shift = 4;
+		break;
+	case S2MPS19_BUCK3:
+	case S2MPS19_BUCK5:
+	case S2MPS19_BUCK11:
+		ramp_shift = 2;
+		break;
+	case S2MPS19_BUCK7:
+	case S2MPS19_BUCK12:
+	case S2MPS19_BB:
+		ramp_shift = 0;
+		break;
+	default:
+		return -EINVAL;
+	}
+
+	switch (rdev_id) {
+	case S2MPS19_BUCK1:
+	case S2MPS19_BUCK2:
+	case S2MPS19_BUCK3:
+	case S2MPS19_BUCK4:
+	case S2MPS19_BUCK5:
+	case S2MPS19_BUCK6:
+	case S2MPS19_BUCK7:
+		ramp_reg = S2MPS19_PMIC_BUCKRAMP;
+		break;
+	default:
+		ramp_reg = S2MPS19_PMIC_BUCKRAMP2;
+		break;
+	}
+
+	ramp_val = get_ramp_delay(ramp_delay);
+
+	return regmap_update_bits(rdev->regmap, ramp_reg, 0x3 << ramp_shift,
+				  ramp_val << ramp_shift);
+}
+
+static int s2mps22_set_ramp_delay(struct regulator_dev *rdev, int ramp_delay)
+{
+	int ramp_shift, rdev_id = rdev_get_id(rdev);
+	unsigned int ramp_val;
+
+	switch (rdev_id) {
+	case S2MPS22_BUCK1:
+		ramp_shift = 0;
+		break;
+	case S2MPS22_BUCK2:
+		ramp_shift = 2;
+		break;
+	case S2MPS22_BUCK3:
+		ramp_shift = 4;
+		break;
+	case S2MPS22_BUCK4:
+		ramp_shift = 6;
+		break;
+	default:
+		return -EINVAL;
+	}
+
+	ramp_val = get_ramp_delay(ramp_delay);
+
+	return regmap_update_bits(rdev->regmap, S2MPS22_PMIC_BUCKRAMP,
+				  0x3 << ramp_shift, ramp_val << ramp_shift);
+}
+
+static const struct regulator_ops s2mps19_ldo_ops = {
+	.list_voltage		= regulator_list_voltage_linear,
+	.map_voltage		= regulator_map_voltage_linear,
+	.is_enabled		= regulator_is_enabled_regmap,
+	.enable			= s2mps11_regulator_enable,
+	.disable		= regulator_disable_regmap,
+	.get_voltage_sel	= regulator_get_voltage_sel_regmap,
+	.set_voltage_sel	= regulator_set_voltage_sel_regmap,
+	.set_voltage_time_sel	= regulator_set_voltage_time_sel,
+	.set_suspend_disable	= s2mps11_regulator_set_suspend_disable,
+};
+
+static const struct regulator_ops s2mps19_buck_ops = {
+	.list_voltage		= regulator_list_voltage_linear,
+	.map_voltage		= regulator_map_voltage_linear,
+	.is_enabled		= regulator_is_enabled_regmap,
+	.enable			= s2mps11_regulator_enable,
+	.disable		= regulator_disable_regmap,
+	.get_voltage_sel	= regulator_get_voltage_sel_regmap,
+	.set_voltage_sel	= regulator_set_voltage_sel_regmap,
+	.set_voltage_time_sel	= regulator_set_voltage_time_sel,
+	.set_ramp_delay		= s2mps19_set_ramp_delay,
+	.set_suspend_disable	= s2mps11_regulator_set_suspend_disable,
+};
+
+static const struct regulator_ops s2mps19_bb_ops = {
+	.list_voltage		= regulator_list_voltage_linear,
+	.map_voltage		= regulator_map_voltage_linear,
+	.is_enabled		= regulator_is_enabled_regmap,
+	.enable			= s2mps11_regulator_enable,
+	.disable		= regulator_disable_regmap,
+	.get_voltage_sel	= regulator_get_voltage_sel_regmap,
+	.set_voltage_sel	= regulator_set_voltage_sel_regmap,
+	.set_voltage_time_sel	= regulator_set_voltage_time_sel,
+	.set_suspend_disable	= s2mps11_regulator_set_suspend_disable,
+};
+
+#define regulator_desc_s2mps19_ldo(num, min, step) {		\
+	.name		= "ldo"#num "m",			\
+	.id		= S2MPS19_LDO##num,			\
+	.of_match	= of_match_ptr("ldo"#num "m"),		\
+	.regulators_node = of_match_ptr("regulators"),		\
+	.ops		= &s2mps19_ldo_ops,			\
+	.type		= REGULATOR_VOLTAGE,			\
+	.owner		= THIS_MODULE,				\
+	.min_uV		= min,					\
+	.uV_step	= step,					\
+	.n_voltages	= S2MPS19_LDO_N_VOLTAGES,		\
+	.vsel_reg	= S2MPS19_PMIC_L##num##CTRL,		\
+	.vsel_mask	= S2MPS19_LDO_VSEL_MASK,		\
+	.enable_reg	= S2MPS19_PMIC_L##num##CTRL,		\
+	.enable_mask	= S2MPS19_ENABLE_MASK,			\
+	.enable_time	= S2MPS19_ENABLE_TIME_LDO,		\
+}
+
+#define regulator_desc_s2mps19_buck(num, _vsel_reg, min, step) {\
+	.name		= "buck"#num "m",			\
+	.id		= S2MPS19_BUCK##num,			\
+	.of_match	= of_match_ptr("buck"#num "m"),		\
+	.regulators_node = of_match_ptr("regulators"),		\
+	.ops		= &s2mps19_buck_ops,			\
+	.type		= REGULATOR_VOLTAGE,			\
+	.owner		= THIS_MODULE,				\
+	.min_uV		= min,					\
+	.uV_step	= step,					\
+	.n_voltages	= S2MPS19_BUCK_N_VOLTAGES,		\
+	.ramp_delay	= S2MPS19_RAMP_DELAY,			\
+	.vsel_reg	= _vsel_reg,				\
+	.vsel_mask	= S2MPS19_BUCK_VSEL_MASK,		\
+	.enable_reg	= S2MPS19_PMIC_B##num##M_CTRL,		\
+	.enable_mask	= S2MPS19_ENABLE_MASK,			\
+	.enable_time	= S2MPS19_ENABLE_TIME_BUCK,		\
+}
+
+#define regulator_desc_s2mps19_bb() {				\
+	.name		= "bbm",				\
+	.id		= S2MPS19_BB,				\
+	.of_match	= of_match_ptr("bbm"),			\
+	.regulators_node = of_match_ptr("regulators"),		\
+	.ops		= &s2mps19_bb_ops,			\
+	.type		= REGULATOR_VOLTAGE,			\
+	.owner		= THIS_MODULE,				\
+	.min_uV		= S2MPS19_BB_MIN,			\
+	.uV_step	= S2MPS19_BB_STEP,			\
+	.n_voltages	= S2MPS19_BB_N_VOLTAGES,		\
+	.vsel_reg	= S2MPS19_PMIC_BBM_OUT,			\
+	.vsel_mask	= S2MPS19_BB_VSEL_MASK,			\
+	.enable_reg	= S2MPS19_PMIC_BBM_CTRL,		\
+	.enable_mask	= S2MPS19_ENABLE_MASK,			\
+	.enable_time	= S2MPS19_ENABLE_TIME_BB,		\
+}
+
+static const struct regulator_desc s2mps19_regulators[] = {
+	regulator_desc_s2mps19_ldo(1, S2MPS19_LDO_MIN3, S2MPS19_LDO_STEP3),
+	regulator_desc_s2mps19_ldo(2, S2MPS19_LDO_MIN2, S2MPS19_LDO_STEP2),
+	regulator_desc_s2mps19_ldo(3, S2MPS19_LDO_MIN3, S2MPS19_LDO_STEP3),
+	regulator_desc_s2mps19_ldo(4, S2MPS19_LDO_MIN1, S2MPS19_LDO_STEP1),
+	regulator_desc_s2mps19_ldo(5, S2MPS19_LDO_MIN5, S2MPS19_LDO_STEP5),
+	regulator_desc_s2mps19_ldo(6, S2MPS19_LDO_MIN5, S2MPS19_LDO_STEP5),
+	regulator_desc_s2mps19_ldo(7, S2MPS19_LDO_MIN5, S2MPS19_LDO_STEP5),
+	regulator_desc_s2mps19_ldo(8, S2MPS19_LDO_MIN5, S2MPS19_LDO_STEP5),
+	regulator_desc_s2mps19_ldo(9, S2MPS19_LDO_MIN3, S2MPS19_LDO_STEP3),
+	regulator_desc_s2mps19_ldo(10, S2MPS19_LDO_MIN3, S2MPS19_LDO_STEP3),
+	regulator_desc_s2mps19_ldo(11, S2MPS19_LDO_MIN1, S2MPS19_LDO_STEP1),
+	regulator_desc_s2mps19_ldo(12, S2MPS19_LDO_MIN2, S2MPS19_LDO_STEP2),
+	regulator_desc_s2mps19_ldo(13, S2MPS19_LDO_MIN2, S2MPS19_LDO_STEP2),
+	regulator_desc_s2mps19_ldo(14, S2MPS19_LDO_MIN2, S2MPS19_LDO_STEP2),
+	regulator_desc_s2mps19_ldo(15, S2MPS19_LDO_MIN2, S2MPS19_LDO_STEP2),
+	regulator_desc_s2mps19_ldo(16, S2MPS19_LDO_MIN2, S2MPS19_LDO_STEP2),
+	regulator_desc_s2mps19_ldo(17, S2MPS19_LDO_MIN1, S2MPS19_LDO_STEP1),
+	regulator_desc_s2mps19_ldo(18, S2MPS19_LDO_MIN3, S2MPS19_LDO_STEP3),
+	regulator_desc_s2mps19_ldo(19, S2MPS19_LDO_MIN1, S2MPS19_LDO_STEP1),
+	regulator_desc_s2mps19_ldo(20, S2MPS19_LDO_MIN2, S2MPS19_LDO_STEP2),
+	regulator_desc_s2mps19_ldo(21, S2MPS19_LDO_MIN1, S2MPS19_LDO_STEP1),
+	regulator_desc_s2mps19_ldo(22, S2MPS19_LDO_MIN1, S2MPS19_LDO_STEP1),
+	regulator_desc_s2mps19_ldo(23, S2MPS19_LDO_MIN3, S2MPS19_LDO_STEP3),
+	regulator_desc_s2mps19_ldo(24, S2MPS19_LDO_MIN2, S2MPS19_LDO_STEP2),
+	regulator_desc_s2mps19_ldo(25, S2MPS19_LDO_MIN1, S2MPS19_LDO_STEP1),
+	regulator_desc_s2mps19_ldo(26, S2MPS19_LDO_MIN2, S2MPS19_LDO_STEP2),
+	regulator_desc_s2mps19_ldo(27, S2MPS19_LDO_MIN2, S2MPS19_LDO_STEP2),
+	regulator_desc_s2mps19_ldo(28, S2MPS19_LDO_MIN1, S2MPS19_LDO_STEP1),
+	regulator_desc_s2mps19_ldo(29, S2MPS19_LDO_MIN2, S2MPS19_LDO_STEP2),
+	regulator_desc_s2mps19_buck(1, S2MPS19_PMIC_B1M_OUT1,
+				    S2MPS19_BUCK_MIN1, S2MPS19_BUCK_STEP1),
+	regulator_desc_s2mps19_buck(2, S2MPS19_PMIC_B2M_OUT1,
+				    S2MPS19_BUCK_MIN1, S2MPS19_BUCK_STEP1),
+	regulator_desc_s2mps19_buck(3, S2MPS19_PMIC_B3M_OUT1,
+				    S2MPS19_BUCK_MIN1, S2MPS19_BUCK_STEP1),
+	regulator_desc_s2mps19_buck(4, S2MPS19_PMIC_B4M_OUT1,
+				    S2MPS19_BUCK_MIN1, S2MPS19_BUCK_STEP1),
+	regulator_desc_s2mps19_buck(5, S2MPS19_PMIC_B5M_OUT1,
+				    S2MPS19_BUCK_MIN1, S2MPS19_BUCK_STEP1),
+	regulator_desc_s2mps19_buck(6, S2MPS19_PMIC_B6M_OUT,
+				    S2MPS19_BUCK_MIN1, S2MPS19_BUCK_STEP1),
+	regulator_desc_s2mps19_buck(7, S2MPS19_PMIC_B7M_OUT,
+				    S2MPS19_BUCK_MIN1, S2MPS19_BUCK_STEP1),
+	regulator_desc_s2mps19_buck(8, S2MPS19_PMIC_B8M_OUT,
+				    S2MPS19_BUCK_MIN1, S2MPS19_BUCK_STEP1),
+	regulator_desc_s2mps19_buck(9, S2MPS19_PMIC_B9M_OUT,
+				    S2MPS19_BUCK_MIN1, S2MPS19_BUCK_STEP1),
+	regulator_desc_s2mps19_buck(10, S2MPS19_PMIC_B10M_OUT2,
+				    S2MPS19_BUCK_MIN1, S2MPS19_BUCK_STEP1),
+	regulator_desc_s2mps19_buck(11, S2MPS19_PMIC_B11M_OUT,
+				    S2MPS19_BUCK_MIN1, S2MPS19_BUCK_STEP1),
+	regulator_desc_s2mps19_buck(12, S2MPS19_PMIC_B12M_OUT,
+				    S2MPS19_BUCK_MIN2, S2MPS19_BUCK_STEP2),
+	regulator_desc_s2mps19_bb(),
+};
+
+static const struct regulator_ops s2mps22_ldo_ops = {
+	.list_voltage		= regulator_list_voltage_linear,
+	.map_voltage		= regulator_map_voltage_linear,
+	.is_enabled		= regulator_is_enabled_regmap,
+	.enable			= s2mps11_regulator_enable,
+	.disable		= regulator_disable_regmap,
+	.get_voltage_sel	= regulator_get_voltage_sel_regmap,
+	.set_voltage_sel	= regulator_set_voltage_sel_regmap,
+	.set_voltage_time_sel	= regulator_set_voltage_time_sel,
+	.set_suspend_disable	= s2mps11_regulator_set_suspend_disable,
+};
+
+static const struct regulator_ops s2mps22_buck_ops = {
+	.list_voltage		= regulator_list_voltage_linear,
+	.map_voltage		= regulator_map_voltage_linear,
+	.is_enabled		= regulator_is_enabled_regmap,
+	.enable			= s2mps11_regulator_enable,
+	.disable		= regulator_disable_regmap,
+	.get_voltage_sel	= regulator_get_voltage_sel_regmap,
+	.set_voltage_sel	= regulator_set_voltage_sel_regmap,
+	.set_voltage_time_sel	= regulator_set_voltage_time_sel,
+	.set_ramp_delay		= s2mps22_set_ramp_delay,
+	.set_suspend_disable	= s2mps11_regulator_set_suspend_disable,
+};
+
+#define regulator_desc_s2mps22_ldo(num, min, step) {		\
+	.name		= "ldo"#num "s",			\
+	.id		= S2MPS22_LDO##num,			\
+	.of_match	= of_match_ptr("ldo"#num "s"),		\
+	.regulators_node = of_match_ptr("regulators"),		\
+	.ops		= &s2mps22_ldo_ops,			\
+	.type		= REGULATOR_VOLTAGE,			\
+	.owner		= THIS_MODULE,				\
+	.min_uV		= min,					\
+	.uV_step	= step,					\
+	.n_voltages	= S2MPS22_LDO_N_VOLTAGES,		\
+	.vsel_reg	= S2MPS22_PMIC_L##num##S_CTRL,		\
+	.vsel_mask	= S2MPS22_LDO_VSEL_MASK,		\
+	.enable_reg	= S2MPS22_PMIC_L##num##S_CTRL,		\
+	.enable_mask	= S2MPS22_ENABLE_MASK,			\
+	.enable_time	= S2MPS22_ENABLE_TIME_LDO,		\
+}
+
+#define regulator_desc_s2mps22_buck(num, min, step) {		\
+	.name		= "buck"#num "s",			\
+	.id		= S2MPS22_BUCK##num,			\
+	.of_match	= of_match_ptr("buck"#num "s"),		\
+	.regulators_node = of_match_ptr("regulators"),		\
+	.ops		= &s2mps22_buck_ops,			\
+	.type		= REGULATOR_VOLTAGE,			\
+	.owner		= THIS_MODULE,				\
+	.min_uV		= min,					\
+	.uV_step	= step,					\
+	.n_voltages	= S2MPS22_BUCK_N_VOLTAGES,		\
+	.ramp_delay	= S2MPS22_RAMP_DELAY,			\
+	.vsel_reg	= S2MPS22_PMIC_B##num##S_OUT,		\
+	.vsel_mask	= S2MPS22_BUCK_VSEL_MASK,		\
+	.enable_reg	= S2MPS22_PMIC_B##num##S_CTRL,		\
+	.enable_mask	= S2MPS22_ENABLE_MASK,			\
+	.enable_time	= S2MPS22_ENABLE_TIME_BUCK,		\
+}
+
+static const struct regulator_desc s2mps22_regulators[] = {
+	regulator_desc_s2mps22_ldo(1, S2MPS22_LDO_MIN1, S2MPS22_LDO_STEP1),
+	regulator_desc_s2mps22_ldo(2, S2MPS22_LDO_MIN1, S2MPS22_LDO_STEP1),
+	regulator_desc_s2mps22_ldo(3, S2MPS22_LDO_MIN1, S2MPS22_LDO_STEP1),
+	regulator_desc_s2mps22_ldo(4, S2MPS22_LDO_MIN2, S2MPS22_LDO_STEP2),
+	regulator_desc_s2mps22_ldo(5, S2MPS22_LDO_MIN3, S2MPS22_LDO_STEP3),
+	regulator_desc_s2mps22_ldo(6, S2MPS22_LDO_MIN2, S2MPS22_LDO_STEP2),
+	regulator_desc_s2mps22_buck(1, S2MPS22_BUCK_MIN1, S2MPS22_BUCK_STEP1),
+	regulator_desc_s2mps22_buck(2, S2MPS22_BUCK_MIN1, S2MPS22_BUCK_STEP1),
+	regulator_desc_s2mps22_buck(3, S2MPS22_BUCK_MIN1, S2MPS22_BUCK_STEP1),
+	regulator_desc_s2mps22_buck(4, S2MPS22_BUCK_MIN1, S2MPS22_BUCK_STEP1),
+};
+
 static int s2mps14_pmic_enable_ext_control(struct s2mps11_info *s2mps11,
 					   struct regulator_dev *rdev)
 {
@@ -2207,6 +2521,16 @@ static int s2mps11_pmic_probe(struct platform_device *pdev)
 		regulators = s2mps15_regulators;
 		BUILD_BUG_ON(ARRAY_SIZE(s2mps15_regulators) > S2MPS_REGULATOR_MAX);
 		break;
+	case S2MPS19X:
+		rdev_num = ARRAY_SIZE(s2mps19_regulators);
+		regulators = s2mps19_regulators;
+		BUILD_BUG_ON(ARRAY_SIZE(s2mps19_regulators) > S2MPS_REGULATOR_MAX);
+		break;
+	case S2MPS22X:
+		rdev_num = ARRAY_SIZE(s2mps22_regulators);
+		regulators = s2mps22_regulators;
+		BUILD_BUG_ON(ARRAY_SIZE(s2mps22_regulators) > S2MPS_REGULATOR_MAX);
+		break;
 	case S2MPU02:
 		rdev_num = ARRAY_SIZE(s2mpu02_regulators);
 		regulators = s2mpu02_regulators;
@@ -2272,6 +2596,8 @@ static const struct platform_device_id s2mps11_pmic_id[] = {
 	{ .name = "s2mps13-regulator", .driver_data = S2MPS13X },
 	{ .name = "s2mps14-regulator", .driver_data = S2MPS14X },
 	{ .name = "s2mps15-regulator", .driver_data = S2MPS15X },
+	{ .name = "s2mps19-regulator", .driver_data = S2MPS19X },
+	{ .name = "s2mps22-regulator", .driver_data = S2MPS22X },
 	{ .name = "s2mpu02-regulator", .driver_data = S2MPU02 },
 	{ .name = "s2mpu05-regulator", .driver_data = S2MPU05 },
 	{ }

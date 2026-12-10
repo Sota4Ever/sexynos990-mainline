@@ -17,6 +17,7 @@
 #include <linux/mfd/samsung/core.h>
 #include <linux/mfd/samsung/rtc.h>
 #include <linux/mfd/samsung/s2mps14.h>
+#include <linux/mfd/samsung/s2mps19.h>
 
 /*
  * Maximum number of retries for checking changes in UDR field
@@ -57,6 +58,7 @@ enum {
  * S2MPS11/14 | WUDR       | RUDR      | WUDR + RUDR
  * S2MPS13    | WUDR       | RUDR      | WUDR + AUDR
  * S2MPS15    | WUDR       | RUDR      | AUDR
+ * S2MPS19    | WUDR       | RUDR      | AUDR
  */
 struct s5m_rtc_reg_config {
 	/* Number of registers used for setting time/alarm0/alarm1 */
@@ -108,6 +110,20 @@ static const struct s5m_rtc_reg_config s2mpg10_rtc_regs = {
 	.alarm0			= S2MPG10_RTC_A0SEC,
 	.alarm1			= S2MPG10_RTC_A1SEC,
 	.udr_update		= S2MPG10_RTC_UPDATE,
+	.autoclear_udr_mask	= S2MPS15_RTC_WUDR_MASK | S2MPS15_RTC_AUDR_MASK,
+	.read_time_udr_mask	= S2MPS_RTC_RUDR_MASK,
+	.write_time_udr_mask	= S2MPS15_RTC_WUDR_MASK,
+	.write_alarm_udr_mask	= S2MPS15_RTC_AUDR_MASK,
+};
+
+/* Register map for S2MPS19 */
+static const struct s5m_rtc_reg_config s2mps19_rtc_regs = {
+	.regs_count		= 7,
+	.time			= S2MPS19_RTC_SEC,
+	.ctrl			= S2MPS19_RTC_CTRL,
+	.alarm0			= S2MPS19_RTC_A0SEC,
+	.alarm1			= S2MPS19_RTC_A1SEC,
+	.udr_update		= S2MPS19_RTC_UPDATE,
 	.autoclear_udr_mask	= S2MPS15_RTC_WUDR_MASK | S2MPS15_RTC_AUDR_MASK,
 	.read_time_udr_mask	= S2MPS_RTC_RUDR_MASK,
 	.write_time_udr_mask	= S2MPS15_RTC_WUDR_MASK,
@@ -261,6 +277,10 @@ static int s5m_check_pending_alarm_interrupt(struct s5m_rtc_info *info,
 				&val);
 		val &= S2MPS_ALARM0_STATUS;
 		break;
+	case S2MPS19X:
+		ret = regmap_read(info->s5m87xx->regmap_pmic, S2MPS19_PMIC_STATUS2, &val);
+		val &= S2MPS_ALARM0_STATUS;
+		break;
 	default:
 		return -EINVAL;
 	}
@@ -305,6 +325,7 @@ static int s5m8767_rtc_set_alarm_reg(struct s5m_rtc_info *info)
 	case S2MPS15X:
 	case S2MPS14X:
 	case S2MPS13X:
+	case S2MPS19X:
 		/* No exceptions needed */
 		break;
 	default:
@@ -356,6 +377,7 @@ static int s5m_rtc_read_time(struct device *dev, struct rtc_time *tm)
 	case S2MPS15X:
 	case S2MPS14X:
 	case S2MPS13X:
+	case S2MPS19X:
 		s5m8767_data_to_tm(data, tm, info->rtc_24hr_mode);
 		break;
 
@@ -380,6 +402,7 @@ static int s5m_rtc_set_time(struct device *dev, struct rtc_time *tm)
 	case S2MPS15X:
 	case S2MPS14X:
 	case S2MPS13X:
+	case S2MPS19X:
 		ret = s5m8767_tm_to_data(tm, data);
 		break;
 	default:
@@ -418,6 +441,7 @@ static int s5m_rtc_read_alarm(struct device *dev, struct rtc_wkalrm *alrm)
 	case S2MPS15X:
 	case S2MPS14X:
 	case S2MPS13X:
+	case S2MPS19X:
 		s5m8767_data_to_tm(data, &alrm->time, info->rtc_24hr_mode);
 		alrm->enabled = 0;
 		for (i = 0; i < info->regs->regs_count; i++) {
@@ -457,6 +481,7 @@ static int s5m_rtc_stop_alarm(struct s5m_rtc_info *info)
 	case S2MPS15X:
 	case S2MPS14X:
 	case S2MPS13X:
+	case S2MPS19X:
 		for (i = 0; i < info->regs->regs_count; i++)
 			data[i] &= ~ALARM_ENABLE_MASK;
 
@@ -496,6 +521,7 @@ static int s5m_rtc_start_alarm(struct s5m_rtc_info *info)
 	case S2MPS15X:
 	case S2MPS14X:
 	case S2MPS13X:
+	case S2MPS19X:
 		data[RTC_SEC] |= ALARM_ENABLE_MASK;
 		data[RTC_MIN] |= ALARM_ENABLE_MASK;
 		data[RTC_HOUR] |= ALARM_ENABLE_MASK;
@@ -534,6 +560,7 @@ static int s5m_rtc_set_alarm(struct device *dev, struct rtc_wkalrm *alrm)
 	case S2MPS15X:
 	case S2MPS14X:
 	case S2MPS13X:
+	case S2MPS19X:
 		s5m8767_tm_to_data(&alrm->time, data);
 		break;
 
@@ -615,6 +642,7 @@ static int s5m8767_rtc_init_reg(struct s5m_rtc_info *info)
 	case S2MPS15X:
 	case S2MPS14X:
 	case S2MPS13X:
+	case S2MPS19X:
 		data[0] = (0 << BCD_EN_SHIFT) | (1 << MODEL24_SHIFT);
 		ret = regmap_write(info->regmap, info->regs->ctrl, data[0]);
 		if (ret < 0)
@@ -714,6 +742,8 @@ static int s5m_rtc_probe(struct platform_device *pdev)
 					     "Failed to allocate regmap\n");
 	} else if (device_type == S2MPG10) {
 		info->regs = &s2mpg10_rtc_regs;
+	} else if (device_type == S2MPS19X) {
+		info->regs = &s2mps19_rtc_regs;
 	} else {
 		return dev_err_probe(&pdev->dev, -ENODEV,
 				     "Unsupported device type %d\n",
@@ -812,6 +842,7 @@ static const struct platform_device_id s5m_rtc_id[] = {
 	{ .name = "s2mps13-rtc", .driver_data = S2MPS13X },
 	{ .name = "s2mps14-rtc", .driver_data = S2MPS14X },
 	{ .name = "s2mps15-rtc", .driver_data = S2MPS15X },
+	{ .name = "s2mps19-rtc", .driver_data = S2MPS19X },
 	{ }
 };
 MODULE_DEVICE_TABLE(platform, s5m_rtc_id);

@@ -88,6 +88,20 @@ static const struct mfd_cell s2mps15_devs[] = {
 	MFD_CELL_OF("s2mps13-clk", NULL, NULL, 0, 0, "samsung,s2mps13-clk"),
 };
 
+static const struct resource s2mps19_rtc_resources[] = {
+	DEFINE_RES_IRQ_NAMED(S2MPS19_IRQ_RTCA0, "alarm"),
+};
+
+static const struct mfd_cell s2mps19_devs[] = {
+	MFD_CELL_NAME("s2mps19-regulator"),
+	MFD_CELL_RES("s2mps19-rtc", s2mps19_rtc_resources),
+	MFD_CELL_OF("s2mps19-clk", NULL, NULL, 0, 0, "samsung,s2mps19-clk"),
+};
+
+static const struct mfd_cell s2mps22_devs[] = {
+	MFD_CELL_NAME("s2mps22-regulator"),
+};
+
 static const struct mfd_cell s2mpa01_devs[] = {
 	MFD_CELL_NAME("s2mpa01-pmic"),
 	MFD_CELL_RES("s2mps14-rtc", s2mps14_rtc_resources),
@@ -125,7 +139,9 @@ static void sec_pmic_dump_rev(struct sec_pmic_dev *sec_pmic)
 	switch (sec_pmic->device_type) {
 	case S2MPG10:
 	case S2MPG11:
-		/* For s2mpg1x, the revision is in a different regmap */
+	case S2MPS19X:
+	case S2MPS22X:
+		/* For s2mpg1x and s2mps1x, the revision is in a different regmap */
 		return;
 	case S2MU005:
 		reg = S2MU005_REG_ID;
@@ -262,6 +278,14 @@ int sec_pmic_probe(struct device *dev, int device_type, unsigned int irq,
 	case S2MPS15X:
 		sec_devs = s2mps15_devs;
 		num_sec_devs = ARRAY_SIZE(s2mps15_devs);
+		break;
+	case S2MPS19X:
+		sec_devs = s2mps19_devs;
+		num_sec_devs = ARRAY_SIZE(s2mps19_devs);
+		break;
+	case S2MPS22X:
+		sec_devs = s2mps22_devs;
+		num_sec_devs = ARRAY_SIZE(s2mps22_devs);
 		break;
 	case S2MPU02:
 		sec_devs = s2mpu02_devs;
