@@ -359,6 +359,7 @@ struct samsung_clock_reg_cache {
  * @gate_dbg_offset: gate debug reg offset. Used by all gates in auto clk mode
  * @option_offset: option reg offset. Enables auto clk mode for entire CMU
  * @drcg_offset: dynamic root clk gate enable register offset in sysreg
+ * @drcg_value: value written to the DRCG enable register
  * @memclk_offset: memclk enable register offset in sysreg
  */
 struct samsung_cmu_info {
@@ -394,6 +395,7 @@ struct samsung_cmu_info {
 	u32 gate_dbg_offset;
 	u32 option_offset;
 	u32 drcg_offset;
+	u32 drcg_value;
 	u32 memclk_offset;
 };
 

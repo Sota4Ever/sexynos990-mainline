@@ -507,7 +507,8 @@ void samsung_en_dyn_root_clk_gating(struct device_node *np,
 		ctx->sysreg = NULL;
 	} else {
 		/* Enable DRCG for all bus components */
-		regmap_write(ctx->sysreg, ctx->drcg_offset, DRCG_EN_MSK);
+		regmap_write(ctx->sysreg, ctx->drcg_offset,
+			     cmu->drcg_value ? : DRCG_EN_MSK);
 		/* Enable memclk gate (not present on all sysreg) */
 		if (ctx->memclk_offset)
 			regmap_write_bits(ctx->sysreg, ctx->memclk_offset,
