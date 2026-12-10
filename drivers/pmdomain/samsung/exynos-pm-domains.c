@@ -10,18 +10,21 @@
 // based power domain support is included.
 
 #include <linux/arm-smccc.h>
-#include <linux/err.h>
-#include <linux/platform_device.h>
-#include <linux/slab.h>
-#include <linux/mfd/syscon.h>
-#include <linux/pm_domain.h>
 #include <linux/delay.h>
+#include <linux/err.h>
+#include <linux/io.h>
+#include <linux/mfd/syscon.h>
 #include <linux/of.h>
 #include <linux/of_address.h>
+#include <linux/platform_device.h>
+#include <linux/pm_domain.h>
 #include <linux/pm_runtime.h>
 #include <linux/regmap.h>
 #include <linux/regulator/consumer.h>
+#include <linux/slab.h>
 
+#define EXYNOS_PD_CONFIG_REG		0x0
+#define EXYNOS_PD_STATUS_REG		0x4
 #define EXYNOS_SMC_CMD_PREPARE_PD_ONOFF		0x82000410
 #define EXYNOS_GET_IN_PD_DOWN			0
 #define EXYNOS_WAKEUP_PD_DOWN			1
@@ -32,99 +35,93 @@
 struct exynos_pm_domain_config {
 	/* Value for LOCAL_PWR_CFG and STATUS fields for each domain */
 	u32 local_pwr_cfg;
+	/* Register offset inside the D_TZPC used for save / restore */
 	u32 smc_offset;
-	bool use_parent_regmap;
+	/* Maximum time a domain may take to power on or off, in microseconds */
+	u32 timeout_us;
+	/* Non-zero when the domain registers live in the parent (PMU) regmap */
+	u8 use_parent_regmap;
 };
 
 /*
  * Exynos specific wrapper around the generic power domain
  */
 struct exynos_pm_domain {
-	struct regmap *regmap;
 	struct device *dev;
+	struct regmap *regmap;
 	struct regulator *supply;
 	struct generic_pm_domain pd;
 	const struct exynos_pm_domain_config *cfg;
+	phys_addr_t dtzpc_pa;
 	u32 configuration_reg;
 	u32 status_reg;
-	phys_addr_t ac_pa;
 };
 
-static int exynos_pd_access_controller_power(struct exynos_pm_domain *pd,
-					     bool power_on)
+static int exynos_pd_dtzpc_power(struct exynos_pm_domain *pd, bool power_on)
 {
 	struct arm_smccc_res res;
 
-	if (!pd->ac_pa || !pd->cfg->smc_offset)
+	if (!pd->dtzpc_pa || !pd->cfg->smc_offset)
 		return 0;
 
 	arm_smccc_smc(EXYNOS_SMC_CMD_PREPARE_PD_ONOFF,
 		      power_on ? EXYNOS_WAKEUP_PD_DOWN : EXYNOS_GET_IN_PD_DOWN,
-		      pd->ac_pa + pd->cfg->smc_offset,
+		      pd->dtzpc_pa + pd->cfg->smc_offset,
 		      EXYNOS_RUNTIME_PM_TZPC_GROUP, 0, 0, 0, 0, &res);
 
-	return res.a0;
+	return (int)res.a0;
 }
 
 static int exynos_pd_power(struct generic_pm_domain *domain, bool power_on)
 {
 	struct exynos_pm_domain *pd = to_exynos_pd(domain);
-	u32 timeout, pwr;
+	unsigned int timeout, val;
+	u32 pwr;
 	int err;
 
 	if (!power_on) {
-		err = exynos_pd_access_controller_power(pd, power_on);
-		if (err) {
-			dev_err(pd->dev,
-				"SMC for power domain %s %sable failed: %d\n",
-				domain->name, power_on ? "en" : "dis", err);
-			return err;
-		}
+		err = exynos_pd_dtzpc_power(pd, false);
+		if (err)
+			goto err_report;
 	}
 
 	pwr = power_on ? pd->cfg->local_pwr_cfg : 0;
-	err = regmap_write(pd->regmap, pd->configuration_reg, pwr);
-	if (err) {
-		dev_err(pd->dev,
-			"Regmap write for power domain %s %sable failed: %d\n",
-			domain->name, power_on ? "en" : "dis", err);
-		return err;
-	}
 
-	/* Wait max 1ms */
-	timeout = 10;
-	while (timeout-- > 0) {
-		unsigned int val;
+	err = regmap_update_bits(pd->regmap, pd->configuration_reg,
+				 pd->cfg->local_pwr_cfg, pwr);
+	if (err)
+		goto err_report;
 
+	/*
+	 * Wait for the domain to report the requested state. Keep this loop
+	 * open-coded on purpose: the power domain callbacks can run in atomic
+	 * context, so a sleeping poll helper is not usable, and the atomic
+	 * helpers do not reproduce the timeout accounting this hardware
+	 * sequence needs.
+	 */
+	for (timeout = 0; timeout < pd->cfg->timeout_us; timeout += 100) {
 		err = regmap_read(pd->regmap, pd->status_reg, &val);
-		if (err || ((val & pd->cfg->local_pwr_cfg) != pwr)) {
-			cpu_relax();
-			usleep_range(80, 100);
-			continue;
-		}
-
-		break;
+		if (!err && (val & pd->cfg->local_pwr_cfg) == pwr)
+			break;
+		usleep_range(80, 100);
 	}
 
-	if (!timeout && !err)
-		/* Only return timeout if no other error also occurred. */
-		err = -ETIMEDOUT;
-	if (err) {
-		dev_err(pd->dev, "Power domain %s %sable failed: %d\n",
-			domain->name, power_on ? "en" : "dis", err);
-		return err;
-	}
+	if (timeout >= pd->cfg->timeout_us)
+		err = err ? : -ETIMEDOUT;
+	if (err)
+		goto err_report;
 
 	if (power_on) {
-		err = exynos_pd_access_controller_power(pd, power_on);
-		if (err) {
-			dev_err(pd->dev,
-				"SMC for power domain %s %sable failed: %d\n",
-				domain->name, power_on ? "en" : "dis", err);
-			return err;
-		}
+		err = exynos_pd_dtzpc_power(pd, true);
+		if (err)
+			goto err_report;
 	}
 
+	return 0;
+
+err_report:
+	dev_err(pd->dev, "power domain %s %sable failed: %d\n",
+		domain->name, power_on ? "en" : "dis", err);
 	return err;
 }
 
@@ -171,16 +168,26 @@ static int exynos_pd_power_off(struct generic_pm_domain *domain)
 
 static const struct exynos_pm_domain_config exynos4210_cfg = {
 	.local_pwr_cfg		= 0x7,
+	.timeout_us		= 1000,
 };
 
 static const struct exynos_pm_domain_config exynos5433_cfg = {
 	.local_pwr_cfg		= 0xf,
+	.timeout_us		= 1000,
 };
 
 static const struct exynos_pm_domain_config gs101_cfg = {
 	.local_pwr_cfg		= BIT(0),
 	.smc_offset		= 0x0204,
-	.use_parent_regmap	= true,
+	.timeout_us		= 1000,
+	.use_parent_regmap	= 1,
+};
+
+static const struct exynos_pm_domain_config exynos990_cfg = {
+	.local_pwr_cfg		= BIT(0),
+	.smc_offset		= 0x0204,
+	.timeout_us		= 2000,
+	.use_parent_regmap	= 1,
 };
 
 static const struct of_device_id exynos_pm_domain_of_match[] = {
@@ -193,6 +200,9 @@ static const struct of_device_id exynos_pm_domain_of_match[] = {
 	}, {
 		.compatible = "samsung,exynos5433-pd",
 		.data = &exynos5433_cfg,
+	}, {
+		.compatible = "samsung,exynos990-pd",
+		.data = &exynos990_cfg,
 	},
 	{ },
 };
@@ -207,32 +217,41 @@ static const char *exynos_get_domain_name(struct device *dev,
 	return devm_kstrdup_const(dev, name, GFP_KERNEL);
 }
 
-static int exynos_pd_get_access_controller(struct exynos_pm_domain *pd)
+static int exynos_pd_get_dtzpc(struct exynos_pm_domain *pd)
 {
-	struct device_node *ac_np;
-	struct resource ac_res;
+	struct device_node *np;
+	struct resource res;
 	int ret;
 
-	ac_np = of_parse_phandle(pd->dev->of_node, "samsung,dtzpc", 0);
-	if (!ac_np)
+	np = of_parse_phandle(pd->dev->of_node, "samsung,dtzpc", 0);
+	if (!np)
 		return 0;
 
-	ret = of_address_to_resource(ac_np, 0, &ac_res);
-	of_node_put(ac_np);
+	ret = of_address_to_resource(np, 0, &res);
+	of_node_put(np);
 	if (ret)
 		return dev_err_probe(pd->dev, ret,
-				     "failed to get access controller\n");
+				     "failed to get D_TZPC address\n");
 
-	pd->ac_pa = ac_res.start;
+	pd->dtzpc_pa = res.start;
 
 	/*
-	 * For some domains, TZ save/restore might not be implemented. If that
-	 * is the case, simply mark it as always on, as otherwise a power cycle
-	 * will lead to lost TZ configuration, making it impossible to access
-	 * registers from Linux afterwards.
+	 * Not every domain implements the save / restore call. If it is not
+	 * available the access permissions are lost on a power cycle, so keep
+	 * such a domain always on instead of risking an SError on the first
+	 * register access after it was powered off.
+	 *
+	 * Probe the call with the wake-up (restore) operation: it is safe on
+	 * a live domain because it only re-applies the protection settings,
+	 * while the save operation is defined to run right before a domain is
+	 * powered down.
 	 */
-	if (exynos_pd_access_controller_power(pd, false) == -ENOENT) {
-		pd->ac_pa = 0;
+	ret = exynos_pd_dtzpc_power(pd, true);
+	if (ret) {
+		dev_dbg(pd->dev,
+			"D_TZPC save is not supported (%d), keeping the domain always on\n",
+			ret);
+		pd->dtzpc_pa = 0;
 		pd->pd.flags |= GENPD_FLAG_ALWAYS_ON;
 	}
 
@@ -246,7 +265,15 @@ static int exynos_pd_probe(struct platform_device *pdev)
 	struct device_node *np = dev->of_node;
 	struct of_phandle_args child, parent;
 	struct exynos_pm_domain *pd;
+	const struct regmap_config reg_config = {
+		.reg_bits = 32,
+		.val_bits = 32,
+		.reg_stride = 4,
+		.use_relaxed_mmio = true,
+		.use_raw_spinlock = true,
+	};
 	struct resource *res;
+	void __iomem *base;
 	unsigned int val;
 	int on, ret;
 
@@ -256,28 +283,26 @@ static int exynos_pd_probe(struct platform_device *pdev)
 		return -ENOMEM;
 
 	pd->dev = dev;
-
 	pd->pd.name = exynos_get_domain_name(dev, np);
 	if (!pd->pd.name)
 		return -ENOMEM;
 
-	/*
-	 * The resource typically points into the address space of the PMU and
-	 * we have to consider two cases:
-	 *   1) some implementations require a custom regmap (from PMU parent)
-	 *   2) this driver might map the same addresses as the PMU driver
-	 * Therefore, avoid using devm_platform_get_and_ioremap_resource() and
-	 * instead use platform_get_resource() here, and below for case 1) use
-	 * syscon_node_to_regmap() while for case 2) use devm_ioremap() to avoid
-	 * conflicts due to address space overlap.
-	 */
 	res = platform_get_resource(pdev, IORESOURCE_MEM, 0);
 	if (!res)
 		return dev_err_probe(dev, -ENXIO, "missing IO resources\n");
 
+	if (resource_size(res) < EXYNOS_PD_STATUS_REG + sizeof(u32))
+		return dev_err_probe(dev, -EINVAL, "reg region too small\n");
+
 	if (pm_domain_cfg->use_parent_regmap) {
 		const struct resource *pres;
 
+		/*
+		 * The domain registers live inside the address space of the
+		 * parent (the PMU), which already provides a regmap for it.
+		 * Reuse that one and address the domain by its offset instead
+		 * of creating a second mapping over the same registers.
+		 */
 		pres = platform_get_resource(to_platform_device(dev->parent),
 					     IORESOURCE_MEM, 0);
 		if (!pres)
@@ -287,40 +312,33 @@ static int exynos_pd_probe(struct platform_device *pdev)
 		pd->regmap = syscon_node_to_regmap(dev->parent->of_node);
 		if (IS_ERR(pd->regmap))
 			return dev_err_probe(dev, PTR_ERR(pd->regmap),
-					     "failed to acquire PMU regmap\n");
+					     "failed to get the PMU regmap\n");
 
 		pd->configuration_reg = res->start - pres->start;
-		pd->status_reg = res->start - pres->start;
+		pd->status_reg = pd->configuration_reg + EXYNOS_PD_STATUS_REG;
 	} else {
-		void __iomem *base;
-
-		const struct regmap_config reg_config = {
-			.reg_bits = 32,
-			.val_bits = 32,
-			.reg_stride = 4,
-			.use_relaxed_mmio = true,
-			.max_register = (resource_size(res)
-					 - reg_config.reg_stride),
-		};
-
+		/*
+		 * No regmap provider covers these registers: map them here.
+		 */
 		base = devm_ioremap(dev, res->start, resource_size(res));
 		if (!base)
 			return dev_err_probe(dev, -ENOMEM,
-					     "failed to ioremap PMU regs\n");
+					     "failed to ioremap\n");
 
 		pd->regmap = devm_regmap_init_mmio(dev, base, &reg_config);
 		if (IS_ERR(pd->regmap))
-			return dev_err_probe(dev, PTR_ERR(base),
+			return dev_err_probe(dev, PTR_ERR(pd->regmap),
 					     "failed to init regmap\n");
+
+		pd->configuration_reg = EXYNOS_PD_CONFIG_REG;
+		pd->status_reg = EXYNOS_PD_STATUS_REG;
 	}
 
 	pd->pd.power_off = exynos_pd_power_off;
 	pd->pd.power_on = exynos_pd_power_on;
 	pd->cfg = pm_domain_cfg;
-	pd->configuration_reg += 0;
-	pd->status_reg += 4;
 
-	ret = exynos_pd_get_access_controller(pd);
+	ret = exynos_pd_get_dtzpc(pd);
 	if (ret)
 		return ret;
 
@@ -349,14 +367,25 @@ static int exynos_pd_probe(struct platform_device *pdev)
 
 	on = val & pd->cfg->local_pwr_cfg;
 
+	/*
+	 * A domain that is already on at probe time never runs power_on(), so
+	 * take the regulator reference here to keep enable/disable balanced.
+	 */
+	if (on && pd->supply) {
+		ret = regulator_enable(pd->supply);
+		if (ret)
+			return dev_err_probe(dev, ret,
+					     "failed to enable domain supply\n");
+	}
+
 	ret = pm_genpd_init(&pd->pd, NULL, !on);
 	if (ret)
-		goto unmap;
+		goto err_regulator;
 
 	ret = of_genpd_add_provider_simple(np, &pd->pd);
 	if (ret) {
 		pm_genpd_remove(&pd->pd);
-		goto unmap;
+		goto err_regulator;
 	}
 
 	if (of_parse_phandle_with_args(np, "power-domains",
@@ -365,19 +394,20 @@ static int exynos_pd_probe(struct platform_device *pdev)
 		child.args_count = 0;
 
 		if (of_genpd_add_subdomain(&parent, &child))
-			pr_warn("%pOF failed to add subdomain: %pOF\n",
-				parent.np, child.np);
+			dev_warn(dev, "failed to add subdomain: %pOF\n",
+				 parent.np);
 		else
-			pr_info("%pOF has as child subdomain: %pOF.\n",
-				parent.np, child.np);
+			dev_info(dev, "has as child subdomain: %pOF\n",
+				 parent.np);
 		of_node_put(parent.np);
 	}
 
 	pm_runtime_enable(dev);
 	return 0;
 
-unmap:
-	iounmap(pd->base);
+err_regulator:
+	if (on)
+		exynos_pd_regulator_disable(pd->supply);
 	return ret;
 }
 
