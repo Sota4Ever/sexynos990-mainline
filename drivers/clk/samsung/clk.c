@@ -467,6 +467,7 @@ void __init samsung_cmu_register_clocks(struct samsung_clk_provider *ctx,
 	ctx->gate_dbg_offset = cmu->gate_dbg_offset;
 	ctx->option_offset = cmu->option_offset;
 	ctx->drcg_offset = cmu->drcg_offset;
+	ctx->drcg_int_offset = cmu->drcg_int_offset;
 	ctx->memclk_offset = cmu->memclk_offset;
 
 	if (cmu->pll_clks)
@@ -509,6 +510,10 @@ void samsung_en_dyn_root_clk_gating(struct device_node *np,
 		/* Enable DRCG for all bus components */
 		regmap_write(ctx->sysreg, ctx->drcg_offset,
 			     cmu->drcg_value ? : DRCG_EN_MSK);
+		/* Some CMUs have a second bank of bus components */
+		if (ctx->drcg_int_offset)
+			regmap_write(ctx->sysreg, ctx->drcg_int_offset,
+				     DRCG_EN_MSK);
 		/* Enable memclk gate (not present on all sysreg) */
 		if (ctx->memclk_offset)
 			regmap_write_bits(ctx->sysreg, ctx->memclk_offset,
