@@ -502,6 +502,10 @@ void samsung_en_dyn_root_clk_gating(struct device_node *np,
 	if (!ctx->auto_clock_gate)
 		return;
 
+	if (!ctx->drcg_offset && !ctx->drcg_int_offset &&
+	    !cmu->nr_sysreg_clk_regs)
+		return;
+
 	ctx->sysreg = syscon_regmap_lookup_by_phandle(np, "samsung,sysreg");
 	if (IS_ERR(ctx->sysreg)) {
 		pr_warn("%pOF: Unable to get CMU sysreg\n", np);
