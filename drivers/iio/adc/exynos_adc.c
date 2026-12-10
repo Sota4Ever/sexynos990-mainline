@@ -72,6 +72,7 @@
 
 /* Bit definitions for ADC_V2 */
 #define ADC_V2_CON1_SOFT_RESET	(1u << 2)
+#define ADC_V2_CON1_SOFT_NON_RESET	BIT(1)
 
 #define ADC_V2_CON2_OSEL	(1u << 10)
 #define ADC_V2_CON2_ESEL	(1u << 9)
@@ -414,13 +415,10 @@ static const struct exynos_adc_data exynos7_adc_data = {
 
 static void exynos850_adc_init_hw(struct exynos_adc *info)
 {
-	u32 con1, con2;
+	u32 con2;
 
-	con1 = ADC_V2_CON1_SOFT_RESET;
-	writel(con1, ADC_V2_CON1(info->regs));
-
-	/* Bring out of reset */
-	writel(0, ADC_V2_CON1(info->regs));
+	writel(ADC_V2_CON1_SOFT_RESET, ADC_V2_CON1(info->regs));
+	writel(ADC_V2_CON1_SOFT_NON_RESET, ADC_V2_CON1(info->regs));
 
 	/* 64 times conversion */
 	con2 = ADC_V2_CON2_C_TIME(6);
