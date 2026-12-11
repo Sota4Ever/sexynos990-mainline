@@ -296,8 +296,13 @@ int panfrost_device_init(struct panfrost_device *pfdev)
 		goto out_clk;
 	}
 
-	/* OPP will handle regulators */
-	if (!pfdev->pfdevfreq.opp_of_table_added) {
+	/*
+	 * The OPP core handles the regulators when it was given them. When
+	 * the firmware owns the voltage, the OPP table only carries the
+	 * frequency/voltage metadata and the driver manages the rails.
+	 */
+	if (!pfdev->pfdevfreq.opp_of_table_added ||
+	    pfdev->comp->fw_managed_voltage) {
 		err = panfrost_regulator_init(pfdev);
 		if (err)
 			goto out_devfreq;

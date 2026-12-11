@@ -115,6 +115,9 @@ struct panfrost_compatible {
 
 	/* GPU configuration quirks */
 	u8 gpu_quirks;
+
+	/* Voltage is managed by the firmware, not by the OS. */
+	u8 fw_managed_voltage;
 };
 
 /**
