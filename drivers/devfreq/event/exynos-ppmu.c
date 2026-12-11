@@ -27,7 +27,7 @@ enum exynos_ppmu_type {
 };
 
 struct exynos_ppmu_data {
-	struct clk *clk;
+	struct clk_bulk_data *clks;
 };
 
 struct exynos_ppmu {
@@ -629,11 +629,9 @@ static int exynos_ppmu_parse_dt(struct platform_device *pdev,
 		return PTR_ERR(info->regmap);
 	}
 
-	info->ppmu.clk = devm_clk_get(dev, "ppmu");
-	if (IS_ERR(info->ppmu.clk)) {
-		info->ppmu.clk = NULL;
-		dev_warn(dev, "cannot get PPMU clock\n");
-	}
+	ret = devm_clk_bulk_get_all_enabled(dev, &info->ppmu.clks);
+	if (ret < 0)
+		return ret;
 
 	ret = of_get_devfreq_events(np, info);
 	if (ret < 0) {
@@ -686,25 +684,11 @@ static int exynos_ppmu_probe(struct platform_device *pdev)
 			dev_name(&pdev->dev), desc[i].name);
 	}
 
-	ret = clk_prepare_enable(info->ppmu.clk);
-	if (ret) {
-		dev_err(&pdev->dev, "failed to prepare ppmu clock\n");
-		return ret;
-	}
-
 	return 0;
-}
-
-static void exynos_ppmu_remove(struct platform_device *pdev)
-{
-	struct exynos_ppmu *info = platform_get_drvdata(pdev);
-
-	clk_disable_unprepare(info->ppmu.clk);
 }
 
 static struct platform_driver exynos_ppmu_driver = {
 	.probe	= exynos_ppmu_probe,
-	.remove = exynos_ppmu_remove,
 	.driver = {
 		.name	= "exynos-ppmu",
 		.of_match_table = exynos_ppmu_id_match,
