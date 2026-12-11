@@ -56,7 +56,6 @@ int acpm_dvfs_set_rate_fast(struct acpm_handle *handle,
 	return acpm_do_xfer_fast(handle, &xfer);
 }
 
-
 static void acpm_dvfs_init_get_rate_cmd(u32 cmd[4], unsigned int clk_id)
 {
 	cmd[0] = FIELD_PREP(ACPM_DVFS_ID, clk_id);
