@@ -22,6 +22,11 @@
 #define CLKS_NR_PERIC1 (CLK_GOUT_PERIC1_XIU_P_ACLK + 1)
 #define CLKS_NR_PERIS (CLK_GOUT_PERIS_TMU_SUB_PCLK + 1)
 
+/* Auto clock gating registers of the CMU blocks */
+#define EXYNOS990_GATE_DBG_OFFSET			0x4000
+#define EXYNOS990_DRCG_EN_OFFSET			0x104
+#define EXYNOS990_MEMCLK_OFFSET				0x108
+
 /* ---- CMU_TOP ------------------------------------------------------------- */
 
 /* Register Offset definitions for CMU_TOP (0x1a330000) */
@@ -1204,6 +1209,9 @@ static const struct samsung_cmu_info top_cmu_info __initconst = {
 	.nr_clk_ids = CLKS_NR_TOP,
 	.clk_regs = top_clk_regs,
 	.nr_clk_regs = ARRAY_SIZE(top_clk_regs),
+	.auto_clock_gate = true,
+	.gate_dbg_offset = EXYNOS990_GATE_DBG_OFFSET,
+	.option_offset = CMU_CMU_TOP_CONTROLLER_OPTION,
 };
 
 static void __init exynos990_cmu_top_init(struct device_node *np)
@@ -1214,6 +1222,17 @@ static void __init exynos990_cmu_top_init(struct device_node *np)
 /* Register CMU_TOP early, as it's a dependency for other early domains */
 CLK_OF_DECLARE(exynos990_cmu_top, "samsung,exynos990-cmu-top",
 	       exynos990_cmu_top_init);
+
+/* Registers in the CMU sysreg to save/restore across suspend */
+static const unsigned long dcrg_memclk_sysreg[] __initconst = {
+	EXYNOS990_DRCG_EN_OFFSET,
+	EXYNOS990_MEMCLK_OFFSET,
+};
+
+/* Blocks whose sysreg exposes only the DRCG enable register */
+static const unsigned long dcrg_sysreg[] __initconst = {
+	EXYNOS990_DRCG_EN_OFFSET,
+};
 
 /* ---- CMU_HSI0 ------------------------------------------------------------ */
 
@@ -1423,7 +1442,14 @@ static const struct samsung_cmu_info hsi0_cmu_info __initconst = {
 	.nr_clk_ids = CLKS_NR_HSI0,
 	.clk_regs = hsi0_clk_regs,
 	.nr_clk_regs = ARRAY_SIZE(hsi0_clk_regs),
+	.sysreg_clk_regs = dcrg_memclk_sysreg,
+	.nr_sysreg_clk_regs = ARRAY_SIZE(dcrg_memclk_sysreg),
 	.clk_name		= "bus",
+	.auto_clock_gate = true,
+	.gate_dbg_offset = EXYNOS990_GATE_DBG_OFFSET,
+	.option_offset = HSI0_CMU_HSI0_CONTROLLER_OPTION,
+	.drcg_offset = EXYNOS990_DRCG_EN_OFFSET,
+	.memclk_offset = EXYNOS990_MEMCLK_OFFSET,
 };
 
 /* ---- CMU_PERIC0 --------------------------------------------------------- */
@@ -2004,7 +2030,13 @@ static const struct samsung_cmu_info peric0_cmu_info __initconst = {
 	.nr_clk_ids	= CLKS_NR_PERIC0,
 	.clk_regs	= peric0_clk_regs,
 	.nr_clk_regs	= ARRAY_SIZE(peric0_clk_regs),
+	.sysreg_clk_regs = dcrg_sysreg,
+	.nr_sysreg_clk_regs = ARRAY_SIZE(dcrg_sysreg),
 	.clk_name	= "bus",
+	.auto_clock_gate = true,
+	.gate_dbg_offset = EXYNOS990_GATE_DBG_OFFSET,
+	.option_offset	= PERIC0_CMU_PERIC0_CONTROLLER_OPTION,
+	.drcg_offset	= EXYNOS990_DRCG_EN_OFFSET,
 };
 
 /* ---- CMU_PERIC1 --------------------------------------------------------- */
@@ -2670,7 +2702,13 @@ static const struct samsung_cmu_info peric1_cmu_info __initconst = {
 	.nr_clk_ids	= CLKS_NR_PERIC1,
 	.clk_regs	= peric1_clk_regs,
 	.nr_clk_regs	= ARRAY_SIZE(peric1_clk_regs),
+	.sysreg_clk_regs = dcrg_sysreg,
+	.nr_sysreg_clk_regs = ARRAY_SIZE(dcrg_sysreg),
 	.clk_name	= "bus",
+	.auto_clock_gate = true,
+	.gate_dbg_offset = EXYNOS990_GATE_DBG_OFFSET,
+	.option_offset	= PERIC1_CMU_PERIC1_CONTROLLER_OPTION,
+	.drcg_offset	= EXYNOS990_DRCG_EN_OFFSET,
 };
 
 /* ---- CMU_PERIS ----------------------------------------------------------- */
@@ -2850,6 +2888,12 @@ static const struct samsung_cmu_info peris_cmu_info __initconst = {
 	.nr_clk_ids = CLKS_NR_PERIS,
 	.clk_regs = peris_clk_regs,
 	.nr_clk_regs = ARRAY_SIZE(peris_clk_regs),
+	.sysreg_clk_regs = dcrg_sysreg,
+	.nr_sysreg_clk_regs = ARRAY_SIZE(dcrg_sysreg),
+	.auto_clock_gate = true,
+	.gate_dbg_offset = EXYNOS990_GATE_DBG_OFFSET,
+	.option_offset = PERIS_CMU_PERIS_CONTROLLER_OPTION,
+	.drcg_offset = EXYNOS990_DRCG_EN_OFFSET,
 };
 
 static void __init exynos990_cmu_peris_init(struct device_node *np)
