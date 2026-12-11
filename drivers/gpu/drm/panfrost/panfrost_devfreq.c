@@ -127,10 +127,11 @@ int panfrost_devfreq_init(struct panfrost_device *pfdev)
 	struct panfrost_devfreq *pfdevfreq = &pfdev->pfdevfreq;
 	unsigned long freq = ULONG_MAX;
 
-	if (pfdev->comp->num_supplies > 1) {
+	if (pfdev->comp->num_supplies > 1 &&
+	    !pfdev->comp->fw_managed_voltage) {
 		/*
-		 * GPUs with more than 1 supply require platform-specific handling:
-		 * continue without devfreq
+		 * GPUs with more than 1 supply require platform-specific
+		 * handling: continue without devfreq.
 		 */
 		DRM_DEV_INFO(dev, "More than 1 supply is not supported yet\n");
 		return 0;
@@ -140,13 +141,15 @@ int panfrost_devfreq_init(struct panfrost_device *pfdev)
 	if (ret)
 		return ret;
 
-	ret = devm_pm_opp_set_regulators(dev, pfdev->comp->supply_names);
-	if (ret) {
-		/* Continue if the optional regulator is missing */
-		if (ret != -ENODEV) {
-			if (ret != -EPROBE_DEFER)
-				DRM_DEV_ERROR(dev, "Couldn't set OPP regulators\n");
-			return ret;
+	if (!pfdev->comp->fw_managed_voltage) {
+		ret = devm_pm_opp_set_regulators(dev, pfdev->comp->supply_names);
+		if (ret) {
+			/* Continue if the optional regulator is missing */
+			if (ret != -ENODEV) {
+				if (ret != -EPROBE_DEFER)
+					DRM_DEV_ERROR(dev, "Couldn't set OPP regulators\n");
+				return ret;
+			}
 		}
 	}
 
