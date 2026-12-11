@@ -894,6 +894,18 @@ ATTRIBUTE_GROUPS(panfrost);
  * and then initialize num_supplies with ARRAY_SIZE - 1.
  */
 static const char * const default_supplies[] = { "mali", NULL };
+static const char * const samsung_exynos990_supplies[] = {
+	"mali", "shadercores", NULL
+};
+
+static const struct panfrost_compatible samsung_exynos990_data = {
+	.num_supplies = ARRAY_SIZE(samsung_exynos990_supplies) - 1,
+	.supply_names = samsung_exynos990_supplies,
+	.num_pm_domains = 1, /* optional */
+	.pm_domain_names = NULL,
+	.fw_managed_voltage = 1,
+};
+
 static const struct panfrost_compatible default_data = {
 	.num_supplies = ARRAY_SIZE(default_supplies) - 1,
 	.supply_names = default_supplies,
@@ -983,6 +995,8 @@ static const struct of_device_id dt_match[] = {
 	  .data = &amlogic_data, },
 	{ .compatible = "renesas,r9a08g046-mali", .data = &default_pm_rt_data },
 	{ .compatible = "renesas,r9a09g047-mali", .data = &default_pm_rt_data },
+	{ .compatible = "samsung,exynos990-mali",
+	  .data = &samsung_exynos990_data, },
 	{ .compatible = "arm,mali-t604", .data = &default_data, },
 	{ .compatible = "arm,mali-t624", .data = &default_data, },
 	{ .compatible = "arm,mali-t628", .data = &default_data, },
