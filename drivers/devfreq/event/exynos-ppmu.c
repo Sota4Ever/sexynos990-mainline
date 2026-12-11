@@ -56,6 +56,9 @@ static struct __exynos_ppmu_events {
 	PPMU_EVENT(g3d),
 	PPMU_EVENT(fsys),
 
+	/* For Exynos990 */
+	PPMU_EVENT(mif),
+
 	/* For Exynos4 SoCs and Exynos3250 */
 	PPMU_EVENT(dmc0),
 	PPMU_EVENT(dmc1),
