@@ -344,6 +344,9 @@ int exynos_arm64_cmu_suspend(struct device *dev)
 	struct exynos_arm64_cmu_data *data = dev_get_drvdata(dev);
 	int i;
 
+	if (!data)
+		return 0;
+
 	samsung_clk_save(data->ctx->reg_base, NULL, data->clk_save,
 			 data->nr_clk_save);
 
@@ -369,6 +372,9 @@ int exynos_arm64_cmu_resume(struct device *dev)
 {
 	struct exynos_arm64_cmu_data *data = dev_get_drvdata(dev);
 	int i;
+
+	if (!data)
+		return 0;
 
 	clk_prepare_enable(data->clk);
 
