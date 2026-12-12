@@ -8,6 +8,7 @@
 #include <linux/clk-provider.h>
 #include <linux/of.h>
 #include <linux/platform_device.h>
+#include <linux/pm_runtime.h>
 
 #include <dt-bindings/clock/samsung,exynos990.h>
 
@@ -7051,6 +7052,9 @@ static int __init exynos990_cmu_probe(struct platform_device *pdev)
 	const struct samsung_cmu_info *info;
 	struct device *dev = &pdev->dev;
 
+	if (of_property_present(dev->of_node, "power-domains"))
+		return exynos_arm64_register_cmu_pm(pdev, true);
+
 	info = of_device_get_match_data(dev);
 	exynos_arm64_register_cmu(dev, dev->of_node, info);
 
@@ -7110,11 +7114,18 @@ static const struct of_device_id exynos990_cmu_of_match[] = {
 	{ },
 };
 
+static const struct dev_pm_ops exynos990_cmu_pm_ops = {
+	SET_RUNTIME_PM_OPS(exynos_arm64_cmu_suspend, exynos_arm64_cmu_resume,
+			   NULL)
+	SET_NOIRQ_SYSTEM_SLEEP_PM_OPS(pm_runtime_force_suspend, pm_runtime_force_resume)
+};
+
 static struct platform_driver exynos990_cmu_driver __refdata = {
 	.driver	= {
 		.name = "exynos990-cmu",
 		.of_match_table = exynos990_cmu_of_match,
 		.suppress_bind_attrs = true,
+		.pm = &exynos990_cmu_pm_ops,
 	},
 	.probe = exynos990_cmu_probe,
 };
