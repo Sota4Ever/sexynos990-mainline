@@ -462,7 +462,7 @@ static unsigned long samsung_pll0822x_recalc_rate(struct clk_hw *hw,
 	sdiv = (pll_con3 >> PLL0822X_SDIV_SHIFT) & PLL0822X_SDIV_MASK;
 
 	fvco *= mdiv;
-	if (pll->type == pll_0516x)
+	if (pll->type == pll_0516x || pll->type == pll_0716x)
 		fvco *= 2;
 
 	do_div(fvco, (pdiv << sdiv));
@@ -1659,6 +1659,7 @@ static void __init _samsung_clk_register_pll(struct samsung_clk_provider *ctx,
 	case pll_0516x:
 	case pll_0517x:
 	case pll_0518x:
+	case pll_0716x:
 	case pll_0717x:
 	case pll_0718x:
 	case pll_0732x:
